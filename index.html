@@ -237,6 +237,12 @@
      * 1) الثوابت والمرجع الرسمي لدليل مبادرات إدارة تعليم الشرقية والنموذج (١)
      *************************************************************************/
     const DEFAULT_VERCEL_MODEL = "gemini-3.5-flash-lite";
+    const FALLBACK_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-flash"
+    ];
     // يمكن للموقع حقن رابط وسيط Vercel مخصص هنا عند التحميل لـ GitHub Pages
     const EMBEDDED_VERCEL_URL = "";
 
@@ -1256,18 +1262,132 @@
 
     /*************************************************************************
      * 5) الاتصال بوكيل الذكاء الاصطناعي (Vercel / Gemini API)
+     *    مع إعادة المحاولة التلقائية والتبديل لنموذج بديل عند ضغط الخوادم
      *************************************************************************/
+    function waitMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function isTransientAiError(status, msg) {
+      const m = String(msg || "").toLowerCase();
+      return (
+        status === 429 ||
+        status === 500 ||
+        status === 502 ||
+        status === 503 ||
+        status === 504 ||
+        m.includes("high demand") ||
+        m.includes("overloaded") ||
+        m.includes("unavailable") ||
+        m.includes("resource exhausted") ||
+        m.includes("try again later") ||
+        m.includes("rate limit")
+      );
+    }
+
+    function isModelUnavailableError(status, msg) {
+      const m = String(msg || "").toLowerCase();
+      return (
+        status === 404 ||
+        m.includes("no longer available") ||
+        m.includes("not found") ||
+        m.includes("not supported")
+      );
+    }
+
     async function callGemini(prompt, options = {}) {
       const settings = loadAiSettings();
-      const model = options.model || getEffectiveModel(settings);
+      const primaryModel = options.model || getEffectiveModel(settings);
       const systemInstruction = options.systemInstruction || EASTERN_MOE_SYSTEM_PROMPT;
-      const payload = {
+      const basePayload = {
         contents: options.contents || [{ role: "user", parts: [{ text: prompt }] }],
         systemInstruction: { parts: [{ text: systemInstruction }] }
       };
       if (options.jsonMode) {
-        payload.generationConfig = { responseMimeType: "application/json", temperature: 0.3 };
+        basePayload.generationConfig = { responseMimeType: "application/json", temperature: 0.3 };
       }
+
+      // بناء قائمة النماذج المرشحة: النموذج المختار أولًا ثم النماذج البديلة المتاحة
+      const candidateModels = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+      const isDirect = Boolean(settings.apiKey && settings.apiKey.trim());
+      let lastError = null;
+
+      for (let i = 0; i < candidateModels.length; i++) {
+        const model = candidateModels[i];
+        // محاولتان للنموذج الأساسي ومحاولة واحدة لكل نموذج بديل لتفادي طول الانتظار
+        const maxAttempts = i === 0 ? 2 : 1;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          const payload = { ...basePayload };
+          let endpoint = "";
+          if (isDirect) {
+            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
+          } else {
+            payload.model = model;
+            const base = (settings.vercelUrl || "").trim() || "/api/agent";
+            endpoint = base.includes("?") ? `${base}&model=${encodeURIComponent(model)}` : `${base}?model=${encodeURIComponent(model)}`;
+          }
+
+          let res;
+          let rawText = "";
+          try {
+            res = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            rawText = await res.text();
+          } catch (netErr) {
+            lastError = new Error("تعذر الوصول للخادم: " + (netErr?.message || "تحقق من اتصال الإنترنت"));
+            if (attempt < maxAttempts) {
+              await waitMs(1200);
+              continue;
+            }
+            break;
+          }
+
+          let json = null;
+          try { json = JSON.parse(rawText); } catch (e) {}
+
+          if (res.ok) {
+            const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+            if (!text) {
+              lastError = new Error("لم يُرجع الوكيل نصًا. تأكد من إعدادات النموذج أو مفتاح API.");
+              break;
+            }
+            if (model !== primaryModel) {
+              showToast(`تم التبديل تلقائيًا إلى النموذج البديل (${model}) بسبب الضغط المؤقت على الخادم`, "info");
+            }
+            return text;
+          }
+
+          const errMsg = json?.error?.message || json?.error || `خطأ في الاتصال بالوكيل (رمز ${res.status})`;
+          lastError = new Error(errMsg);
+
+          // إذا كان النموذج غير متاح للمستخدم ننتقل مباشرة للنموذج البديل التالي
+          if (isModelUnavailableError(res.status, errMsg)) {
+            break;
+          }
+
+          // إذا كان هناك ضغط مؤقت نعيد المحاولة بعد مهلة قصيرة ثم ننتقل للنموذج البديل
+          if (isTransientAiError(res.status, errMsg)) {
+            if (attempt < maxAttempts) {
+              await waitMs(1400);
+              continue;
+            }
+            break;
+          }
+
+          // أي خطأ آخر (مثل مفتاح API غير صحيح 401/403) نوقفه فورًا
+          throw lastError;
+        }
+      }
+
+      if (lastError && isTransientAiError(503, lastError.message)) {
+        throw new Error("تشهد خوادم الذكاء الاصطناعي ضغطًا مؤقتًا الآن في جميع النماذج المتاحة. انتظر ١٠ ثوانٍ ثم أعد المحاولة.");
+      }
+      throw lastError || new Error("تعذر الاتصال بوكيل الذكاء الاصطناعي.");
+    }
 
       let endpoint = "";
       if (settings.apiKey && settings.apiKey.trim()) {
@@ -2132,8 +2252,39 @@ ${text}
      *************************************************************************/
     function getVercelAgentJsCode() {
       return `const DEFAULT_MODEL = "${DEFAULT_VERCEL_MODEL}";
+const FALLBACK_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3-flash-preview",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash"
+];
 
 const EASTERN_MOE_SYSTEM_PROMPT = \`${EASTERN_MOE_SYSTEM_PROMPT}\`;
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function isRetryable(status, text) {
+  const t = String(text || "").toLowerCase();
+  return (
+    status === 429 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    t.includes("high demand") ||
+    t.includes("overloaded") ||
+    t.includes("unavailable") ||
+    t.includes("resource exhausted") ||
+    t.includes("try again later")
+  );
+}
+
+function isUnavailableModel(status, text) {
+  const t = String(text || "").toLowerCase();
+  return status === 404 || t.includes("no longer available") || t.includes("not found");
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -2150,7 +2301,7 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     let rawModel = String(req.query?.model || body.model || DEFAULT_MODEL).trim();
     if (rawModel.toLowerCase().startsWith("models/")) rawModel = rawModel.slice(7);
-    const model = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
+    const primaryModel = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
 
     const payload = {
       contents: body.contents || [{ parts: [{ text: body.prompt || "" }] }],
@@ -2158,17 +2309,46 @@ module.exports = async function handler(req, res) {
     };
     if (body.generationConfig) payload.generationConfig = body.generationConfig;
 
-    const endpoint = \`https://generativelanguage.googleapis.com/v1beta/models/\${encodeURIComponent(model)}:generateContent?key=\${encodeURIComponent(apiKey)}\`;
-    const upstream = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const modelsToTry = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+    let lastStatus = 503;
+    let lastData = JSON.stringify({ error: "الخادم مشغول حاليًا، يرجى المحاولة بعد قليل." });
 
-    const data = await upstream.text();
-    res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8").send(data);
+    for (let i = 0; i < modelsToTry.length; i++) {
+      const model = modelsToTry[i];
+      const attempts = i === 0 ? 2 : 1;
+
+      for (let a = 1; a <= attempts; a++) {
+        const endpoint = \`https://generativelanguage.googleapis.com/v1beta/models/\${encodeURIComponent(model)}:generateContent?key=\${encodeURIComponent(apiKey)}\`;
+        const upstream = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await upstream.text();
+
+        if (upstream.ok) {
+          res.setHeader("X-Used-Model", model);
+          return res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8").send(data);
+        }
+
+        lastStatus = upstream.status;
+        lastData = data;
+
+        if (isUnavailableModel(upstream.status, data)) break;
+        if (isRetryable(upstream.status, data)) {
+          if (a < attempts) {
+            await wait(700);
+            continue;
+          }
+          break;
+        }
+        return res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8").send(data);
+      }
+    }
+
+    return res.status(lastStatus).setHeader("Content-Type", "application/json; charset=utf-8").send(lastData);
   } catch (err) {
-    res.status(500).json({ error: err?.message || "خطأ داخلي في وسيط Vercel" });
+    return res.status(500).json({ error: err?.message || "خطأ داخلي في وسيط Vercel" });
   }
 };
 `;
@@ -2176,7 +2356,7 @@ module.exports = async function handler(req, res) {
 
     function openAiSettingsModal() {
       const s = loadAiSettings();
-      const presetModels = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash"];
+      const presetModels = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
       const isCustom = !presetModels.includes(s.model) || s.model === "__custom__";
       const selectVal = isCustom ? "__custom__" : s.model;
       const customVal = s.model === "__custom__" ? s.customModel : (isCustom ? s.model : (s.customModel || ""));
@@ -2219,11 +2399,13 @@ module.exports = async function handler(req, res) {
               <select id="set-model" onchange="toggleCustomModelInput()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:border-moe-primary focus:outline-none">
                 <option value="gemini-3.5-flash-lite" ${selectVal === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite (الأحدث والافتراضي)</option>
                 <option value="gemini-3-flash-preview" ${selectVal === "gemini-3-flash-preview" ? "selected" : ""}>gemini-3-flash-preview (الإصدار التجريبي)</option>
+                <option value="gemini-2.5-flash-lite" ${selectVal === "gemini-2.5-flash-lite" ? "selected" : ""}>gemini-2.5-flash-lite (خفيف وبديل سريع)</option>
                 <option value="gemini-2.5-flash" ${selectVal === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option>
                 <option value="__custom__" ${selectVal === "__custom__" ? "selected" : ""}>نموذج مخصص (Custom Model)...</option>
               </select>
               <button onclick="testAgentConnection()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30 transition">🔌 اختبار اتصال الوكيل الآن</button>
             </div>
+            <p class="text-[11px] text-slate-500">🔄 عند وجود ضغط مؤقت على أحد النماذج، تنتقل المنصة تلقائيًا لنموذج بديل متاح لإتمام الطلب دون توقف.</p>
             <div id="custom-model-wrap" class="${selectVal === "__custom__" ? "" : "hidden"} pt-1">
               <input id="set-custom-model" type="text" dir="ltr" value="${escapeHtml(customVal)}" placeholder="أدخل اسم النموذج مثل: gemini-3.5-flash-lite أو gemini-2.5-pro" class="w-full px-3.5 py-2 rounded-xl border border-moe-primary/40 text-xs bg-white focus:outline-none" />
             </div>
