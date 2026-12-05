@@ -1038,6 +1038,8 @@
       governMetaPrincipal: "أ/ بندر بن هشام المسند",
       governLoading: false,
       governStageText: "",
+      builderAiLoading: false,
+      builderAiStatus: "",
       aiLoading: false
     };
 
@@ -1570,6 +1572,323 @@ ${buildInitiativeContextSummary(init)}
       }
     }
 
+    // أدوات فحص الحقول الناقصة وتعبئتها تلقائيًا بالذكاء الاصطناعي داخل منشئ الوثيقة (١٨ بندًا)
+    function isFieldEmpty(val) {
+      const s = String(val || "").trim();
+      return s.length < 2 || s === "[أدخل خط الأساس الرقمي قبل التنفيذ]" || s === "[أدخل العدد الفعلي]";
+    }
+
+    function isRowsEmpty(arr, keys) {
+      if (!Array.isArray(arr) || !arr.length) return true;
+      return arr.every(item => {
+        if (typeof item === "string") return item.trim().length < 2;
+        return keys.every(k => String(item?.[k] || "").trim().length < 2);
+      });
+    }
+
+    function applyAiFieldsToInitiative(init, d, overwriteFilled = false) {
+      const stringFields = [
+        "baseline", "coreIssue", "diamondDiscover", "diamondDefine", "diamondDevelop", "diamondDeliver",
+        "initialInfo", "evidenceType", "addedValue", "expectedBeneficiaries", "expectedSchool",
+        "expectedDepartment", "expectedMinistry", "description", "swotS", "swotW", "swotO", "swotT",
+        "generalGoal", "targetTitle", "targetCount", "targetGeography", "foundationsValues",
+        "foundationsGuides", "foundationsPlans", "type", "scope", "startDate", "endDate", "duration",
+        "monitoringMechanism", "outputs", "improvementOpportunities", "developmentPlan"
+      ];
+
+      stringFields.forEach(k => {
+        if (d[k] && String(d[k]).trim() && (overwriteFilled || isFieldEmpty(init[k]))) {
+          init[k] = String(d[k]).trim();
+        }
+      });
+
+      if (d.domain && GUIDE_DOMAINS.includes(d.domain) && (overwriteFilled || isFieldEmpty(init.domain))) {
+        init.domain = d.domain;
+      }
+
+      if (Array.isArray(d.needsServices) && d.needsServices.length && (overwriteFilled || isRowsEmpty(init.needsServices, ["need", "service"]))) {
+        init.needsServices = d.needsServices.map(r => ({ need: r.need || "", service: r.service || "" }));
+      }
+
+      if (Array.isArray(d.gapsSolutions) && d.gapsSolutions.length && (overwriteFilled || isRowsEmpty(init.gapsSolutions, ["gap", "solution"]))) {
+        init.gapsSolutions = d.gapsSolutions.map(r => ({ gap: r.gap || "", solution: r.solution || "" }));
+      }
+
+      if (Array.isArray(d.smartGoals) && d.smartGoals.length && (overwriteFilled || isRowsEmpty(init.smartGoals, []))) {
+        init.smartGoals = d.smartGoals.map(g => String(g || "").trim()).filter(Boolean);
+      }
+
+      if (Array.isArray(d.planRows) && d.planRows.length && (overwriteFilled || isRowsEmpty(init.planRows, ["action", "kpi"]))) {
+        init.planRows = d.planRows.map(r => ({
+          action: r.action || "",
+          target: r.target || init.targetTitle || "",
+          from: r.from || init.startDate || "",
+          to: r.to || init.endDate || "",
+          execOrg: r.execOrg || init.school || "مدرسة كعب بن عمرو الثانوية",
+          supportOrg: r.supportOrg || "لجنة التميز بالمدرسة",
+          cost: r.cost || "بدون تكلفة مالية",
+          kpi: r.kpi || ""
+        }));
+      }
+
+      if (Array.isArray(d.risks) && d.risks.length && (overwriteFilled || isRowsEmpty(init.risks, ["desc", "strategy"]))) {
+        init.risks = d.risks.map(r => {
+          const lv = Math.min(5, Math.max(1, Number(r.level) || 3));
+          return {
+            desc: r.desc || "",
+            type: r.type || "إداري / تقني",
+            prob: r.prob || "متوسط",
+            time: r.time || "أثناء التنفيذ",
+            impact: r.impact || "",
+            level: lv,
+            value: getRiskValueRange(lv),
+            controls: r.controls || "",
+            strategy: r.strategy || "",
+            owner: r.owner || "قائد المبادرة"
+          };
+        });
+      }
+    }
+
+    // إكمال جميع النواقص في بنود الوثيقة الـ ١٨ دفعة واحدة دون مسح ما كتبه المستخدم
+    async function aiCompleteMissingAll() {
+      const init = getActive();
+      if (!init || !String(init.title || "").trim()) {
+        showToast("يرجى كتابة عنوان المبادرة أولًا ليتمكن الوكيل من إكمال النواقص.", "error");
+        return;
+      }
+      if (state.builderAiLoading) return;
+
+      state.builderAiLoading = true;
+      state.builderAiStatus = `جارٍ تحليل «${init.title}» وإكمال جميع النواقص في البنود الـ ١٨ وفق دليل تعليم الشرقية...`;
+      render();
+
+      try {
+        const prompt = `أكمل جميع البنود الناقصة لوثيقة المبادرة المدرسية التالية وفق دليل المبادرات – الإدارة العامة للتعليم بالمنطقة الشرقية (العام الدراسي ١٤٤٨هـ، نظام الفصلين الدراسيين).
+البيانات الحالية المتوفرة من المستخدم:
+${buildInitiativeContextSummary(init)}
+
+القواعد الصارمة:
+- ابنِ محتوى تربويًا رصينًا ومخصصًا بدقة لموضوع المبادرة (${init.title}) في (${init.school}).
+- لا تختلق أرقامًا أو إحصائيات ميدانية غير موجودة؛ ضع عند الحاجة خانة واضحة مثل [أدخل الرقم/النسبة الميدانية].
+- أعد كائن JSON فقط بالمفاتيح التالية كاملة:
+{
+  "type": "تطويرية أو علاجية",
+  "domain": "أحد المجالات الستة الرسمية",
+  "scope": "نطاق عمل المبادرة",
+  "startDate": "١٤٤٨/٠٢/٠١هـ",
+  "endDate": "١٤٤٨/١١/٢٠هـ",
+  "duration": "فصلان دراسيان",
+  "baseline": "خط الأساس قبل تنفيذ المبادرة",
+  "coreIssue": "القضية الأساسية وشواهدها بوضوح",
+  "diamondDiscover": "اكتشف: طبيعة القضية وأسبابها",
+  "diamondDefine": "حدد: نطاق القضية وأهميتها",
+  "diamondDevelop": "طور: الأفكار والحلول المقترحة",
+  "diamondDeliver": "نفذ: الحلول المعتمدة",
+  "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
+  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
+  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
+  "evidenceType": "جديدة أو سابقة أو منقولة",
+  "addedValue": "التغيير النوعي والقيمة المضافة",
+  "expectedBeneficiaries": "النتائج المتوقعة على مستوى المستهدفين",
+  "expectedSchool": "النتائج المتوقعة على مستوى المدرسة",
+  "expectedDepartment": "النتائج المتوقعة على مستوى الإدارة العامة للتعليم بالمنطقة الشرقية",
+  "expectedMinistry": "النتائج المتوقعة على مستوى الوزارة",
+  "description": "وصف شامل للمبادرة يحدد الأهداف والفجوات وآلية سدها",
+  "swotS": "نقاط القوة (نقاط مرتبة)",
+  "swotW": "نقاط الضعف (نقاط مرتبة)",
+  "swotO": "الفرص (نقاط مرتبة)",
+  "swotT": "التحديات (نقاط مرتبة)",
+  "generalGoal": "الهدف العام للمبادرة",
+  "smartGoals": ["هدف تفصيلي SMART ١", "هدف تفصيلي SMART ٢", "هدف تفصيلي SMART ٣"],
+  "targetTitle": "مسمى الفئة المستهدفة بدقة",
+  "targetCount": "[أدخل العدد الفعلي للمستهدفين]",
+  "targetGeography": "${init.school} – الإدارة العامة للتعليم بالمنطقة الشرقية",
+  "foundationsValues": "القيم المنطلقة منها المبادرة",
+  "foundationsGuides": "الأدلة التنظيمية والإجرائية المعتمدة",
+  "foundationsPlans": "رؤية المملكة ٢٠٣٠ والخطة الاستراتيجية لوزارة التعليم",
+  "planRows": [
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
+  ],
+  "monitoringMechanism": "آلية المتابعة والتقويم وقياس الأثر (قبل – أثناء – بعد)",
+  "risks": [
+    {"desc": "", "type": "بشري/تقني/إداري", "prob": "متوسط", "time": "", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": "قائد المبادرة"},
+    {"desc": "", "type": "تقني/إداري", "prob": "منخفض", "time": "", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": "مدير المدرسة"},
+    {"desc": "", "type": "تشغيلي", "prob": "متوسط", "time": "", "impact": "", "level": 2, "controls": "", "strategy": "", "owner": "فريق المبادرة"}
+  ],
+  "outputs": "المخرجات والنتائج المتوقعة الموثقة",
+  "improvementOpportunities": "فرص التحسين المقترحة",
+  "developmentPlan": "خطة التطوير والاستدامة للمرحلة القادمة"
+}`;
+
+        const raw = await callGemini(prompt, { jsonMode: true });
+        const data = extractJsonObject(raw);
+        applyAiFieldsToInitiative(init, data, false);
+        saveState();
+        showToast("✅ تم إكمال جميع نواقص الوثيقة (١٨ بندًا) بالذكاء الاصطناعي مع الحفاظ على ما كتبته!");
+      } catch (err) {
+        showToast("تعذر إكمال النواقص: " + err.message, "error");
+      } finally {
+        state.builderAiLoading = false;
+        state.builderAiStatus = "";
+        render();
+      }
+    }
+
+    // إكمال أو توليد قسم/بند محدد داخل منشئ الوثيقة
+    async function aiCompleteSection(sectionKey, sectionTitle, overwrite = false) {
+      const init = getActive();
+      if (!init || !String(init.title || "").trim()) {
+        showToast("يرجى كتابة عنوان المبادرة أولًا.", "error");
+        return;
+      }
+      if (state.builderAiLoading) return;
+
+      const schemas = {
+        step1: `{
+  "coreIssue": "القضية الأساسية وشواهدها",
+  "baseline": "خط الأساس قبل التنفيذ",
+  "diamondDiscover": "اكتشف: طبيعة القضية وأسبابها",
+  "diamondDefine": "حدد: النطاق والأهمية",
+  "diamondDevelop": "طور: الأفكار والحلول المقترحة",
+  "diamondDeliver": "نفذ: الحلول المعتمدة"
+}`,
+        step2_factors: `{
+  "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
+  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
+  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
+  "evidenceType": "جديدة أو سابقة أو منقولة",
+  "addedValue": "التغيير النوعي والقيمة المضافة",
+  "expectedBeneficiaries": "النتائج على مستوى المستهدفين",
+  "expectedSchool": "النتائج على مستوى المدرسة",
+  "expectedDepartment": "النتائج على مستوى الإدارة العامة للتعليم بالمنطقة الشرقية",
+  "expectedMinistry": "النتائج على مستوى الوزارة"
+}`,
+        step2_swot: `{
+  "swotS": "نقاط القوة",
+  "swotW": "نقاط الضعف",
+  "swotO": "الفرص",
+  "swotT": "التحديات"
+}`,
+        step2_all: `{
+  "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
+  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
+  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
+  "evidenceType": "جديدة أو سابقة أو منقولة",
+  "addedValue": "التغيير النوعي والقيمة المضافة",
+  "expectedBeneficiaries": "النتائج على مستوى المستهدفين",
+  "expectedSchool": "النتائج على مستوى المدرسة",
+  "expectedDepartment": "النتائج على مستوى الإدارة العامة للتعليم",
+  "expectedMinistry": "النتائج على مستوى الوزارة",
+  "description": "وصف المبادرة الشامل",
+  "swotS": "نقاط القوة",
+  "swotW": "نقاط الضعف",
+  "swotO": "الفرص",
+  "swotT": "التحديات"
+}`,
+        step3_goals: `{
+  "generalGoal": "الهدف العام للمبادرة",
+  "smartGoals": ["هدف تفصيلي SMART ١", "هدف تفصيلي SMART ٢", "هدف تفصيلي SMART ٣", "هدف تفصيلي SMART ٤"]
+}`,
+        step3_all: `{
+  "generalGoal": "الهدف العام للمبادرة",
+  "smartGoals": ["هدف تفصيلي SMART ١", "هدف تفصيلي SMART ٢", "هدف تفصيلي SMART ٣"],
+  "targetTitle": "مسمى الفئة المستهدفة",
+  "targetCount": "[أدخل العدد الفعلي]",
+  "targetGeography": "${init.school} – الإدارة العامة للتعليم بالمنطقة الشرقية",
+  "foundationsValues": "القيم",
+  "foundationsGuides": "الأدلة",
+  "foundationsPlans": "الخطط",
+  "type": "تطويرية أو علاجية",
+  "domain": "أحد المجالات الستة الرسمية",
+  "scope": "نطاق عمل المبادرة",
+  "startDate": "١٤٤٨/٠٢/٠١هـ",
+  "endDate": "١٤٤٨/١١/٢٠هـ",
+  "duration": "فصلان دراسيان"
+}`,
+        step4_plan: `{
+  "planRows": [
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
+  ],
+  "monitoringMechanism": "آلية المتابعة والتقويم وقياس الأثر (قبل – أثناء – بعد)"
+}`,
+        step4_risks: `{
+  "risks": [
+    {"desc": "", "type": "تقني/بشري/إداري", "prob": "متوسط", "time": "", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": "قائد المبادرة"},
+    {"desc": "", "type": "بشري/تعليمي", "prob": "متوسط", "time": "", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": "مدير المدرسة"},
+    {"desc": "", "type": "إداري", "prob": "منخفض", "time": "", "impact": "", "level": 2, "controls": "", "strategy": "", "owner": "فريق المبادرة"}
+  ]
+}`,
+        step4_outputs: `{
+  "outputs": "المخرجات الموثقة المرتبطة بالأهداف",
+  "improvementOpportunities": "فرص التحسين المرصودة",
+  "developmentPlan": "خطة التطوير والاستدامة"
+}`,
+        step4_all: `{
+  "planRows": [
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "", "target": "", "from": "", "to": "", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
+  ],
+  "monitoringMechanism": "آلية المتابعة والتقويم وقياس الأثر (قبل – أثناء – بعد)",
+  "risks": [
+    {"desc": "", "type": "بشري/تقني/إداري", "prob": "متوسط", "time": "", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": "قائد المبادرة"},
+    {"desc": "", "type": "تعليمي/إداري", "prob": "متوسط", "time": "", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": "مدير المدرسة"},
+    {"desc": "", "type": "تشغيلي", "prob": "منخفض", "time": "", "impact": "", "level": 2, "controls": "", "strategy": "", "owner": "فريق المبادرة"}
+  ],
+  "outputs": "المخرجات الموثقة",
+  "improvementOpportunities": "فرص التحسين المرصودة",
+  "developmentPlan": "خطة التطوير والاستدامة"
+}`
+      };
+
+      const schemaStr = schemas[sectionKey];
+      if (!schemaStr) return;
+
+      state.builderAiLoading = true;
+      state.builderAiStatus = `جارٍ توليد وإكمال «${sectionTitle}» عبر الوكيل التربوي الذكي...`;
+      render();
+
+      try {
+        const prompt = `بناءً على بيانات المبادرة التالية:
+${buildInitiativeContextSummary(init)}
+
+صغ وأكمل قسم «${sectionTitle}» بأسلوب تربوي وإداري رصين ومخصص بدقة لعنوان المبادرة ومجالها وفق دليل مبادرات إدارة تعليم الشرقية (العام ١٤٤٨هـ – فصلان دراسيان)، ودون اختلاق أرقام ميدانية غير موجودة (ضع [أدخل الرقم/الشاهد الميداني] عند اللزوم).
+أعد كائن JSON فقط بالمفاتيح التالية بالضبط:
+${schemaStr}`;
+
+        const raw = await callGemini(prompt, { jsonMode: true });
+        const data = extractJsonObject(raw);
+        applyAiFieldsToInitiative(init, data, overwrite);
+        saveState();
+        showToast(`✅ تم إكمال «${sectionTitle}» بالذكاء الاصطناعي بنجاح`);
+      } catch (err) {
+        showToast("تعذر توليد القسم: " + err.message, "error");
+      } finally {
+        state.builderAiLoading = false;
+        state.builderAiStatus = "";
+        render();
+      }
+    }
+
+    function aiCompleteCurrentStep() {
+      const map = {
+        1: ["step1", "المرحلة ١: الغايات والمبررات وخط الأساس والألماسة"],
+        2: ["step2_all", "المرحلة ٢: العوامل والاحتياجات والفجوات والوصف وSWOT"],
+        3: ["step3_all", "المرحلة ٣: الأهداف الذكية SMART والفئة والمنطلقات والبطاقة"],
+        4: ["step4_all", "المرحلة ٤: خطة التنفيذ والمتابعة والمخاطر والمخرجات"]
+      };
+      const entry = map[state.builderStep] || map[1];
+      aiCompleteSection(entry[0], entry[1], false);
+    }
+
     async function aiAutoCheckForm1() {
       const init = getActive();
       showToast("جارٍ فحص جاهزية المبادرة مقابل أسئلة النموذج (١) الـ ١١...", "info");
@@ -1694,28 +2013,35 @@ ${text}
         <div class="p-5 space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المبادرة</label>
-            <input id="new-init-title" type="text" placeholder="مثال: مبادرة تعزيز مهارات الفهم القرائي الرقمي" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-moe-primary focus:outline-none" />
+            <input id="new-init-title" type="text" placeholder="مثال: مبادرة تحسين النتائج في اختبار التحصيلي" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-moe-primary focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">اسم المدرسة</label>
             <input id="new-init-school" type="text" value="مدرسة كعب بن عمرو الثانوية" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-moe-primary focus:outline-none" />
           </div>
-          <div class="flex justify-end gap-2 pt-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">نبذة مختصرة عن فكرة المبادرة (اختياري – تساعد الذكاء الاصطناعي في التخصيص)</label>
+            <textarea id="new-init-brief" rows="3" placeholder="مثال: تدريب طلاب الصف الثالث الثانوي على مهارات الاختبار التحصيلي عبر اختبارات تجريبية أسبوعية وحقائب إثرائية..." class="w-full p-3 rounded-xl border border-slate-300 text-xs focus:border-moe-primary focus:outline-none"></textarea>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-2">
             <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">إلغاء</button>
-            <button onclick="confirmCreateInitiative()" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">إنشاء المبادرة</button>
+            <button onclick="confirmCreateInitiative(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark border border-moe-primary/30 hover:bg-emerald-100">إنشاء فارغة</button>
+            <button onclick="confirmCreateInitiative(true)" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">✨ إنشاء وإكمال البنود بالذكاء الاصطناعي</button>
           </div>
         </div>
       `, "max-w-lg");
     }
 
-    function confirmCreateInitiative() {
+    function confirmCreateInitiative(autoFillWithAi = false) {
       const title = document.getElementById("new-init-title")?.value.trim();
       const school = document.getElementById("new-init-school")?.value.trim() || "مدرسة كعب بن عمرو الثانوية";
+      const brief = document.getElementById("new-init-brief")?.value.trim() || "";
       if (!title) {
         showToast("يرجى كتابة عنوان للمبادرة.", "error");
         return;
       }
       const created = createEmptyInitiative(title, school);
+      if (brief) created.description = brief;
       state.initiatives.unshift(created);
       state.activeId = created.id;
       saveState();
@@ -1723,7 +2049,11 @@ ${text}
       state.activeTab = "builder";
       state.builderStep = 1;
       render();
-      showToast("تم إنشاء المبادرة الجديدة وحفظها تلقائيًا");
+      if (autoFillWithAi) {
+        aiCompleteMissingAll();
+      } else {
+        showToast("تم إنشاء المبادرة الجديدة وحفظها تلقائيًا");
+      }
     }
 
     function duplicateInitiative(id) {
@@ -1788,7 +2118,7 @@ ${text}
           state.activeId = arr[0].id || state.initiatives[0].id;
           saveState();
           render();
-          showToast(`تم استيراد ${arr.length} مبادرة بنجاح`);
+          showToast(`تم استيراد ${toArabicDigits(arr.length)} مبادرة بنجاح`);
         } catch (err) {
           showToast("تعذر قراءة ملف JSON: " + err.message, "error");
         }
@@ -2694,20 +3024,48 @@ module.exports = async function handler(req, res) {
     function renderBuilderTab() {
       const init = getActive();
       const st = state.builderStep;
+      const m = calcMetrics(init);
+      const disabledAttr = state.builderAiLoading ? "disabled opacity-60 cursor-not-allowed" : "";
+
       return `
         <div class="space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap gap-2">
-              ${[
-                { id: 1, label: "١. الغلاف والفريق والغايات (١–٤)" },
-                { id: 2, label: "٢. العوامل والوصف وSWOT (٥–٧)" },
-                { id: 3, label: "٣. الأهداف والفئة والبطاقة (٨–١٤)" },
-                { id: 4, label: "٤. الخطة والمخاطر والنتائج (١٥–١٨)" }
-              ].map(s => `
-                <button onclick="state.builderStep=${s.id}; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${st === s.id ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${s.label}</button>
-              `).join("")}
+          <!-- شريط مراحل الوثيقة + أزرار الذكاء الاصطناعي لإكمال النواقص -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                ${[
+                  { id: 1, label: "١. الغلاف والفريق والغايات (١–٤)" },
+                  { id: 2, label: "٢. العوامل والوصف وSWOT (٥–٧)" },
+                  { id: 3, label: "٣. الأهداف والفئة والبطاقة (٨–١٤)" },
+                  { id: 4, label: "٤. الخطة والمخاطر والنتائج (١٥–١٨)" }
+                ].map(s => `
+                  <button onclick="state.builderStep=${s.id}; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${st === s.id ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${s.label}</button>
+                `).join("")}
+              </div>
+              <button onclick="switchTab('reports')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95">🖨️ معاينة الوثيقة</button>
             </div>
-            <button onclick="switchTab('reports')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95">🖨️ معاينة الوثيقة</button>
+
+            <!-- شريط إكمال النواقص بالذكاء الاصطناعي -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-l from-emerald-50 to-teal-50 border border-moe-primary/30 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="text-xs font-bold text-moe-dark flex items-center gap-1.5">
+                  <span>🤖</span>
+                  <span>مساعد الذكاء الاصطناعي لإكمال نواقص المبادرة (${toArabicDigits(m.filledItems)} / ١٨ بندًا مكتملًا)</span>
+                </div>
+                <p class="text-[11px] text-slate-600">يقرأ الوكيل عنوان مبادرتك وما كتبته، ويكمل الحقول الفارغة فقط وفق دليل تعليم الشرقية دون مسح تعديلاتك أو اختلاق أرقام ميدانية.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="aiCompleteCurrentStep()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-moe-dark border border-moe-dark hover:bg-moe-light transition ${disabledAttr}">⚡ إكمال هذه المرحلة فقط</button>
+                <button onclick="aiCompleteMissingAll()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm transition ${disabledAttr}">✨ إكمال جميع نواقص الوثيقة (١٨ بندًا)</button>
+              </div>
+            </div>
+
+            ${state.builderAiLoading ? `
+              <div class="p-3.5 rounded-xl bg-moe-dark text-white flex items-center gap-3 text-xs font-bold shadow-sm">
+                <span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <span>${escapeHtml(state.builderAiStatus || "جارٍ إكمال النواقص عبر الوكيل التربوي الذكي...")}</span>
+              </div>
+            ` : ""}
           </div>
 
           ${st === 1 ? `
@@ -2754,9 +3112,12 @@ module.exports = async function handler(req, res) {
               </div>
 
               <div class="pt-3 border-t space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-bold text-moe-dark text-sm">البند (٤): الغايات والمبررات ونموذج الألماسة</h3>
-                  <button onclick="aiEnhanceField('coreIssue', 'القضية الأساسية وشواهدها')" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">✨ تحسين بالوكيل</button>
+                  <div class="flex gap-2">
+                    <button onclick="aiCompleteSection('step1', 'الغايات والمبررات وخط الأساس والألماسة', true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ توليد البند (٤) كاملًا</button>
+                    <button onclick="aiEnhanceField('coreIssue', 'القضية الأساسية وشواهدها')" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">تحسين القضية فقط</button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">القضية الأساسية وشواهدها</label>
@@ -2776,7 +3137,10 @@ module.exports = async function handler(req, res) {
             </div>
           ` : st === 2 ? `
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
-              <h3 class="font-bold text-moe-dark text-base border-b pb-2">البند (٥): العوامل التي رسمت ملامح المبادرة</h3>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                <h3 class="font-bold text-moe-dark text-base">البند (٥): العوامل التي رسمت ملامح المبادرة</h3>
+                <button onclick="aiCompleteSection('step2_factors', 'البند (٥): العوامل والاحتياجات والفجوات والنتائج', true)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ تعبئة البند (٥) بالذكاء الاصطناعي</button>
+              </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">أ/ المعلومات الأولية وأدوات جمع البيانات</label>
                 <textarea rows="3" oninput="updateField('initialInfo', this.value)" class="w-full p-3 rounded-xl border border-slate-300 text-xs">${escapeHtml(init.initialInfo)}</textarea>
@@ -2830,13 +3194,16 @@ module.exports = async function handler(req, res) {
               <div class="pt-3 border-t space-y-2">
                 <div class="flex items-center justify-between">
                   <h3 class="font-bold text-moe-dark text-sm">البند (٦): وصف المبادرة</h3>
-                  <button onclick="aiEnhanceField('description', 'وصف المبادرة الشامل')" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">✨ تحسين بالوكيل</button>
+                  <button onclick="aiEnhanceField('description', 'وصف المبادرة الشامل')" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">✨ توليد/تحسين بالوكيل</button>
                 </div>
                 <textarea rows="3" oninput="updateField('description', this.value)" class="w-full p-3 rounded-xl border border-slate-300 text-xs">${escapeHtml(init.description)}</textarea>
               </div>
 
               <div class="pt-3 border-t space-y-3">
-                <h3 class="font-bold text-moe-dark text-sm">البند (٧): تشخيص الواقع (SWOT)</h3>
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-moe-dark text-sm">البند (٧): تشخيص الواقع (SWOT)</h3>
+                  <button onclick="aiCompleteSection('step2_swot', 'تشخيص الواقع SWOT', true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ توليد SWOT بالذكاء الاصطناعي</button>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div><label class="block text-xs font-bold text-emerald-700 mb-1">نقاط القوة</label><textarea rows="3" oninput="updateField('swotS', this.value)" class="w-full p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-xs">${escapeHtml(init.swotS)}</textarea></div>
                   <div><label class="block text-xs font-bold text-rose-700 mb-1">نقاط الضعف</label><textarea rows="3" oninput="updateField('swotW', this.value)" class="w-full p-2.5 rounded-xl border border-rose-200 bg-rose-50/30 text-xs">${escapeHtml(init.swotW)}</textarea></div>
@@ -2848,9 +3215,12 @@ module.exports = async function handler(req, res) {
           ` : st === 3 ? `
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
               <div class="space-y-3">
-                <div class="flex items-center justify-between border-b pb-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
                   <h3 class="font-bold text-moe-dark text-base">البند (٨): أهداف المبادرة (SMART)</h3>
-                  <button onclick="aiEnhanceField('generalGoal', 'الهدف العام للمبادرة')" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">✨ تجويد الهدف العام</button>
+                  <div class="flex gap-2">
+                    <button onclick="aiCompleteSection('step3_goals', 'الهدف العام والأهداف الذكية SMART', true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ توليد الأهداف الذكية (SMART)</button>
+                    <button onclick="aiEnhanceField('generalGoal', 'الهدف العام للمبادرة')" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">تجويد الهدف العام</button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">الهدف العام</label>
@@ -2908,9 +3278,12 @@ module.exports = async function handler(req, res) {
           ` : `
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6">
               <div class="space-y-3">
-                <div class="flex items-center justify-between border-b pb-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
                   <h3 class="font-bold text-moe-dark text-base">البند (١٥): خطة تنفيذ المبادرة</h3>
-                  <button onclick="addRow('planRows', {action:'', target:'', from:'', to:'', execOrg:'${escapeHtml(init.school)}', supportOrg:'', cost:'بدون تكلفة مالية', kpi:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">+ إجراء جديد</button>
+                  <div class="flex gap-2">
+                    <button onclick="aiCompleteSection('step4_plan', 'خطة التنفيذ وآلية المتابعة والتقويم', true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ توليد خطة التنفيذ</button>
+                    <button onclick="addRow('planRows', {action:'', target:'', from:'', to:'', execOrg:'${escapeHtml(init.school)}', supportOrg:'', cost:'بدون تكلفة مالية', kpi:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">+ إجراء جديد</button>
+                  </div>
                 </div>
                 <div class="space-y-3">
                   ${(init.planRows || []).map((r, i) => `
@@ -2940,9 +3313,12 @@ module.exports = async function handler(req, res) {
               </div>
 
               <div class="pt-3 border-t space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-bold text-moe-dark text-sm">البند (١٧): خطة إدارة المخاطر (المستوى ١–٥ / القيمة ١–٢٥)</h3>
-                  <button onclick="addRow('risks', {desc:'', type:'تقني', prob:'متوسط', time:'', impact:'', level:3, value:'5-8', controls:'', strategy:'', owner:'قائد المبادرة'})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">+ إضافة خطر</button>
+                  <div class="flex gap-2">
+                    <button onclick="aiCompleteSection('step4_risks', 'خطة إدارة المخاطر', true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ توليد المخاطر</button>
+                    <button onclick="addRow('risks', {desc:'', type:'تقني', prob:'متوسط', time:'', impact:'', level:3, value:'5-8', controls:'', strategy:'', owner:'قائد المبادرة'})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">+ إضافة خطر</button>
+                  </div>
                 </div>
                 ${(init.risks || []).map((r, i) => `
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
@@ -2971,7 +3347,10 @@ module.exports = async function handler(req, res) {
               </div>
 
               <div class="pt-3 border-t space-y-3">
-                <h3 class="font-bold text-moe-dark text-sm">البند (١٨): المخرجات والنتائج وفرص التحسين (للتقرير الختامي)</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-bold text-moe-dark text-sm">البند (١٨): المخرجات والنتائج وفرص التحسين (للتقرير الختامي)</h3>
+                  <button onclick="aiCompleteSection('step4_outputs', 'المخرجات وفرص التحسين وخطة التطوير', true)" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">✨ توليد المخرجات والتطوير</button>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div><label class="block text-xs font-bold text-slate-600 mb-1">المخرجات الموثّقة</label><textarea rows="3" oninput="updateField('outputs', this.value)" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">${escapeHtml(init.outputs)}</textarea></div>
                   <div><label class="block text-xs font-bold text-slate-600 mb-1">النتائج الحقيقية بعد التطبيق</label><textarea rows="3" oninput="updateField('actualResults', this.value)" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">${escapeHtml(init.actualResults)}</textarea></div>
