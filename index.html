@@ -253,7 +253,9 @@
 3. طبّق بوابة الفكرة (13 من 15 درجة كحد أدنى) قبل الانتقال للصياغة التفصيلية.
 4. التزم بمرجعية "الإدارة العامة للتعليم بالمنطقة الشرقية" مباشرة دون ذكر مكاتب التعليم، وبنظام الفصلين الدراسيين، وتاريخ العام الدراسي ١٤٤٨هـ.
 5. لا تختلق أرقامًا أو إحصائيات أو شواهد ميدانية أبدًا؛ وعند نقص بيانات واقعية من المستخدم ضع علامة تنبيه واضحة مثل [أدخل الرقم/الشاهد الميداني هنا].
-6. اكتب بلغة عربية إدارية وتربوية رصينة ومباشرة صالحة للرفع الرسمي.`;
+6. عند تزويدك باسم مبادرة فقط أو فكرة مختصرة، طوّرها تربويًا بالكامل واقترح لها الأنشطة التنفيذية والأهداف والمؤشرات والمخاطر وفق الدليل.
+7. عند رصد أي نقص أو ضعف في المبادرة، اقترح طريقة عملية واضحة لمعالجة النقص مع نص بديل جاهز للإدراج والتعديل في البند المناسب.
+8. اكتب بلغة عربية إدارية وتربوية رصينة ومباشرة صالحة للرفع الرسمي.`;
 
     const GUIDE_GLOSSARY = [
       { term: "القضية", def: "مشكلة موجودة أو حاجة قائمة أو فرصة متاحة شعر بها الشخص وولدت في ذهنه فكرة لحلها أو استثمارها." },
@@ -1415,17 +1417,172 @@
     }
 
     /*************************************************************************
-     * 6) محرك الحوكمة الشاملة لأي مبادرة (مرحلتان تلقائيتان)
+     * 6) محرك الحوكمة الشاملة وتطوير المبادرة من الاسم + معالجة النواقص
      *************************************************************************/
+    const EDITABLE_FIELD_OPTIONS = [
+      { key: "baseline", label: "خط الأساس قبل التنفيذ (البند ٤)" },
+      { key: "coreIssue", label: "القضية الأساسية وشواهدها (البند ٤)" },
+      { key: "initialInfo", label: "المعلومات الأولية وأدوات جمع البيانات (البند ٥/أ)" },
+      { key: "addedValue", label: "القيمة المضافة والتغيير النوعي (البند ٥/د)" },
+      { key: "expectedSchool", label: "النتائج المتوقعة على مستوى المدرسة (البند ٥/هـ)" },
+      { key: "description", label: "وصف المبادرة الشامل (البند ٦)" },
+      { key: "generalGoal", label: "الهدف العام للمبادرة (البند ٨)" },
+      { key: "smartGoals", label: "الأهداف التفصيلية الذكية SMART (البند ٨)" },
+      { key: "targetTitle", label: "مسمى الفئة المستهدفة (البند ٩)" },
+      { key: "targetCount", label: "عدد الفئة المستهدفة (البند ٩)" },
+      { key: "planRows", label: "خطة التنفيذ والأنشطة (البند ١٥)" },
+      { key: "monitoringMechanism", label: "آلية المتابعة والتقويم وقياس الأثر (البند ١٦)" },
+      { key: "risks", label: "خطة إدارة المخاطر (البند ١٧)" },
+      { key: "outputs", label: "المخرجات والنتائج الموثقة (البند ١٨)" },
+      { key: "improvementOpportunities", label: "فرص التحسين المرصودة (البند ١٨)" },
+      { key: "developmentPlan", label: "خطة التطوير والاستدامة (البند ١٨)" }
+    ];
+
+    function getFieldLabelArabic(key) {
+      return EDITABLE_FIELD_OPTIONS.find(f => f.key === key)?.label || "القضية الأساسية وشواهدها (البند ٤)";
+    }
+
+    function normalizeMissingItems(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map(item => {
+        if (typeof item === "string") {
+          return {
+            issue: item,
+            fieldKey: "baseline",
+            fieldLabel: "البند المرتبط",
+            howToFix: "اجمع الشاهد أو الرقم الميداني الفعلي من سجلات المدرسة وأدرجه في الوثيقة.",
+            suggestedText: "",
+            resolved: false
+          };
+        }
+        const fKey = EDITABLE_FIELD_OPTIONS.some(f => f.key === item?.fieldKey) ? item.fieldKey : "coreIssue";
+        return {
+          issue: item?.issue || item?.title || "نقص مرصود في المبادرة",
+          fieldKey: fKey,
+          fieldLabel: item?.fieldLabel || getFieldLabelArabic(fKey),
+          howToFix: item?.howToFix || "استكمل البيانات الميدانية المطلوبة وأعد مراجعة البند.",
+          suggestedText: item?.suggestedText || "",
+          resolved: Boolean(item?.resolved)
+        };
+      });
+    }
+
+    // تطبيق نص مقترح على الحقل المستهدف في المبادرة النشطة (استبدال أو إضافة)
+    function applyFixToInitiativeField(init, fieldKey, text, mode = "append") {
+      const clean = String(text || "").trim();
+      if (!clean) return false;
+
+      if (fieldKey === "smartGoals") {
+        const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+        if (!Array.isArray(init.smartGoals)) init.smartGoals = [];
+        if (mode === "replace") {
+          init.smartGoals = lines;
+        } else {
+          init.smartGoals = [...init.smartGoals.filter(g => String(g || "").trim()), ...lines];
+        }
+        return true;
+      }
+
+      if (fieldKey === "planRows") {
+        const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+        const newRows = lines.map(line => ({
+          action: line,
+          target: init.targetTitle || "الفئة المستهدفة",
+          from: init.startDate || "١٤٤٨/٠٢/٠١هـ",
+          to: init.endDate || "١٤٤٨/١١/٢٠هـ",
+          execOrg: init.school || "مدرسة كعب بن عمرو الثانوية",
+          supportOrg: "لجنة التميز بالمدرسة",
+          cost: "بدون تكلفة مالية",
+          kpi: "توثيق تنفيذ الإجراء وقياس أثره وفق الخطة"
+        }));
+        if (!Array.isArray(init.planRows)) init.planRows = [];
+        init.planRows = mode === "replace" ? newRows : [...init.planRows.filter(r => String(r.action || "").trim()), ...newRows];
+        return true;
+      }
+
+      if (fieldKey === "risks") {
+        const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+        const newRisks = lines.map(line => ({
+          desc: line,
+          type: "تشغيلي / إداري",
+          prob: "متوسط",
+          time: "أثناء التنفيذ",
+          impact: "تأثر كفاءة التنفيذ",
+          level: 3,
+          value: "5-8",
+          controls: "متابعة دورية من فريق المبادرة",
+          strategy: "تفعيل الخطة البديلة والتدخل المبكر لمعالجة التحدي",
+          owner: "قائد المبادرة"
+        }));
+        if (!Array.isArray(init.risks)) init.risks = [];
+        init.risks = mode === "replace" ? newRisks : [...init.risks.filter(r => String(r.desc || "").trim()), ...newRisks];
+        return true;
+      }
+
+      const prev = String(init[fieldKey] || "").trim();
+      if (mode === "replace" || isFieldEmpty(prev)) {
+        init[fieldKey] = clean;
+      } else {
+        init[fieldKey] = prev + "\n" + clean;
+      }
+      return true;
+    }
+
+    // ١) زر تطوير الفكرة وتوليد الأنشطة والتفاصيل من مجرد اسم المبادرة داخل الصندوق
+    async function aiExpandRawIdea() {
+      const rawText = (state.governInput || "").trim();
+      if (rawText.length < 3) {
+        showToast("اكتب اسم المبادرة أو فكرة مختصرة أولًا (مثل: مبادرة دعم اختبار التحصيلي).", "error");
+        return;
+      }
+      if (state.governLoading) return;
+
+      state.governLoading = true;
+      state.governStageText = `جارٍ تطوير فكرة «${rawText.slice(0, 45)}» وتوليد الأنشطة والأهداف والتفاصيل بالذكاء الاصطناعي...`;
+      render();
+
+      try {
+        const schoolName = state.governMetaSchool.trim() || "مدرسة كعب بن عمرو الثانوية";
+        const ownerName = state.governMetaOwner.trim() || "أ/ حسن بن طالب آل هاشم";
+        const prompt = `بصفتك مشرفًا تربويًا خبيرًا في مبادرات الإدارة العامة للتعليم بالمنطقة الشرقية، طوّر الفكرة/العنوان التالي إلى مسودة مبادرة مدرسية غنية ومفصلة قابلة للحوكمة الفورية:
+العنوان أو الفكرة المدخلة: "${rawText}"
+المدرسة: ${schoolName} | صاحب المبادرة: ${ownerName} | العام الدراسي: ١٤٤٨هـ (فصلان دراسيان).
+
+اكتب مسودة منظمة باللغة العربية الفصحى تشمل المحاور التالية بوضوح وتفصيل عملي:
+1. العنوان المقترح الدقيق للمبادرة.
+2. القضية الأساسية والاحتياج الميداني (مع الإشارة لموضع الشاهد الميداني بـ [أدخل الشاهد/النسبة الفعلية]).
+3. الفئة المستهدفة ونطاق التطبيق.
+4. الهدف العام و٤ أهداف تفصيلية ذكية (SMART).
+5. الأنشطة والإجراءات التنفيذية المبتكرة (٥ إلى ٦ أنشطة عملية مفصلة موزعة على الفصلين الدراسيين، مثل الورش، الاختبارات التشخيصية والتجريبية، الحقائب، التحليل الفردي، التكريم...).
+6. مؤشرات قياس الأداء وخط الأساس المقترح رصده قبليًا.
+7. القيمة المضافة وأهم المخاطر المحتملة وطرق معالجتها.
+
+أعد النص المطور مباشرة دون مقدمات ترحيبية.`;
+
+        const expanded = await callGemini(prompt);
+        state.governInput = expanded.trim();
+        showToast("✨ تم تطوير المبادرة وتوليد الأنشطة والتفاصيل! يمكنك تعديلها أو الضغط على «ابدأ الحوكمة الشاملة».");
+      } catch (err) {
+        showToast("تعذر تطوير الفكرة: " + err.message, "error");
+      } finally {
+        state.governLoading = false;
+        state.governStageText = "";
+        render();
+      }
+    }
+
     async function runFullGovernance() {
       const rawText = (state.governInput || "").trim();
-      if (rawText.length < 25) {
-        showToast("يرجى إدخال وصف كافٍ لمعلومات المبادرة الخام أولًا.", "error");
+      if (rawText.length < 4) {
+        showToast("يرجى كتابة اسم المبادرة أو فكرتها أولًا (ولو في بضع كلمات).", "error");
         return;
       }
 
+      const isShortTitleOnly = rawText.length < 140;
       state.governLoading = true;
-      state.governStageText = "المرحلة ١/٢: فحص ضوابط القبول وهندسة البنود الـ ١٨ وفق الملحق (١)...";
+      state.governStageText = isShortTitleOnly
+        ? "المرحلة ١/٢: تطوير المبادرة من العنوان، تصميم الأنشطة التنفيذية، وهندسة البنود الـ ١٨ (الملحق ١)..."
+        : "المرحلة ١/٢: فحص ضوابط القبول وهندسة البنود الـ ١٨ وفق الملحق (١)...";
       render();
 
       try {
@@ -1433,10 +1590,11 @@
         const ownerName = state.governMetaOwner.trim() || "أ/ حسن بن طالب آل هاشم";
         const principalName = state.governMetaPrincipal.trim() || "أ/ بندر بن هشام المسند";
 
-        const stage1Prompt = `حلّل وحوكم النص الخام التالي للمبادرة وفق دليل المبادرات – الإدارة العامة للتعليم بالمنطقة الشرقية (بدون اختلاق أي أرقام أو شواهد غير مذكورة؛ وعند نقص بيانات ضع [أدخل الرقم/الشاهد الميداني هنا]).
+        const stage1Prompt = `حلّل وطوّر وحوكم المدخل التالي للمبادرة وفق دليل المبادرات – الإدارة العامة للتعليم بالمنطقة الشرقية (بدون اختلاق أي أرقام أو شواهد ميدانية غير مذكورة؛ وعند نقص بيانات واقعية ضع [أدخل الرقم/الشاهد الميداني هنا]).
+${isShortTitleOnly ? "تنبيه مهم: المستخدم أدخل اسم المبادرة أو نبذة قصيرة جدًا فقط؛ لذا عليك تطوير المبادرة تربويًا بالكامل وابتكار أنشطة تنفيذية عملية ومفصلة (٤ إلى ٦ أنشطة في planRows) وأهداف SMART وتحليل SWOT ومخاطر واقعية وآلية قياس أثر تتناسب تمامًا مع عنوان المبادرة في مدارس تعليم الشرقية." : ""}
 المدرسة: ${schoolName} | صاحب المبادرة: ${ownerName} | مدير المدرسة: ${principalName} | العام الدراسي: ١٤٤٨هـ (فصلان دراسيان).
 
-النص الخام للمبادرة:
+النص المدخل للمبادرة:
 """
 ${rawText}
 """
@@ -1450,15 +1608,15 @@ ${rawText}
   "startDate": "تاريخ بداية مقترح ١٤٤٨هـ",
   "endDate": "تاريخ نهاية مقترح ١٤٤٨هـ",
   "duration": "المدة الزمنية",
-  "baseline": "خط الأساس المستخلص أو خانة تنبيه واضحة",
+  "baseline": "خط الأساس المستخلص أو صياغة واضحة مع خانة تنبيه للأرقام القبلية",
   "coreIssue": "القضية الأساسية وشواهدها",
   "diamondDiscover": "اكتشف: طبيعة القضية وأسبابها",
   "diamondDefine": "حدد: النطاق والأهمية",
   "diamondDevelop": "طور: الحلول المقترحة",
   "diamondDeliver": "نفذ: الحل المعتمد",
   "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
-  "needsServices": [{"need": "", "service": ""}],
-  "gapsSolutions": [{"gap": "", "solution": ""}],
+  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
+  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
   "evidenceType": "جديدة أو سابقة أو منقولة",
   "addedValue": "القيمة المضافة والتغيير النوعي",
   "expectedBeneficiaries": "النتائج على مستوى المستهدفين",
@@ -1471,16 +1629,24 @@ ${rawText}
   "swotO": "الفرص",
   "swotT": "التحديات",
   "generalGoal": "الهدف العام",
-  "smartGoals": ["هدف ذكي ١", "هدف ذكي ٢", "هدف ذكي ٣"],
+  "smartGoals": ["هدف ذكي ١", "هدف ذكي ٢", "هدف ذكي ٣", "هدف ذكي ٤"],
   "targetTitle": "مسمى الفئة المستهدفة",
   "targetCount": "العدد أو [أدخل العدد الفعلي]",
   "targetGeography": "النطاق الجغرافي",
   "foundationsValues": "القيم",
   "foundationsGuides": "الأدلة",
   "foundationsPlans": "الخطط",
-  "planRows": [{"action": "", "target": "", "from": "", "to": "", "execOrg": "", "supportOrg": "", "cost": "", "kpi": ""}],
+  "planRows": [
+    {"action": "نشاط وإجراء تنفيذي مفصل ١", "target": "", "from": "", "to": "", "execOrg": "${schoolName}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "نشاط وإجراء تنفيذي مفصل ٢", "target": "", "from": "", "to": "", "execOrg": "${schoolName}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "نشاط وإجراء تنفيذي مفصل ٣", "target": "", "from": "", "to": "", "execOrg": "${schoolName}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
+    {"action": "نشاط وإجراء تنفيذي مفصل ٤", "target": "", "from": "", "to": "", "execOrg": "${schoolName}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
+  ],
   "monitoringMechanism": "آلية المتابعة والتقويم قبل وأثناء وبعد",
-  "risks": [{"desc": "", "type": "تقني/بشري/إداري/مالي", "prob": "منخفض/متوسط/مرتفع", "time": "", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": ""}],
+  "risks": [
+    {"desc": "", "type": "تقني/بشري/إداري/مالي", "prob": "منخفض/متوسط/مرتفع", "time": "", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": ""},
+    {"desc": "", "type": "تعليمي/بشري", "prob": "متوسط", "time": "", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": ""}
+  ],
   "outputs": "المخرجات والنتائج المتوقعة الموثقة",
   "improvementOpportunities": "فرص التحسين المقترحة",
   "developmentPlan": "خطة التطوير والاستدامة",
@@ -1491,17 +1657,25 @@ ${rawText}
     {"control": "عدم التعارض مع اللوائح والأقسام", "passed": true, "note": ""},
     {"control": "التنسيق المسبق مع الجهات ذات العلاقة", "passed": true, "note": ""}
   ],
-  "missingFieldData": ["قائمة بالبيانات الميدانية أو الأرقام الناقصة التي يجب على صاحب المبادرة إضافتها"]
+  "missingFieldData": [
+    {
+      "issue": "وصف دقيق للنقص أو البيانات الميدانية الناقصة",
+      "fieldKey": "أحد المفاتيح: baseline أو coreIssue أو initialInfo أو targetCount أو addedValue أو planRows أو risks أو monitoringMechanism أو outputs",
+      "fieldLabel": "اسم البند بالعربية",
+      "howToFix": "طريقة عملية واضحة لمعالجة النقص وكيفية استخراج الشاهد أو الرقم من واقع المدرسة وإدراجه",
+      "suggestedText": "نص احترافي جاهز للإدراج المباشر في البند لمعالجة المشكلة (مع ترك خانة واضحة فقط للرقم الميداني)"
+    }
+  ]
 }`;
 
         const stage1Raw = await callGemini(stage1Prompt, { jsonMode: true });
         const d = extractJsonObject(stage1Raw);
 
-        state.governStageText = "المرحلة ٢/٢: فحص النموذج (١) للجاهزية والتحكيم الرقمي (٧٢ درجة – الملحق ٢)...";
+        state.governStageText = "المرحلة ٢/٢: فحص النموذج (١) للجاهزية، التحكيم الرقمي (٧٢ درجة)، واقتراح حلول النواقص...";
         render();
 
         const stage2Prompt = `أنت عضو لجنة التميز ومحكّم في قسم الإشراف التربوي بتعليم الشرقية.
-افحص وثيقة المبادرة التالية بصدق وموضوعية (دون مجاملة؛ إذا نقص خط الأساس أو الشواهد الواقعية انقص الدرجة وحدّد الملاحظة):
+افحص وثيقة المبادرة التالية بصدق وموضوعية (دون مجاملة؛ إذا نقص خط الأساس أو الشواهد الواقعية انقص الدرجة وحدّد الملاحظة وطريقة المعالجة):
 ${JSON.stringify({
   title: d.title, coreIssue: d.coreIssue, baseline: d.baseline, description: d.description,
   addedValue: d.addedValue, generalGoal: d.generalGoal, smartGoals: d.smartGoals,
@@ -1512,7 +1686,7 @@ ${JSON.stringify({
 أعد كائن JSON فقط بالتنسيق الدقيق التالي:
 {
   "form1Checks": [
-    {"answer": "نعم أو لا", "note": "ملاحظة مختصرة"}
+    {"answer": "نعم أو لا", "note": "ملاحظة مختصرة مع طريقة المعالجة عند الإجابة بلا"}
   ],
   "form1Decision": "approve أو return أو reject",
   "form1Notes": "خلاصة قرار المدرسة والتوصيات الإجرائية",
@@ -1522,7 +1696,7 @@ ${JSON.stringify({
     "e1": 0, "e2": 0, "e3": 0, "e4": 0, "e5": 0,
     "v1": 0, "v2": 0
   },
-  "executiveSummary": "تقرير حوكمة تنفيذي من ٣ إلى ٤ أسطر يوضح قوة المبادرة وأهم خطوة فورية لاعتمادها"
+  "executiveSummary": "تقرير حوكمة تنفيذي من ٣ إلى ٤ أسطر يوضح قوة المبادرة وأهم خطوة فورية لمعالجة نواقصها واعتمادها"
 }
 ملاحظة: يجب أن يحتوي form1Checks على ١١ عنصرًا بالضبط، وجميع درجات rubricScores أعداد صحيحة بين 0 و 3.`;
 
@@ -1530,11 +1704,11 @@ ${JSON.stringify({
         const evalData = extractJsonObject(stage2Raw);
 
         // إنشاء المبادرة المحوكمة وإضافتها كنشطة
-        const newInit = createEmptyInitiative(d.title || "مبادرة محوكمة", schoolName);
+        const newInit = createEmptyInitiative(d.title || rawText.slice(0, 80), schoolName);
         newInit.owner = ownerName;
         newInit.principal = principalName;
         newInit.type = d.type || "تطويرية";
-        newInit.domain = GUIDE_DOMAINS.includes(d.domain) ? d.domain : "الموارد البشرية";
+        newInit.domain = GUIDE_DOMAINS.includes(d.domain) ? d.domain : "عمليات التعليم والتعلم";
         newInit.scope = d.scope || `${schoolName} – الإدارة العامة للتعليم بالمنطقة الشرقية`;
         newInit.startDate = d.startDate || "١٤٤٨/٠٢/٠١هـ";
         newInit.endDate = d.endDate || "١٤٤٨/١١/٢٠هـ";
@@ -1599,20 +1773,333 @@ ${JSON.stringify({
         newInit.governanceReport = {
           createdAt: new Date().toLocaleString("ar-SA"),
           controlsCheck: Array.isArray(d.controlsCheck) ? d.controlsCheck : [],
-          missingFieldData: Array.isArray(d.missingFieldData) ? d.missingFieldData : [],
+          missingFieldData: normalizeMissingItems(d.missingFieldData),
           executiveSummary: evalData.executiveSummary || ""
         };
 
         state.initiatives.unshift(newInit);
         state.activeId = newInit.id;
         saveState();
-        showToast("اكتملت الحوكمة الشاملة للمبادرة بنجاح! تم تعبئة البنود الـ ١٨ والنموذج (١) والتحكيم الرقمي.");
+        showToast("✅ تم تطوير وحوكمة المبادرة بالكامل مع رصد النواقص وطرق معالجتها!");
       } catch (err) {
         showToast("تعذر إتمام الحوكمة: " + err.message, "error");
       } finally {
         state.governLoading = false;
         state.governStageText = "";
         render();
+      }
+    }
+
+    // ٢) فحص النواقص الشامل لأي مبادرة نشطة واقتراح طرق عملية لإدراجها وتعديلها
+    async function aiAnalyzeDeficienciesAndSolutions(openSummaryModal = false) {
+      const init = getActive();
+      if (!init) return;
+      if (state.governLoading || state.builderAiLoading) return;
+
+      state.governLoading = true;
+      state.builderAiLoading = true;
+      state.governStageText = "جارٍ فحص نواقص المبادرة واقتراح طرق عملية لتعديلها وإدراجها...";
+      state.builderAiStatus = state.governStageText;
+      render();
+
+      try {
+        const prompt = `بصفتك مشرفًا تربويًا خبيرًا في حوكمة مبادرات إدارة تعليم الشرقية، افحص المبادرة التالية بعمق واستخرج جميع النواقص أو نقاط الضعف أو البنود التي تحتاج تعديلًا لتجاوز النموذج (١) وبوابة الفكرة (١٣/١٥) والتحكيم الرقمي (٧٢ درجة):
+${buildInitiativeContextSummary(init)}
+خطة التنفيذ: ${JSON.stringify(init.planRows)}
+المخاطر: ${JSON.stringify(init.risks)}
+أدوات المتابعة: ${init.monitoringMechanism}
+حالة النموذج (١): ${JSON.stringify((init.form1Checks || []).map((c, i) => ({ q: FORM1_QUESTIONS[i], ans: c.answer, note: c.note })))}
+
+أعد كائن JSON فقط بالتنسيق التالي:
+{
+  "executiveSummary": "تقييم تشخيصي مركز لنواقص المبادرة وأولويات التعديل",
+  "missingFieldData": [
+    {
+      "issue": "وصف النقص أو المشكلة المرصودة بوضوح",
+      "fieldKey": "أحد المفاتيح الدقيقة: baseline أو coreIssue أو initialInfo أو addedValue أو expectedSchool أو description أو generalGoal أو smartGoals أو targetTitle أو targetCount أو planRows أو monitoringMechanism أو risks أو outputs أو improvementOpportunities أو developmentPlan",
+      "fieldLabel": "اسم البند بالعربية",
+      "howToFix": "خطوات وطريقة عملية واضحة لكيفية معالجة هذه المشكلة أو جلب الشاهد الميداني وإدراجه",
+      "suggestedText": "نص تعديلي احترافي جاهز للإدراج المباشر في البند (مع وضع خانة واضحة لأي رقم ميداني غير متوفر)"
+    }
+  ]
+}`;
+
+        const raw = await callGemini(prompt, { jsonMode: true });
+        const parsed = extractJsonObject(raw);
+        const items = normalizeMissingItems(parsed.missingFieldData);
+
+        if (!init.governanceReport) {
+          init.governanceReport = { createdAt: new Date().toLocaleString("ar-SA"), controlsCheck: [], missingFieldData: [], executiveSummary: "" };
+        }
+        init.governanceReport.createdAt = new Date().toLocaleString("ar-SA");
+        init.governanceReport.missingFieldData = items;
+        if (parsed.executiveSummary) init.governanceReport.executiveSummary = parsed.executiveSummary;
+
+        saveState();
+        showToast(`🛠️ تم رصد ${toArabicDigits(items.length)} نقطة تطوير/نقص مع اقتراح طريقة معالجتها وإدراجها!`);
+        if (openSummaryModal) {
+          openDeficiencyListModal();
+        }
+      } catch (err) {
+        showToast("تعذر فحص النواقص: " + err.message, "error");
+      } finally {
+        state.governLoading = false;
+        state.builderAiLoading = false;
+        state.governStageText = "";
+        state.builderAiStatus = "";
+        render();
+      }
+    }
+
+    // نافذة معاينة وتطبيق الحل المقترح لأي نقص (مع إمكانية تخصيصه ببيانات المستخدم الميدانية)
+    let _activeFixContext = null;
+
+    function openSmartFixModal(cfg) {
+      _activeFixContext = { ...cfg };
+      const init = getActive();
+      const currentVal = cfg.fieldKey === "smartGoals"
+        ? (init.smartGoals || []).join("\n")
+        : cfg.fieldKey === "planRows"
+          ? (init.planRows || []).map(r => r.action).filter(Boolean).join("\n")
+          : cfg.fieldKey === "risks"
+            ? (init.risks || []).map(r => r.desc).filter(Boolean).join("\n")
+            : String(init[cfg.fieldKey] || "");
+
+      openModal(`
+        <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base">🛠️ اقتراح طريقة معالجة النقص وإدراج التعديل</h3>
+            <p class="text-[11px] text-emerald-100 mt-0.5">${escapeHtml(cfg.title || cfg.issue || "")}</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 space-y-1">
+            <div class="font-bold text-amber-900">📌 الطريقة المقترحة لمعالجة هذه المشكلة:</div>
+            <div class="leading-relaxed">${formatMultiline(cfg.howToFix || "")}</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">البند المستهدف للإدراج في الوثيقة</label>
+              <select id="fix-target-field" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                ${EDITABLE_FIELD_OPTIONS.map(f => `<option value="${f.key}" ${cfg.fieldKey === f.key ? "selected" : ""}>${escapeHtml(f.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">طريقة الإدراج</label>
+              <select id="fix-insert-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <option value="append" ${isFieldEmpty(currentVal) ? "" : "selected"}>إضافة إلى المحتوى الحالي للبند</option>
+                <option value="replace" ${isFieldEmpty(currentVal) ? "selected" : ""}>استبدال المحتوى الحالي للبند</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-slate-700">النص / التعديل المقترح للإدراج (يمكنك تعديله قبل الاعتماد)</label>
+            </div>
+            <textarea id="fix-suggested-text" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-xs leading-relaxed focus:border-moe-primary focus:outline-none">${escapeHtml(cfg.suggestedText || "")}</textarea>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block font-bold text-moe-dark">🤖 هل لديك أرقام أو تفاصيل ميدانية واقعية؟ اكتبها ليصيغها الوكيل لك فورًا:</label>
+            <div class="flex gap-2">
+              <input id="fix-user-facts" type="text" placeholder="مثال: عدد طلاب ثالث ثانوي ١٨٠ طالبًا، ومتوسط التحصيلي العام الماضي ٦٨٪..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-moe-primary focus:outline-none" />
+              <button onclick="aiRefineActiveFix()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark border border-moe-primary/30 hover:bg-emerald-100 shrink-0">✨ أعد الصياغة ببياناتي</button>
+            </div>
+          </div>
+
+          ${cfg.form1Idx !== undefined ? `
+            <label class="flex items-center gap-2 font-bold text-emerald-800 cursor-pointer">
+              <input id="fix-mark-form1-yes" type="checkbox" checked class="rounded text-moe-dark" />
+              <span>تحديث حالة هذا السؤال في النموذج (١) تلقائيًا إلى «نعم» بعد الإدراج</span>
+            </label>
+          ` : ""}
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">إلغاء</button>
+          <button onclick="confirmApplySmartFix()" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">✅ إدراج التعديل في الوثيقة الآن</button>
+        </div>
+      `, "max-w-2xl");
+    }
+
+    async function aiRefineActiveFix() {
+      const facts = document.getElementById("fix-user-facts")?.value.trim();
+      const targetKey = document.getElementById("fix-target-field")?.value || _activeFixContext?.fieldKey || "coreIssue";
+      if (!facts) {
+        showToast("اكتب بياناتك أو ملاحظاتك أولًا ليُعيد الوكيل صياغة التعديل بها.", "error");
+        return;
+      }
+      showToast("جارٍ إعادة صياغة التعديل ببياناتك الميدانية...", "info");
+      try {
+        const init = getActive();
+        const prompt = `سياق المبادرة: ${init.title} (${init.school}).
+المشكلة/النقص المطلوب معالجته: ${_activeFixContext?.issue || ""}
+البند المستهدف: ${getFieldLabelArabic(targetKey)}
+بيانات المستخدم الميدانية الجديدة: "${facts}"
+
+أعد صياغة نص رسمي تربوي احترافي جاهز للإدراج المباشر في البند المذكور يدمج بيانات المستخدم بدقة دون أي مقدمات.`;
+        const refined = await callGemini(prompt);
+        const ta = document.getElementById("fix-suggested-text");
+        if (ta) ta.value = refined.trim();
+        showToast("✅ تم تخصيص النص ببياناتك الميدانية؛ راجعه ثم اضغط «إدراج التعديل».");
+      } catch (err) {
+        showToast("تعذرت إعادة الصياغة: " + err.message, "error");
+      }
+    }
+
+    function confirmApplySmartFix() {
+      const init = getActive();
+      const fieldKey = document.getElementById("fix-target-field")?.value || _activeFixContext?.fieldKey || "coreIssue";
+      const mode = document.getElementById("fix-insert-mode")?.value || "append";
+      const text = document.getElementById("fix-suggested-text")?.value.trim() || "";
+      if (!text) {
+        showToast("يرجى إدخال نص التعديل قبل الاعتماد.", "error");
+        return;
+      }
+
+      applyFixToInitiativeField(init, fieldKey, text, mode);
+
+      if (_activeFixContext?.deficiencyIdx !== undefined && init.governanceReport?.missingFieldData?.[_activeFixContext.deficiencyIdx]) {
+        init.governanceReport.missingFieldData[_activeFixContext.deficiencyIdx].resolved = true;
+      }
+      if (_activeFixContext?.form1Idx !== undefined) {
+        const markYes = document.getElementById("fix-mark-form1-yes")?.checked;
+        if (markYes && init.form1Checks?.[_activeFixContext.form1Idx]) {
+          init.form1Checks[_activeFixContext.form1Idx].answer = "نعم";
+          init.form1Checks[_activeFixContext.form1Idx].note = "تمت معالجة النقص وإدراج التعديل في الوثيقة.";
+        }
+      }
+
+      saveState();
+      closeModal();
+      render();
+      showToast(`✅ تم إدراج التعديل بنجاح في «${getFieldLabelArabic(fieldKey)}»!`);
+    }
+
+    function openDeficiencyFixByIdx(idx) {
+      const init = getActive();
+      const list = normalizeMissingItems(init.governanceReport?.missingFieldData || []);
+      const item = list[idx];
+      if (!item) return;
+      init.governanceReport.missingFieldData = list;
+      openSmartFixModal({
+        title: item.fieldLabel,
+        issue: item.issue,
+        fieldKey: item.fieldKey,
+        howToFix: item.howToFix,
+        suggestedText: item.suggestedText,
+        deficiencyIdx: idx
+      });
+    }
+
+    function openDeficiencyListModal() {
+      const init = getActive();
+      const items = normalizeMissingItems(init.governanceReport?.missingFieldData || []);
+      openModal(`
+        <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base">🛠️ مستشار معالجة النواقص واقتراح التعديلات</h3>
+            <p class="text-[11px] text-emerald-100 mt-0.5">${escapeHtml(init.title)}</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-3">
+          ${items.length === 0 ? `
+            <p class="text-xs text-slate-600 text-center py-6">لا توجد نواقص مرصودة حاليًا.</p>
+          ` : items.map((item, idx) => `
+            <div class="p-3.5 rounded-xl border ${item.resolved ? "border-emerald-200 bg-emerald-50/40" : "border-amber-200 bg-amber-50/40"} space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800">${item.resolved ? "✅" : "⚠️"} ${escapeHtml(item.issue)}</div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-moe-dark">${escapeHtml(item.fieldLabel)}</span>
+              </div>
+              <div class="text-slate-700 leading-relaxed"><strong>طريقة المعالجة:</strong> ${escapeHtml(item.howToFix)}</div>
+              ${item.suggestedText ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 leading-relaxed"><strong>نص مقترح للإدراج:</strong> ${formatMultiline(item.suggestedText)}</div>` : ""}
+              <div class="flex justify-end">
+                <button onclick="openDeficiencyFixByIdx(${idx})" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">${item.resolved ? "تعديل الإدراج مجددًا" : "🛠️ معاينة وإدراج الحل تلقائيًا"}</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+          <button onclick="closeModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white">إغلاق</button>
+        </div>
+      `, "max-w-2xl");
+    }
+
+    // اقتراح حل وإدراج تعديل لبند مجاب عنه بـ «لا» في النموذج (١)
+    async function aiSuggestAndFixForm1Item(idx) {
+      const init = getActive();
+      const q = FORM1_QUESTIONS[idx];
+      const currentNote = init.form1Checks?.[idx]?.note || "";
+      showToast(`جارٍ تحليل السؤال (${toArabicDigits(idx + 1)}) واقتراح طريقة المعالجة والإدراج...`, "info");
+      try {
+        const prompt = `سياق المبادرة الحالية:
+${buildInitiativeContextSummary(init)}
+
+بند التحقق غير المستوفى في النموذج (١): "${q}"
+ملاحظة اللجنة الحالية: "${currentNote || "غير محدد"}"
+
+اقترح طريقة عملية واضحة لمعالجة هذا النقص وإدراجه في الوثيقة، مع نص جاهز للإدراج المباشر (دون اختلاق أرقام ميدانية غير حقيقية).
+أعد JSON فقط:
+{
+  "fieldKey": "أحد المفاتيح: baseline أو coreIssue أو initialInfo أو addedValue أو description أو generalGoal أو smartGoals أو targetTitle أو targetCount أو planRows أو monitoringMechanism أو risks أو outputs",
+  "howToFix": "طريقة عملية وخطوات واضحة لمعالجة النقص",
+  "suggestedText": "النص الاحترافي الجاهز للإدراج في البند"
+}`;
+        const raw = await callGemini(prompt, { jsonMode: true });
+        const parsed = extractJsonObject(raw);
+        const fKey = EDITABLE_FIELD_OPTIONS.some(f => f.key === parsed.fieldKey) ? parsed.fieldKey : "coreIssue";
+        openSmartFixModal({
+          title: `معالجة السؤال (${toArabicDigits(idx + 1)}) في النموذج (١)`,
+          issue: q,
+          fieldKey: fKey,
+          howToFix: parsed.howToFix || "استكمل البيانات المطلوبة في البند المستهدف.",
+          suggestedText: parsed.suggestedText || "",
+          form1Idx: idx
+        });
+      } catch (err) {
+        showToast("تعذر اقتراح الحل: " + err.message, "error");
+      }
+    }
+
+    // اقتراح طريقة رفع درجة معيار في التحكيم الرقمي (الملحق ٢) إلى ٣/٣ مع الإدراج المباشر
+    async function aiSuggestRubricFix(cid) {
+      const init = getActive();
+      const criterion = RUBRIC_CRITERIA.find(c => c.id === cid);
+      if (!criterion) return;
+      const cur = Number(init.rubricScores?.[cid]) || 0;
+      showToast(`جارٍ اقتراح طريقة رفع معيار «${criterion.title.slice(0, 32)}...» إلى ٣ درجات...`, "info");
+      try {
+        const prompt = `سياق المبادرة الحالية:
+${buildInitiativeContextSummary(init)}
+
+معيار التحكيم في الملحق (٢): "${criterion.title}" (المجال: ${criterion.stage})
+الدرجة الحالية: ${cur} من 3
+مطلوب الوصول إلى الدرجة (3): "${criterion.desc[3]}"
+
+اقترح طريقة عملية لتعديل المشكلة ورفع الدرجة إلى ٣/٣، مع نص جاهز للإدراج في البند المناسب (دون اختلاق أرقام ميدانية).
+أعد JSON فقط:
+{
+  "fieldKey": "أحد المفاتيح: baseline أو coreIssue أو initialInfo أو addedValue أو expectedSchool أو description أو generalGoal أو smartGoals أو targetTitle أو targetCount أو planRows أو monitoringMechanism أو risks أو outputs أو improvementOpportunities أو developmentPlan",
+  "howToFix": "طريقة عملية وخطوات واضحة لرفع المعيار إلى الدرجة الكاملة",
+  "suggestedText": "النص الاحترافي الجاهز للإدراج في الوثيقة"
+}`;
+        const raw = await callGemini(prompt, { jsonMode: true });
+        const parsed = extractJsonObject(raw);
+        const fKey = EDITABLE_FIELD_OPTIONS.some(f => f.key === parsed.fieldKey) ? parsed.fieldKey : "coreIssue";
+        openSmartFixModal({
+          title: `رفع المعيار إلى ٣/٣ (${criterion.stage})`,
+          issue: criterion.title,
+          fieldKey: fKey,
+          howToFix: parsed.howToFix || "طوّر البند ليحقق مؤشر الدرجة ٣ بالكامل.",
+          suggestedText: parsed.suggestedText || ""
+        });
+      } catch (err) {
+        showToast("تعذر اقتراح التحسين: " + err.message, "error");
       }
     }
 
@@ -2825,7 +3312,7 @@ module.exports = async function handler(req, res) {
                   </div>
                   <h2 class="text-xl sm:text-2xl font-bold leading-snug">المنصة الذكية لحوكمة وبناء المبادرات المدرسية</h2>
                   <p class="text-xs sm:text-sm text-emerald-50 leading-relaxed">
-                    ألصق نص أي مبادرة خام أو ارفعه كملف نصي، ليقوم الوكيل التربوي الذكي بفحص ضوابط القبول، وصياغة البنود الـ ١٨ كاملة (الملحق ١)، وتعبئة النموذج (١) للجاهزية، وإجراء التحكيم الرقمي (٧٢ درجة – الملحق ٢) دون اختلاق أرقام ميدانية.
+                    اكتب اسم أي مبادرة أو الصق تفاصيلها، ليقوم الوكيل التربوي الذكي بتطويرها واقتراح أنشطتها وصياغة البنود الـ ١٨ كاملة (الملحق ١)، وتعبئة النموذج (١)، والتحكيم الرقمي (٧٢ درجة)، واقتراح طرق معالجة النواقص وإدراجها تلقائيًا.
                   </p>
                 </div>
               </div>
@@ -2841,8 +3328,8 @@ module.exports = async function handler(req, res) {
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-bold text-slate-800 text-base">⚡ محرك الحوكمة الشاملة لأي مبادرة</h3>
-                <p class="text-xs text-slate-500">أدخل تفاصيل مبادرتك الخام هنا وسيقوم الوكيل ببناء وثيقة جديدة كاملة ومحكمة تلقائيًا.</p>
+                <h3 class="font-bold text-slate-800 text-base">⚡ محرك تطوير وحوكمة أي مبادرة (حتى من اسمها فقط)</h3>
+                <p class="text-xs text-slate-500">اكتب اسم المبادرة فقط أو الصق تفاصيلها الكاملة، وسيقوم الذكاء الاصطناعي بتطويرها واقتراح أنشطتها وحوكمتها ورصد نواقصها وطرق تعديلها.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="loadSampleRawText()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">📄 تجربة بنص خام نموذجي</button>
@@ -2866,8 +3353,8 @@ module.exports = async function handler(req, res) {
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">النص الخام الكامل لمعلومات المبادرة (الفكرة، المشكلة، الأهداف، المستهدفون، الأنشطة، الشواهد...)</label>
-              <textarea rows="7" oninput="state.governInput=this.value" placeholder="اكتب أو الصق هنا جميع معلومات مبادرتك بصورتها الأولية..." class="w-full p-3.5 rounded-xl border border-slate-300 text-sm leading-relaxed focus:border-moe-primary focus:outline-none">${escapeHtml(state.governInput)}</textarea>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم المبادرة أو النص الخام الكامل لمعلوماتها (يكفي كتابة الاسم فقط مثل: «مبادرة دعم اختبار التحصيلي»)</label>
+              <textarea rows="7" oninput="state.governInput=this.value" placeholder="اكتب اسم المبادرة فقط (مثل: مبادرة دعم اختبار التحصيلي) واضغط «تطوير المبادرة وتوليد الأنشطة»، أو الصق كامل تفاصيل مبادرتك هنا..." class="w-full p-3.5 rounded-xl border border-slate-300 text-sm leading-relaxed focus:border-moe-primary focus:outline-none">${escapeHtml(state.governInput)}</textarea>
             </div>
 
             ${state.governLoading ? `
@@ -2877,13 +3364,16 @@ module.exports = async function handler(req, res) {
               </div>
             ` : `
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <button onclick="runFullGovernance()" class="px-6 py-3 rounded-xl text-sm font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-md transition">⚡ ابدأ الحوكمة الشاملة وفق دليل تعليم الشرقية</button>
-                <span class="text-xs text-slate-500">لا يختلق الوكيل أرقامًا ميدانية؛ بل يضع خانة تنبيه عند نقص الشواهد.</span>
+                <div class="flex flex-wrap gap-2.5">
+                  <button onclick="aiExpandRawIdea()" class="px-5 py-3 rounded-xl text-sm font-bold bg-moe-light text-moe-dark border border-moe-primary/40 hover:bg-emerald-100 shadow-xs transition">✨ تطوير المبادرة وتوليد الأنشطة من الاسم فقط</button>
+                  <button onclick="runFullGovernance()" class="px-6 py-3 rounded-xl text-sm font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-md transition">⚡ ابدأ الحوكمة الشاملة (١٨ بندًا + النموذج ١)</button>
+                </div>
+                <span class="text-xs text-slate-500">لا يختلق الوكيل أرقامًا ميدانية؛ بل يرصد النواقص ويقترح طريقة معالجتها وإدراجها.</span>
               </div>
             `}
           </div>
 
-          <!-- ملخص المبادرة النشطة وتقرير الحوكمة التنفيذي إن وجد -->
+          <!-- ملخص المبادرة النشطة ومستشار معالجة النواقص -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
@@ -2891,6 +3381,7 @@ module.exports = async function handler(req, res) {
                 <h3 class="font-bold text-slate-800 text-base">${escapeHtml(active.title)}</h3>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button onclick="aiAnalyzeDeficienciesAndSolutions(false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100">🛠️ فحص النواقص واقتراح التعديلات</button>
                 <button onclick="switchTab('builder')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">📝 تعديل البنود (١٨)</button>
                 <button onclick="switchTab('form1')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">✅ النموذج (١)</button>
                 <button onclick="switchTab('reports')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">🖨️ معاينة وتصدير</button>
@@ -2919,7 +3410,7 @@ module.exports = async function handler(req, res) {
             ${rep ? `
               <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-4 space-y-3">
                 <div class="flex items-center justify-between">
-                  <h4 class="font-bold text-moe-dark text-sm">📋 تقرير الحوكمة التنفيذي الآلي</h4>
+                  <h4 class="font-bold text-moe-dark text-sm">📋 تقرير الحوكمة التنفيذي ومستشار معالجة النواقص</h4>
                   <span class="text-[11px] text-slate-500">${escapeHtml(rep.createdAt)}</span>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed">${formatMultiline(rep.executiveSummary)}</p>
@@ -2934,13 +3425,30 @@ module.exports = async function handler(req, res) {
                   </div>
                 ` : ""}
                 ${rep.missingFieldData?.length ? `
-                  <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                    <strong>⚠️ بيانات ميدانية ناقصة يلزم استكمالها يدويًا:</strong>
-                    <ul class="list-disc pr-5 mt-1 space-y-0.5">${rep.missingFieldData.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+                  <div class="space-y-2.5 pt-1">
+                    <div class="text-xs font-bold text-amber-900">🛠️ النواقص المرصودة والطرق المقترحة لتعديلها وإدراجها في الوثيقة:</div>
+                    ${normalizeMissingItems(rep.missingFieldData).map((item, idx) => `
+                      <div class="p-3.5 rounded-xl border ${item.resolved ? "bg-emerald-50 border-emerald-300" : "bg-amber-50/80 border-amber-200"} space-y-1.5 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="font-bold ${item.resolved ? "text-emerald-900" : "text-amber-950"}">${item.resolved ? "✅ تمت المعالجة:" : "⚠️"} ${escapeHtml(item.issue)}</div>
+                          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-moe-dark">${escapeHtml(item.fieldLabel)}</span>
+                        </div>
+                        <div class="text-slate-700 leading-relaxed"><strong>طريقة المعالجة المقترحة:</strong> ${escapeHtml(item.howToFix)}</div>
+                        ${item.suggestedText ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11.5px] leading-relaxed"><strong>قالب/تعديل جاهز للإدراج:</strong> ${formatMultiline(item.suggestedText)}</div>` : ""}
+                        <div class="flex flex-wrap justify-end gap-2 pt-1">
+                          <button onclick="openDeficiencyFixByIdx(${idx})" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary transition">${item.resolved ? "تعديل الإدراج مجددًا" : "🛠️ معاينة وتخصيص وإدراج الحل تلقائيًا"}</button>
+                        </div>
+                      </div>
+                    `).join("")}
                   </div>
                 ` : ""}
               </div>
-            ` : ""}
+            ` : `
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
+                <span>💡 يمكنك فحص هذه المبادرة بالذكاء الاصطناعي في أي وقت لرصد نواقصها واقتراح طرق عملية لتعديلها وإدراجها.</span>
+                <button onclick="aiAnalyzeDeficienciesAndSolutions(false)" class="px-3.5 py-1.5 rounded-lg font-bold bg-moe-dark text-white hover:bg-moe-primary">🛠️ فحص النواقص الآن</button>
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -3208,6 +3716,7 @@ module.exports = async function handler(req, res) {
                 <p class="text-[11px] text-slate-600">يقرأ الوكيل عنوان مبادرتك وما كتبته، ويكمل الحقول الفارغة فقط وفق دليل تعليم الشرقية دون مسح تعديلاتك أو اختلاق أرقام ميدانية.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="aiAnalyzeDeficienciesAndSolutions(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition ${disabledAttr}">🛠️ فحص النواقص واقتراح التعديلات</button>
                 <button onclick="aiCompleteCurrentStep()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-moe-dark border border-moe-dark hover:bg-moe-light transition ${disabledAttr}">⚡ إكمال هذه المرحلة فقط</button>
                 <button onclick="aiCompleteMissingAll()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm transition ${disabledAttr}">✨ إكمال جميع نواقص الوثيقة (١٨ بندًا)</button>
               </div>
@@ -3561,13 +4070,21 @@ module.exports = async function handler(req, res) {
               ${FORM1_QUESTIONS.map((q, idx) => {
                 const c = init.form1Checks?.[idx] || { answer: "نعم", note: "" };
                 return `
-                  <div class="p-3.5 rounded-xl border ${c.answer === "نعم" ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30"} flex flex-col lg:flex-row lg:items-center gap-3">
-                    <div class="flex-1 text-xs sm:text-sm font-semibold text-slate-800"><span class="text-moe-dark font-bold ml-1">${toArabicDigits(idx + 1)}.</span> ${escapeHtml(q)}</div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button onclick="setForm1Answer(${idx}, 'نعم')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${c.answer === "نعم" ? "bg-moe-dark text-white" : "bg-white border border-slate-300 text-slate-600"}">نعم</button>
-                      <button onclick="setForm1Answer(${idx}, 'لا')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${c.answer === "لا" ? "bg-rose-700 text-white" : "bg-white border border-slate-300 text-slate-600"}">لا</button>
+                  <div class="p-3.5 rounded-xl border ${c.answer === "نعم" ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30"} space-y-2">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+                      <div class="flex-1 text-xs sm:text-sm font-semibold text-slate-800"><span class="text-moe-dark font-bold ml-1">${toArabicDigits(idx + 1)}.</span> ${escapeHtml(q)}</div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="setForm1Answer(${idx}, 'نعم')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${c.answer === "نعم" ? "bg-moe-dark text-white" : "bg-white border border-slate-300 text-slate-600"}">نعم</button>
+                        <button onclick="setForm1Answer(${idx}, 'لا')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${c.answer === "لا" ? "bg-rose-700 text-white" : "bg-white border border-slate-300 text-slate-600"}">لا</button>
+                      </div>
+                      <input type="text" placeholder="ملاحظة اللجنة..." value="${escapeHtml(c.note)}" oninput="setForm1Note(${idx}, this.value)" class="lg:w-64 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
                     </div>
-                    <input type="text" placeholder="ملاحظة اللجنة..." value="${escapeHtml(c.note)}" oninput="setForm1Note(${idx}, this.value)" class="lg:w-64 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                    ${c.answer === "لا" ? `
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-rose-200/70">
+                        <span class="text-[11px] font-semibold text-rose-800">⚠️ هذا البند غير مستوفى؛ يمكن للوكيل اقتراح طريقة معالجته وإدراج التعديل في الوثيقة.</span>
+                        <button onclick="aiSuggestAndFixForm1Item(${idx})" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-moe-dark text-white hover:bg-moe-primary transition">🛠️ اقترح حلًا وعدّل النقص تلقائيًا</button>
+                      </div>
+                    ` : ""}
                   </div>
                 `;
               }).join("")}
@@ -3682,8 +4199,9 @@ module.exports = async function handler(req, res) {
                           `).join("")}
                         </div>
                       </div>
-                      <div class="text-[11px] text-moe-dark bg-white px-3 py-1.5 rounded-lg border border-slate-200">
-                        <strong>وصف الدرجة (${toArabicDigits(cur)}):</strong> ${escapeHtml(c.desc[cur])}
+                      <div class="text-[11px] text-moe-dark bg-white px-3 py-1.5 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <span><strong>وصف الدرجة (${toArabicDigits(cur)}):</strong> ${escapeHtml(c.desc[cur])}</span>
+                        ${cur < 3 ? `<button onclick="aiSuggestRubricFix('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 shrink-0">✨ كيف أرفعها إلى ٣؟ (اقتراح وتعديل)</button>` : ""}
                       </div>
                       ${note ? `<div class="text-[11px] text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">💡 ملاحظة الوكيل: ${escapeHtml(note)}</div>` : ""}
                     </div>
