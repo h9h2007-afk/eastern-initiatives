@@ -1,3 +1,5 @@
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
 const EASTERN_MOE_SYSTEM_PROMPT = `أنت مشرف تربوي خبير ومتخصص في حوكمة وبناء المبادرات المدرسية وفق منهجية الإدارة العامة للتعليم بالمنطقة الشرقية (الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي).
 قواعد عملك الصارمة:
 1. التزم بالمصطلحات والمنهجية الرسمية في دليل مبادرات تعليم الشرقية (المراحل الأربع، البنود الـ 18، نموذج الألماسة المزدوجة، تحليل SWOT، أهداف SMART، ومصفوفة المخاطر مستوى 1–5 وقيمة 1–25).
@@ -20,9 +22,9 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const allowedModels = ["gemini-2.5-flash", "gemini-3-flash-preview"];
-    const requestedModel = (req.query?.model || body.model || "gemini-2.5-flash").trim();
-    const model = allowedModels.includes(requestedModel) ? requestedModel : "gemini-2.5-flash";
+    let rawModel = String(req.query?.model || body.model || DEFAULT_MODEL).trim();
+    if (rawModel.toLowerCase().startsWith("models/")) rawModel = rawModel.slice(7);
+    const model = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
 
     const payload = {
       contents: body.contents || [{ parts: [{ text: body.prompt || "" }] }],
