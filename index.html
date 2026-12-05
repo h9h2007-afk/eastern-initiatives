@@ -1110,6 +1110,12 @@
           if (Array.isArray(parsed.initiatives) && parsed.initiatives.length) {
             state.initiatives = parsed.initiatives;
             state.activeId = parsed.activeId || parsed.initiatives[0].id;
+            // إصلاح وتنقية أي صفوف مخاطر أو خطط تنفيذ محفوظة بصيغة JSON خام تلقائيًا
+            let cleanedAny = false;
+            state.initiatives.forEach(item => {
+              if (sanitizeInitiativeStructuredData(item)) cleanedAny = true;
+            });
+            if (cleanedAny) saveState();
             return;
           }
         }
@@ -1442,6 +1448,163 @@
       return EDITABLE_FIELD_OPTIONS.find(f => f.key === key)?.label || "القضية الأساسية وشواهدها (البند ٤)";
     }
 
+    // محاولة استخراج كائن أو مصفوفة JSON من نص خام (لمنع ظهور JSON داخل خلايا الجداول)
+    function tryParseStructuredJson(raw) {
+      if (raw && typeof raw === "object") return raw;
+      const cleaned = String(raw || "")
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      if (!cleaned) return null;
+      if ((cleaned.startsWith("[") && cleaned.endsWith("]")) || (cleaned.startsWith("{") && cleaned.endsWith("}"))) {
+        try { return JSON.parse(cleaned); } catch (e) {}
+      }
+      const arrStart = cleaned.indexOf("[");
+      const arrEnd = cleaned.lastIndexOf("]");
+      if (arrStart !== -1 && arrEnd > arrStart && /"(desc|action|strategy|controls|kpi)"/i.test(cleaned)) {
+        try { return JSON.parse(cleaned.slice(arrStart, arrEnd + 1)); } catch (e) {}
+      }
+      const objStart = cleaned.indexOf("{");
+      const objEnd = cleaned.lastIndexOf("}");
+      if (objStart !== -1 && objEnd > objStart && /"(desc|action|strategy|controls|kpi)"/i.test(cleaned)) {
+        try { return JSON.parse(cleaned.slice(objStart, objEnd + 1)); } catch (e) {}
+      }
+      return null;
+    }
+
+    function normalizeScaleLabel(val, fallback = "متوسط") {
+      if (val === null || val === undefined || val === "") return fallback;
+      const num = Number(val);
+      if (Number.isFinite(num) && String(val).trim().match(/^\d+$/)) {
+        return { 1: "منخفض جدًا", 2: "منخفض", 3: "متوسط", 4: "مرتفع", 5: "مرتفع جدًا" }[Math.min(5, Math.max(1, Math.round(num)))] || fallback;
+      }
+      return String(val).trim() || fallback;
+    }
+
+    function normalizeRiskObject(r) {
+      const lv = Math.min(5, Math.max(1, Number(r?.level) || 3));
+      const rawImpact = r?.impact;
+      const impactText = (rawImpact !== undefined && rawImpact !== null && String(rawImpact).trim().match(/^\d+$/))
+        ? `تأثير ${normalizeScaleLabel(rawImpact, "متوسط")} (${toArabicDigits(rawImpact)} من ٥)`
+        : String(rawImpact || "تأثر كفاءة التنفيذ").trim();
+      return {
+        desc: String(r?.desc || r?.description || r?.risk || "").trim(),
+        type: String(r?.type || "تشغيلي / إداري").trim(),
+        prob: normalizeScaleLabel(r?.prob ?? r?.probability, "متوسط"),
+        time: String(r?.time || r?.expectedTime || "أثناء التنفيذ").trim(),
+        impact: impactText,
+        level: lv,
+        value: String(r?.value || getRiskValueRange(lv)).trim(),
+        controls: String(r?.controls || "متابعة دورية من فريق المبادرة").trim(),
+        strategy: String(r?.strategy || "تفعيل الخطة البديلة والتدخل المبكر").trim(),
+        owner: String(r?.owner || "قائد المبادرة").trim()
+      };
+    }
+
+    function normalizePlanRowObject(r, init) {
+      return {
+        action: String(r?.action || r?.activity || r?.title || "").trim(),
+        target: String(r?.target || init?.targetTitle || "الفئة المستهدفة").trim(),
+        from: String(r?.from || init?.startDate || "١٤٤٨/٠٢/٠١هـ").trim(),
+        to: String(r?.to || init?.endDate || "١٤٤٨/١١/٢٠هـ").trim(),
+        execOrg: String(r?.execOrg || init?.school || "مدرسة كعب بن عمرو الثانوية").trim(),
+        supportOrg: String(r?.supportOrg || "لجنة التميز بالمدرسة").trim(),
+        cost: String(r?.cost || "بدون تكلفة مالية").trim(),
+        kpi: String(r?.kpi || "توثيق تنفيذ الإجراء وقياس أثره وفق الخطة").trim()
+      };
+    }
+
+    // تحويل صيغة المخاطر أو الأنشطة إلى أسطر عربية مقروءة للمعاينة والتعديل
+    function formatStructuredSuggestionForDisplay(fieldKey, val) {
+      const parsed = tryParseStructuredJson(val);
+      if (!parsed) return typeof val === "string" ? val : "";
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      if (fieldKey === "risks") {
+        return arr.map(r => {
+          const n = normalizeRiskObject(r);
+          return `${n.desc} | ${n.type} | ${n.prob} | ${n.time} | ${n.impact} | ${n.level} | ${n.controls} | ${n.strategy} | ${n.owner}`;
+        }).join("\n");
+      }
+      if (fieldKey === "planRows") {
+        return arr.map(r => {
+          const n = normalizePlanRowObject(r, getActive());
+          return `${n.action} | ${n.target} | ${n.from} | ${n.to} | ${n.execOrg} | ${n.supportOrg} | ${n.cost} | ${n.kpi}`;
+        }).join("\n");
+      }
+      if (fieldKey === "smartGoals") {
+        return arr.map(g => typeof g === "string" ? g : (g.goal || g.text || JSON.stringify(g))).join("\n");
+      }
+      return typeof val === "string" ? val : JSON.stringify(val, null, 2);
+    }
+
+    // إصلاح تلقائي لأي صفوف تحتوي على JSON خام محفوظة مسبقًا في المخاطر أو خطة التنفيذ
+    function sanitizeInitiativeStructuredData(init) {
+      if (!init || typeof init !== "object") return false;
+      let changed = false;
+
+      if (Array.isArray(init.risks)) {
+        const rebuiltRisks = [];
+        init.risks.forEach(r => {
+          const parsed = typeof r?.desc === "string" ? tryParseStructuredJson(r.desc) : null;
+          if (parsed) {
+            const arr = Array.isArray(parsed) ? parsed : [parsed];
+            arr.forEach(item => {
+              if (item && typeof item === "object") {
+                const nr = normalizeRiskObject(item);
+                if (nr.desc) rebuiltRisks.push(nr);
+              }
+            });
+            changed = true;
+          } else {
+            const nr = normalizeRiskObject(r || {});
+            if (String(r?.prob ?? "") !== nr.prob || String(r?.impact ?? "") !== nr.impact) changed = true;
+            rebuiltRisks.push(nr);
+          }
+        });
+        if (rebuiltRisks.length) init.risks = rebuiltRisks;
+      }
+
+      if (Array.isArray(init.planRows)) {
+        const rebuiltPlan = [];
+        init.planRows.forEach(r => {
+          const parsed = typeof r?.action === "string" ? tryParseStructuredJson(r.action) : null;
+          if (parsed) {
+            const arr = Array.isArray(parsed) ? parsed : [parsed];
+            arr.forEach(item => {
+              if (item && typeof item === "object") {
+                const np = normalizePlanRowObject(item, init);
+                if (np.action) rebuiltPlan.push(np);
+              }
+            });
+            changed = true;
+          } else {
+            rebuiltPlan.push(r);
+          }
+        });
+        if (rebuiltPlan.length) init.planRows = rebuiltPlan;
+      }
+
+      if (Array.isArray(init.smartGoals)) {
+        const rebuiltGoals = [];
+        init.smartGoals.forEach(g => {
+          const parsed = typeof g === "string" ? tryParseStructuredJson(g) : null;
+          if (Array.isArray(parsed)) {
+            parsed.forEach(x => {
+              const txt = typeof x === "string" ? x.trim() : String(x?.goal || x?.text || "").trim();
+              if (txt) rebuiltGoals.push(txt);
+            });
+            changed = true;
+          } else {
+            rebuiltGoals.push(g);
+          }
+        });
+        if (rebuiltGoals.length) init.smartGoals = rebuiltGoals;
+      }
+
+      return changed;
+    }
+
     function normalizeMissingItems(list) {
       if (!Array.isArray(list)) return [];
       return list.map(item => {
@@ -1456,24 +1619,32 @@
           };
         }
         const fKey = EDITABLE_FIELD_OPTIONS.some(f => f.key === item?.fieldKey) ? item.fieldKey : "coreIssue";
+        const rawSuggested = item?.suggestedText ?? "";
+        const formattedSuggested = formatStructuredSuggestionForDisplay(fKey, rawSuggested);
         return {
           issue: item?.issue || item?.title || "نقص مرصود في المبادرة",
           fieldKey: fKey,
           fieldLabel: item?.fieldLabel || getFieldLabelArabic(fKey),
           howToFix: item?.howToFix || "استكمل البيانات الميدانية المطلوبة وأعد مراجعة البند.",
-          suggestedText: item?.suggestedText || "",
+          suggestedText: formattedSuggested,
           resolved: Boolean(item?.resolved)
         };
       });
     }
 
-    // تطبيق نص مقترح على الحقل المستهدف في المبادرة النشطة (استبدال أو إضافة)
+    // تطبيق نص مقترح على الحقل المستهدف في المبادرة النشطة (استبدال أو إضافة) مع دعم JSON والأسطر المهيكلة
     function applyFixToInitiativeField(init, fieldKey, text, mode = "append") {
       const clean = String(text || "").trim();
       if (!clean) return false;
 
       if (fieldKey === "smartGoals") {
-        const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+        const parsed = tryParseStructuredJson(clean);
+        let lines = [];
+        if (Array.isArray(parsed)) {
+          lines = parsed.map(x => typeof x === "string" ? x.trim() : String(x?.goal || x?.text || "").trim()).filter(Boolean);
+        } else {
+          lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+        }
         if (!Array.isArray(init.smartGoals)) init.smartGoals = [];
         if (mode === "replace") {
           init.smartGoals = lines;
@@ -1484,36 +1655,61 @@
       }
 
       if (fieldKey === "planRows") {
-        const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
-        const newRows = lines.map(line => ({
-          action: line,
-          target: init.targetTitle || "الفئة المستهدفة",
-          from: init.startDate || "١٤٤٨/٠٢/٠١هـ",
-          to: init.endDate || "١٤٤٨/١١/٢٠هـ",
-          execOrg: init.school || "مدرسة كعب بن عمرو الثانوية",
-          supportOrg: "لجنة التميز بالمدرسة",
-          cost: "بدون تكلفة مالية",
-          kpi: "توثيق تنفيذ الإجراء وقياس أثره وفق الخطة"
-        }));
+        const parsed = tryParseStructuredJson(clean);
+        let newRows = [];
+        if (parsed) {
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          newRows = arr.map(r => normalizePlanRowObject(r, init)).filter(r => r.action);
+        } else {
+          const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+          newRows = lines.map(line => {
+            const parts = line.split("|").map(p => p.trim());
+            if (parts.length >= 2) {
+              return normalizePlanRowObject({
+                action: parts[0],
+                target: parts[1] || init.targetTitle,
+                from: parts[2] || init.startDate,
+                to: parts[3] || init.endDate,
+                execOrg: parts[4] || init.school,
+                supportOrg: parts[5] || "لجنة التميز بالمدرسة",
+                cost: parts[6] || "بدون تكلفة مالية",
+                kpi: parts[7] || "توثيق تنفيذ الإجراء وقياس أثره وفق الخطة"
+              }, init);
+            }
+            return normalizePlanRowObject({ action: line }, init);
+          });
+        }
         if (!Array.isArray(init.planRows)) init.planRows = [];
         init.planRows = mode === "replace" ? newRows : [...init.planRows.filter(r => String(r.action || "").trim()), ...newRows];
         return true;
       }
 
       if (fieldKey === "risks") {
-        const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
-        const newRisks = lines.map(line => ({
-          desc: line,
-          type: "تشغيلي / إداري",
-          prob: "متوسط",
-          time: "أثناء التنفيذ",
-          impact: "تأثر كفاءة التنفيذ",
-          level: 3,
-          value: "5-8",
-          controls: "متابعة دورية من فريق المبادرة",
-          strategy: "تفعيل الخطة البديلة والتدخل المبكر لمعالجة التحدي",
-          owner: "قائد المبادرة"
-        }));
+        const parsed = tryParseStructuredJson(clean);
+        let newRisks = [];
+        if (parsed) {
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          newRisks = arr.map(r => normalizeRiskObject(r)).filter(r => r.desc);
+        } else {
+          const lines = clean.split(/\n+/).map(l => l.replace(/^[-•*\d١-٩.)]+\s*/, "").trim()).filter(Boolean);
+          newRisks = lines.map(line => {
+            const parts = line.split("|").map(p => p.trim());
+            if (parts.length >= 2) {
+              return normalizeRiskObject({
+                desc: parts[0],
+                type: parts[1] || "تشغيلي / إداري",
+                prob: parts[2] || "متوسط",
+                time: parts[3] || "أثناء التنفيذ",
+                impact: parts[4] || "تأثر كفاءة التنفيذ",
+                level: Number(parts[5]) || 3,
+                controls: parts[6] || "متابعة دورية من فريق المبادرة",
+                strategy: parts[7] || "تفعيل الخطة البديلة والتدخل المبكر",
+                owner: parts[8] || "قائد المبادرة"
+              });
+            }
+            return normalizeRiskObject({ desc: line });
+          });
+        }
         if (!Array.isArray(init.risks)) init.risks = [];
         init.risks = mode === "replace" ? newRisks : [...init.risks.filter(r => String(r.desc || "").trim()), ...newRisks];
         return true;
@@ -1663,7 +1859,7 @@ ${rawText}
       "fieldKey": "أحد المفاتيح: baseline أو coreIssue أو initialInfo أو targetCount أو addedValue أو planRows أو risks أو monitoringMechanism أو outputs",
       "fieldLabel": "اسم البند بالعربية",
       "howToFix": "طريقة عملية واضحة لمعالجة النقص وكيفية استخراج الشاهد أو الرقم من واقع المدرسة وإدراجه",
-      "suggestedText": "نص احترافي جاهز للإدراج المباشر في البند لمعالجة المشكلة (مع ترك خانة واضحة فقط للرقم الميداني)"
+      "suggestedText": "نص عربي صافي جاهز للإدراج المباشر (لا تكتب JSON داخل هذا الحقل أبدًا؛ وإن كان البند risks فاكتب كل خطر في سطر بالصيغة: وصف الخطر | النوع | الاحتمالية | الوقت | التأثير | رقم المستوى 1-5 | الضوابط الحالية | استراتيجية المعالجة | المسؤول؛ وإن كان planRows فاكتب كل إجراء في سطر بالصيغة: الإجراء | الفئة | من | إلى | المنفذ | المساند | التكلفة | مؤشر الأداء)"
     }
   ]
 }`;
@@ -1819,7 +2015,7 @@ ${buildInitiativeContextSummary(init)}
       "fieldKey": "أحد المفاتيح الدقيقة: baseline أو coreIssue أو initialInfo أو addedValue أو expectedSchool أو description أو generalGoal أو smartGoals أو targetTitle أو targetCount أو planRows أو monitoringMechanism أو risks أو outputs أو improvementOpportunities أو developmentPlan",
       "fieldLabel": "اسم البند بالعربية",
       "howToFix": "خطوات وطريقة عملية واضحة لكيفية معالجة هذه المشكلة أو جلب الشاهد الميداني وإدراجه",
-      "suggestedText": "نص تعديلي احترافي جاهز للإدراج المباشر في البند (مع وضع خانة واضحة لأي رقم ميداني غير متوفر)"
+      "suggestedText": "نص عربي صافي جاهز للإدراج المباشر (لا تكتب كود JSON هنا أبدًا؛ وللمخاطر risks اكتب كل خطر في سطر مفصول بـ | بالترتيب: وصف الخطر | النوع | الاحتمالية | الوقت | التأثير | رقم المستوى 1-5 | الضوابط | المعالجة | المسؤول)"
     }
   ]
 }`;
@@ -2048,7 +2244,7 @@ ${buildInitiativeContextSummary(init)}
 {
   "fieldKey": "أحد المفاتيح: baseline أو coreIssue أو initialInfo أو addedValue أو description أو generalGoal أو smartGoals أو targetTitle أو targetCount أو planRows أو monitoringMechanism أو risks أو outputs",
   "howToFix": "طريقة عملية وخطوات واضحة لمعالجة النقص",
-  "suggestedText": "النص الاحترافي الجاهز للإدراج في البند"
+  "suggestedText": "نص عربي صافي جاهز للإدراج (لا تضع JSON داخل هذا الحقل؛ وللمخاطر risks اكتب كل خطر في سطر مفصول بـ | بالترتيب: وصف الخطر | النوع | الاحتمالية | الوقت | التأثير | رقم المستوى 1-5 | الضوابط | المعالجة | المسؤول)"
 }`;
         const raw = await callGemini(prompt, { jsonMode: true });
         const parsed = extractJsonObject(raw);
@@ -2058,7 +2254,7 @@ ${buildInitiativeContextSummary(init)}
           issue: q,
           fieldKey: fKey,
           howToFix: parsed.howToFix || "استكمل البيانات المطلوبة في البند المستهدف.",
-          suggestedText: parsed.suggestedText || "",
+          suggestedText: formatStructuredSuggestionForDisplay(fKey, parsed.suggestedText || ""),
           form1Idx: idx
         });
       } catch (err) {
@@ -2086,7 +2282,7 @@ ${buildInitiativeContextSummary(init)}
 {
   "fieldKey": "أحد المفاتيح: baseline أو coreIssue أو initialInfo أو addedValue أو expectedSchool أو description أو generalGoal أو smartGoals أو targetTitle أو targetCount أو planRows أو monitoringMechanism أو risks أو outputs أو improvementOpportunities أو developmentPlan",
   "howToFix": "طريقة عملية وخطوات واضحة لرفع المعيار إلى الدرجة الكاملة",
-  "suggestedText": "النص الاحترافي الجاهز للإدراج في الوثيقة"
+  "suggestedText": "نص عربي صافي جاهز للإدراج (لا تضع JSON داخل هذا الحقل؛ وللمخاطر risks اكتب كل خطر في سطر مفصول بـ | بالترتيب: وصف الخطر | النوع | الاحتمالية | الوقت | التأثير | رقم المستوى 1-5 | الضوابط | المعالجة | المسؤول)"
 }`;
         const raw = await callGemini(prompt, { jsonMode: true });
         const parsed = extractJsonObject(raw);
@@ -2096,7 +2292,7 @@ ${buildInitiativeContextSummary(init)}
           issue: criterion.title,
           fieldKey: fKey,
           howToFix: parsed.howToFix || "طوّر البند ليحقق مؤشر الدرجة ٣ بالكامل.",
-          suggestedText: parsed.suggestedText || ""
+          suggestedText: formatStructuredSuggestionForDisplay(fKey, parsed.suggestedText || "")
         });
       } catch (err) {
         showToast("تعذر اقتراح التحسين: " + err.message, "error");
@@ -2692,6 +2888,7 @@ ${text}
           const parsed = JSON.parse(String(e.target.result || "[]"));
           const arr = Array.isArray(parsed) ? parsed : [parsed];
           if (!arr.length || !arr[0].title) throw new Error("ملف JSON غير مطابق.");
+          arr.forEach(item => sanitizeInitiativeStructuredData(item));
           state.initiatives = [...arr, ...state.initiatives];
           state.activeId = arr[0].id || state.initiatives[0].id;
           saveState();
@@ -2983,6 +3180,7 @@ module.exports = async function handler(req, res) {
     }
 
     function generateReportHtml(init, type, logoPngOverride = null) {
+      sanitizeInitiativeStructuredData(init);
       const m = calcMetrics(init);
       const schoolTitle = (init.school || "مدرسة كعب بن عمرو الثانوية").trim();
       const ownerSig = getInitiativeSignature(init, "owner");
