@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المنصة الذكية لحوكمة وبناء المبادرات المدرسية – تعليم الشرقية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['IBM Plex Sans Arabic', 'sans-serif'],
+          },
+          colors: {
+            moe: {
+              dark: '#005A4E',
+              primary: '#00897B',
+              light: '#E0F2F1',
+              gold: '#C59D5F',
+              bg: '#F8FAFC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style id="app-custom-styles">
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    .official-doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+    .official-doc th, .official-doc td {
+      border: 1px solid #CBD5E1;
+      padding: 8px 10px;
+      text-align: right;
+      vertical-align: top;
+      font-size: 13px;
+    }
+    .official-doc th {
+      background-color: #E0F2F1;
+      color: #005A4E;
+      font-weight: 700;
+    }
+
+    @media print {
+      @page { size: A4; margin: 14mm 12mm; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .page-break { page-break-before: always; }
+      .official-doc table { page-break-inside: auto; border-collapse: collapse; width: 100%; }
+      .official-doc tr { page-break-inside: avoid; page-break-after: auto; }
+      .official-doc th, .official-doc td { border: 1px solid #334155 !important; padding: 6px 8px !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-moe-bg text-slate-800">
+  <!-- حاوية الإشعارات السريعة -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- النافذة المنبثقة العامة -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+      <div class="p-4 bg-moe-dark text-white">
+        <h3 id="modal-title" class="text-base font-bold">تنبيه</h3>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="modal-message" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        <div id="modal-input-wrap" class="hidden">
+          <input id="modal-input" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-moe-primary" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">إلغاء</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary transition">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات الوكيل الذكي والاستضافة على GitHub و Vercel -->
+  <div id="ai-settings-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">⚙️ إعدادات وكيل الذكاء الاصطناعي (Vercel + GitHub)</h3>
+          <p class="text-[11px] text-emerald-100 mt-0.5">اربط المنصة بوكيل Vercel الآمن أو جرّبها بمفتاحك الشخصي مع تحميل الملفات الجاهزة للنشر</p>
+        </div>
+        <button onclick="closeAiSettingsModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition text-white">✕</button>
+      </div>
+
+      <div class="px-5 pt-3 bg-slate-50 border-b border-slate-200 flex gap-2">
+        <button id="settings-tab-connect" onclick="switchSettingsModalTab('connect')" class="px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-moe-dark border-t border-x border-slate-200">١. ربط وكيل Vercel واختباره</button>
+        <button id="settings-tab-github" onclick="switchSettingsModalTab('github')" class="px-4 py-2 rounded-t-xl text-xs font-semibold text-slate-600 hover:text-moe-dark">٢. ملف الوكيل (api/agent.js) وخطوات النشر</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm flex-1">
+        <div id="settings-panel-connect" class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            <strong>كيف يعمل الربط الآمن؟</strong> عند نشر الموقع عبر <strong>GitHub + Vercel</strong>، يعمل وكيل الذكاء الاصطناعي تلقائيًا عبر المسار <code dir="ltr" class="bg-white px-1 rounded">/api/agent</code> ويقرأ <code dir="ltr" class="bg-white px-1 rounded">GEMINI_API_KEY</code> من متغيرات البيئة السرية في Vercel دون كشف المفتاح أبدًا.
+          </div>
+
+          <div class="p-4 rounded-xl border border-moe-primary/30 bg-moe-light/30 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-moe-dark">الخيار (أ) المعتمد: رابط وكيل الذكاء الاصطناعي على Vercel</label>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-moe-dark text-white shrink-0">Vercel Agent</span>
+            </div>
+            <input id="proxy-url-input" type="text" dir="ltr" placeholder="/api/agent  أو  https://your-project.vercel.app/api/agent" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-moe-primary" />
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              • إذا استضفت الموقع والوكيل معًا على Vercel: اتركه فارغًا أو اكتب <code dir="ltr" class="bg-white px-1 rounded border">/api/agent</code>.<br/>
+              • إذا استضفت الواجهة على GitHub Pages والوكيل على Vercel: ضع الرابط الكامل <code dir="ltr" class="bg-white px-1 rounded border">https://YOUR-APP.vercel.app/api/agent</code>.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-800">الخيار (ب) للتجربة المباشرة على جهازك: مفتاح Gemini API</label>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-moe-primary hover:underline">الحصول على مفتاح ↗</a>
+            </div>
+            <input id="modal-gemini-key-input" type="password" dir="ltr" placeholder="AIzaSy... (يُحفظ في متصفحك فقط للتجربة الفورية)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-moe-primary" />
+            <p class="text-[11px] text-slate-500">يُحفظ داخل المتصفح فقط (<code dir="ltr" class="bg-slate-100 px-1 rounded">localStorage</code>) ولا يُضمّن أبدًا داخل ملف <code dir="ltr" class="bg-slate-100 px-1 rounded">index.html</code> عند التحميل.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">نموذج الذكاء الاصطناعي</label>
+              <select id="gemini-model-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ومستقر للنشر على Vercel)</option>
+                <option value="gemini-3-flash-preview">gemini-3-flash-preview (الإصدار التجريبي الأحدث)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button onclick="testAiConnection()" id="test-ai-btn" class="w-full px-4 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30 transition">
+                🔌 اختبار اتصال الوكيل الآن
+              </button>
+            </div>
+          </div>
+
+          <div id="ai-test-result" class="hidden p-3 rounded-xl text-xs font-medium leading-relaxed"></div>
+        </div>
+
+        <div id="settings-panel-github" class="hidden space-y-4 text-xs leading-relaxed">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h4 class="font-bold text-moe-dark text-sm">الخطوة ١: تجهيز مستودع GitHub (ملفان فقط)</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+              <li>أنشئ مستودعًا جديدًا على <strong>GitHub</strong> (مثل: <code dir="ltr" class="bg-white px-1.5 py-0.5 rounded border">eastern-initiatives</code>).</li>
+              <li>ارفع في جذر المستودع ملف <code dir="ltr" class="bg-white px-1.5 py-0.5 rounded border">index.html</code> (حمّله من الزر الذهبي بالأسفل).</li>
+              <li>أنشئ ملفًا داخل مجلد <code dir="ltr" class="bg-white px-1.5 py-0.5 rounded border">api</code> باسم <code dir="ltr" class="bg-white px-1.5 py-0.5 rounded border">api/agent.js</code> والصق فيه الكود أدناه.</li>
+            </ol>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+            <h4 class="font-bold text-moe-dark text-sm">الخطوة ٢: ربط المستودع بـ Vercel وتفعيل الوكيل</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+              <li>افتح <a href="https://vercel.com/new" target="_blank" rel="noopener noreferrer" class="text-moe-primary font-bold underline">Vercel</a> وسجّل الدخول بحساب GitHub ثم اختر <strong>Import</strong> بجانب مستودعك.</li>
+              <li>افتح قسم <strong>Environment Variables</strong> وأضف المتغير: <code dir="ltr" class="bg-white px-1.5 py-0.5 rounded border font-bold">GEMINI_API_KEY</code> وقيمته مفتاحك من Google AI Studio.</li>
+              <li>اضغط <strong>Deploy</strong> وسيعمل الموقع والوكيل تلقائيًا!</li>
+            </ol>
+          </div>
+
+          <div class="p-4 rounded-xl bg-moe-light/30 border border-moe-primary/30 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-moe-dark text-sm">كود وكيل الذكاء الاصطناعي لـ Vercel (<code dir="ltr">api/agent.js</code>)</h4>
+              <div class="flex gap-1.5">
+                <button onclick="copyVercelAgentCode()" class="px-3 py-1 rounded-lg bg-moe-dark text-white font-semibold hover:bg-moe-primary">📋 نسخ الكود</button>
+                <button onclick="downloadVercelAgentJs()" class="px-3 py-1 rounded-lg bg-white border border-moe-dark text-moe-dark font-semibold hover:bg-moe-light">⬇️ تحميل agent.js</button>
+              </div>
+            </div>
+            <textarea id="vercel-agent-code" readonly rows="10" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 p-3 font-mono text-[11px] leading-relaxed"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadGitHubIndexHtml()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95 transition flex items-center gap-1.5">
+            <span>⬇️</span><span>تحميل index.html</span>
+          </button>
+          <button onclick="downloadVercelAgentJs()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-moe-dark text-moe-dark hover:bg-moe-light transition flex items-center gap-1.5">
+            <span>🤖</span><span>تحميل agent.js</span>
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeAiSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">إغلاق</button>
+          <button onclick="saveAiSettingsFromModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary transition">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- التخطيط الرئيسي -->
+  <div class="flex flex-1 min-h-screen no-print">
+    <!-- خلفية مظلمة للقائمة الجانبية على الجوال -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- الشريط الجانبي -->
+    <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-moe-dark text-white flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 lg:static shadow-xl shrink-0">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-moe-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold leading-snug">حوكمة المبادرات المدرسية</h1>
+            <p class="text-[11px] text-emerald-200">تعليم المنطقة الشرقية – ١٤٤٨هـ</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="main-nav">
+        <button data-tab="govern" onclick="switchTab('govern')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>🏛️</span><span>حوكمة أي مبادرة (إدخال نص)</span>
+        </button>
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>📊</span><span>لوحة القيادة والمبادرات</span>
+        </button>
+        <button data-tab="guide" onclick="switchTab('guide')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>📘</span><span>الدليل الإرشادي أونلاين</span>
+        </button>
+        <button data-tab="builder" onclick="switchTab('builder')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>📝</span><span>منشئ الوثيقة (١٨ بندًا)</span>
+        </button>
+        <button data-tab="form1" onclick="switchTab('form1')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>✅</span><span>النموذج (١) الجاهزية والقرار</span>
+        </button>
+        <button data-tab="rubric" onclick="switchTab('rubric')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>⚖️</span><span>التحكيم الرقمي (الملحق ٢)</span>
+        </button>
+        <button data-tab="agent" onclick="switchTab('agent')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>✨</span><span>الوكيل التربوي الذكي</span>
+        </button>
+        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-right">
+          <span>🖨️</span><span>مركز التقارير والتصدير</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10 text-[11px] text-emerald-100/80 space-y-1">
+        <p class="font-semibold text-white">الإدارة العامة للتعليم بالمنطقة الشرقية</p>
+        <p>الشؤون التعليمية – إدارة أداء التعليم</p>
+        <p>قسم الإشراف التربوي (نظام الفصلين)</p>
+      </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-moe-light text-moe-dark">المبادرة النشطة</span>
+              <span id="save-indicator" class="text-[11px] text-emerald-600 hidden">● تم الحفظ تلقائيًا</span>
+            </div>
+            <select id="initiative-switcher" onchange="selectInitiative(this.value)" class="mt-0.5 font-bold text-slate-800 text-sm sm:text-base bg-transparent focus:outline-none max-w-[240px] sm:max-w-md truncate cursor-pointer"></select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('govern')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-moe-gold text-white hover:opacity-95 transition flex items-center gap-1.5 shadow-sm">
+            <span>🏛️</span><span class="hidden md:inline">حوكمة مبادرة الآن</span>
+          </button>
+          <button onclick="createNewInitiativePrompt()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-moe-light text-moe-dark hover:bg-emerald-100 transition flex items-center gap-1.5">
+            <span>＋</span><span class="hidden sm:inline">مبادرة جديدة</span>
+          </button>
+          <button onclick="openAiSettingsModal()" title="إعدادات وكيل Vercel والنشر على GitHub" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+            <span>⚙️</span><span class="hidden lg:inline">وكيل Vercel</span>
+          </button>
+          <button onclick="switchTab('agent')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-moe-dark text-white hover:bg-moe-primary transition shadow-sm flex items-center gap-1.5">
+            <span>✨</span><span>الوكيل الذكي</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="app-content" class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- منطقة الطباعة الرسمية -->
+  <div id="print-area" class="hidden bg-white text-slate-900 p-6 official-doc"></div>
+
+  <!-- مدخلات مخفية لرفع الملفات -->
+  <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="handleImportJSON(event)" />
+  <input type="file" id="raw-file-input" accept=".txt,.md,.csv,.json" class="hidden" onchange="handleRawFileUpload(event)" />
+
+  <script>
+    /*************************************************************************
+     * 1) البيانات المرجعية لدليل المبادرات – الإدارة العامة للتعليم بالشرقية
+     *************************************************************************/
+    const GUIDE_TERMS = [
+      { term: "القضية", def: "هي مشكلة موجودة أو حاجة قائمة أو فرصة متاحة شعر بها الشخص وولدت في ذهنه فكرة لحلها أو استثمارها." },
+      { term: "المبادرة", def: "هي فكرة نوعية متميزة وفاعلة (مشروع أو برنامج) لتطوير أو تغيير أو معالجة لمشكلة (ما) في الميدان التربوي بهدف رفع كفاءة الميدان التربوي وإصلاحه وتجويد مخرجاته وأدائه بشكل مخطط ومنظم ضمن فترة زمنية محددة." },
+      { term: "خطة العمل", def: "وثيقة مكتوبة تصف العمليات والإجراءات التنفيذية والموارد اللازمة لتحقيق الأهداف المنشودة." },
+      { term: "الأهداف", def: "هو ما يسعى إليه الفرد من أجل تحقيقه، وهو يمثل النهاية العملية للبداية النظرية لتحقيق الغايات المرجوة." },
+      { term: "القيمة المضافة", def: "الفوائد التي يحصل عليها المستفيد من المبادرة خلال مراحلها." },
+      { term: "الممكنات", def: "الوسائل والأساليب التي يتبعها المبادر للوصول إلى النتائج المرغوبة." },
+      { term: "مؤشر قياس الأداء", def: "هي معلومات كمية أو نوعية قابلة للقياس تصف نتائج العمل لتقييم الأداء، وما تم تحقيقه من إنجاز من قبل الفرد أو فريق العمل أو العملية." },
+      { term: "المخرجات المتوقعة", def: "المخرجات هي التي تبين مدى نجاح المبادرة في تحقيق أهدافها من خلال العمليات الرئيسة والمؤشرات." },
+      { term: "إدارة المخاطر", def: "نظام متكامل وشامل لتهيئة البيئة المناسبة والأدوات اللازمة لتوقع ودراسة المخاطر المحتملة وتحديدها وقياسها وتحديد مقدار آثارها المحتملة على خطة المبادرة ووضع الخطط المناسبة لتجنبها أو كبحها والسيطرة عليها." },
+      { term: "الموارد", def: "الأشياء المحسوسة وغير المحسوسة التي تساعد على تحقيق المخرجات، منها: الموارد المالية، المعلومات، المعرفة، الخبرات... إلخ." }
+    ];
+
+    const GUIDE_RULES = [
+      { title: "ليست من المهام الوظيفية المباشرة", desc: "يجب أن تكون المبادرة ضمن نطاق الاختصاص لكنها تتجاوز المهام الوظيفية الروتينية اليومية المعتادة." },
+      { title: "ليست برنامجًا وزاريًا قائمًا", desc: "لا تُعد البرامج والأنشطة الوزارية الإلزامية مبادرة مدرسية مستقلة ما لم تتضمن تطويرًا نوعيًا مبتكرًا." },
+      { title: "أثر قيّم وقابل للقياس", desc: "أن تحقق المبادرة قيمة مضافة وأثرًا ملموسًا يمكن قياسه بمؤشرات قبلية وبعدية واضحة على الفئة المستهدفة." },
+      { title: "عدم التعارض مع اللوائح والأقسام", desc: "ألا تتعارض إجراءات المبادرة مع الأنظمة واللوائح الوزارية أو اختصاصات الأقسام الأخرى." },
+      { title: "التنسيق المسبق عند تعدد الجهات", desc: "إذا ارتبطت المبادرة بأكثر من جهة أو قسم، يلزم التنسيق المسبق معها قبل الإطلاق والرفع." }
+    ];
+
+    const GUIDE_STAGES = [
+      { num: "١", name: "مرحلة الفكرة", color: "bg-teal-600", items: ["توضيح القضية الأساسية، سبب الاهتمام، النطاق، والأهمية.", "تحديد العوامل التي ترسم ملامح المبادرة (جمع البيانات، الاحتياجات، الخدمات، الربط، استخراج الفجوات).", "بيان دور المبادرة في سد الفجوات وتجويد المخرجات.", "سرد الأدلة الداعمة لتحقيق تغيير نوعي (جديدة / سابقة / منقولة).", "تحديد النتائج المتوقعة (المستهدفون، المدرسة، الإدارة، الوزارة) واجتياز بوابة ١٣/١٥."] },
+      { num: "٢", name: "مرحلة الإعداد", color: "bg-moe-dark", items: ["تحديد عنوان واضح للمبادرة وتشكيل فريق العمل وتوزيع الأدوار.", "كتابة الوصف التفصيلي وتشخيص الواقع عبر مصفوفة SWOT.", "بناء الهدف العام والأهداف التفصيلية بصيغة SMART وتحديد الفئة المستهدفة.", "تحديد المنطلقات والنوع والنطاق والمجالات والزمن وبناء مؤشرات الأداء.", "إعداد خطة التنفيذ الشاملة، أدوات المتابعة وقياس الأثر، وخطة إدارة المخاطر."] },
+      { num: "٣", name: "مرحلة التنفيذ", color: "bg-emerald-700", items: ["تنفيذ المبادرة على الفئة المستهدفة وفق الخطة الزمنية المعتمدة.", "تطبيق أدوات المتابعة والتقويم في جميع المراحل (قبل – أثناء – بعد).", "توثيق مخرجات المبادرة وربطها بالأهداف والمؤشرات.", "رصد فرص التحسين وإعداد التقارير الدورية."] },
+      { num: "٤", name: "مرحلة التقويم", color: "bg-moe-gold", items: ["إعداد التقرير الختامي الشامل (قياس الأهداف، النتائج الحقيقية مقابل المتوقعة).", "تطوير المبادرة في دورتها القادمة بناءً على فرص التحسين المرصودة."] }
+    ];
+
+    const GUIDE_NEEDS_STEPS = [
+      "١. جمع المعلومات (إحصائيات، بحوث، تقارير، مبادرات سابقة، استبانات، مقابلات، ملاحظة).",
+      "٢. تحديد احتياجات الفئة المستهدفة بدقة.",
+      "٣. حصر جميع الخدمات والبرامج المقدمة حاليًا للفئة المستهدفة.",
+      "٤. الربط بين الاحتياجات والخدمات المقدمة.",
+      "٥. تحديد الفجوات (الاحتياجات ذات الأولوية التي لا تغطيها الخدمات القائمة).",
+      "٦. بناء المبادرة المبتكرة لسد هذه الفجوات وتحقيق قيمة مضافة."
+    ];
+
+    const GUIDE_SUCCESS_FACTORS = [
+      "وضوح الغايات", "وضوح الأدوار والمسؤوليات", "تقييم وتقدير الاحتياجات", "القيادة الفعالة",
+      "التخطيط الفعال", "الاتصالات الفاعلة", "المتابعة والتقييم", "تبني الجهات المشاركة للمبادرة"
+    ];
+
+    const RISK_MATRIX_REF = [
+      { level: "1", value: "1 - 2", name: "منخفض جدًا", cls: "bg-emerald-100 text-emerald-800", action: "مخاطر ذات تأثير منخفض جدًا ولا تتطلب وضع خطة محددة لها." },
+      { level: "2", value: "3 - 4", name: "منخفض", cls: "bg-teal-100 text-teal-800", action: "مخاطر ذات تأثير منخفض ولا تتطلب وضع خطط محددة لها." },
+      { level: "3", value: "5 - 8", name: "متوسط", cls: "bg-amber-100 text-amber-800", action: "مخاطر ذات تأثير متوسط يمكن أخذها بعين الاعتبار عند وضع خطة المبادرة." },
+      { level: "4", value: "9 - 15", name: "مرتفع", cls: "bg-orange-100 text-orange-800", action: "مخاطر ذات تأثير كبير وتحتاج إلى دراسة ووضع خطة لمعالجتها." },
+      { level: "5", value: "16 - 25", name: "مرتفع جدًا", cls: "bg-red-100 text-red-800", action: "مخاطر ذات تأثير جسيم ويتوجب وضع الإجراءات والخطط الفورية لمواجهتها." }
+    ];
+
+    const FORM1_QUESTIONS = [
+      "هل تنطلق المبادرة من مشكلة أو احتياج حقيقي ومحدد في المدرسة؟",
+      "هل توجد بيانات أو شواهد تؤكد وجود المشكلة أو الاحتياج؟",
+      "هل تقدم المبادرة قيمة تطويرية واضحة تتجاوز البرامج والأنشطة الاعتيادية؟",
+      "هل حددت الفئة المستهدفة من المبادرة بصورة واضحة؟",
+      "هل للمبادرة هدف محدد وقابل للقياس؟",
+      "هل توجد خطة تنفيذ واضحة تتضمن الإجراءات والمسؤوليات والمدة الزمنية؟",
+      "هل حدد خط الأساس أو مستوى الأداء قبل تنفيذ المبادرة؟",
+      "هل تم وضع خطة لإدارة المخاطر؟",
+      "هل توجد مؤشرات أداء واضحة يمكن من خلالها قياس نجاح المبادرة؟",
+      "هل المبادرة قابلة للتنفيذ في ضوء الموارد والإمكانات والأنظمة المعتمدة؟",
+      "هل يُتوقع أن تحقق المبادرة أثرًا مستدامًا، أو أن تكون تجربتها قابلة للنقل والاستفادة منها؟"
+    ];
+
+    const RUBRIC_SECTIONS = [
+      {
+        id: "idea", title: "أولًا: مجال الفكرة (بوابة القبول: ١٣ فأكثر من ١٥)", max: 15, gate: 13,
+        criteria: [
+          { id: "i1", name: "القضية الأساسية (وضوح السرد، سبب الاهتمام، النطاق، الأهمية)", desc: ["لم تتوفر محاور القضية الأساسية", "توفر أحد محاور القضية الأساسية", "توفر محوران من محاور القضية الأساسية", "توفرت جميع محاور القضية الأساسية"] },
+          { id: "i2", name: "العوامل التي ترسم ملامح المبادرة (جمع البيانات، الاحتياجات، الخدمات، الربط، الفجوات)", desc: ["لم تتوفر المحاور", "توفر محوران على الأكثر", "توفرت ثلاثة محاور على الأكثر", "توفرت جميع المحاور"] },
+          { id: "i3", name: "دور المبادرة في سد الفجوات وتجويد المخرجات", desc: ["لم تتضح مساهمة المبادرة", "اتضحت بدرجة متوسطة", "اتضحت بدرجة جيدة", "اتضحت بدرجة متميزة"] },
+          { id: "i4", name: "الأدلة التي تثبت أن المبادرة قد تحقق تغييرًا نوعيًا يُعتد به", desc: ["دون توثيق بمستندات داعمة", "بالاعتماد على الآراء والمشاهدات فقط", "بالاعتماد على الآراء والمشاهدات والتحقيقات والمبادرات السابقة", "مدعمة بالأرقام والرسوم البيانية والمشاهدات والتحقيقات"] },
+          { id: "i5", name: "النتائج المتوقع تحقيقها من هذه المبادرة", desc: ["لا توجد نتائج متوقع تحقيقها", "اقتصرت على نطاق ضيق محدود بمحيط العمل", "تعدت النتائج المتوقعة محيط العمل", "شملت النتائج المتوقعة إدارة التعليم والوزارة"] }
+        ]
+      },
+      {
+        id: "prep", title: "ثانيًا: مجال الإعداد (٣٦ درجة)", max: 36,
+        criteria: [
+          { id: "p1", name: "عنوان المبادرة", desc: ["غير واضح وغير مرتبط بالفكرة", "واضح غير مرتبط بأهدافها", "واضح ومرتبط لكنه لا يعكس الأهداف بدقة", "واضح ومحدد ومرتبط بالفكرة ويعكس أهدافها بدقة"] },
+          { id: "p2", name: "فريق عمل المبادرة", desc: ["لم يتم تشكيل فريق عمل", "تم تشكيل الفريق ولم تتضح الأدوار", "تم تشكيل الفريق وتحديد الأدوار بصورة عامة", "تم تشكيل الفريق مع تحديد الأدوار والمسؤوليات لكل عضو"] },
+          { id: "p3", name: "وصف المبادرة", desc: ["وصف لم يتطرق للأهداف والفجوات وآلية سدها", "تحديد الأهداف دون الفجوات وآلية سدها", "تحديد الأهداف والفجوات دون آلية سدها", "وصف شامل يحدد الأهداف والفجوات وآلية سدها"] },
+          { id: "p4", name: "تشخيص الواقع (SWOT)", desc: ["لم يتم تشخيص الواقع", "في بعد واحد أو بعدين", "في ثلاثة أبعاد", "تم تشخيص الواقع في جميع أبعاده الأربعة"] },
+          { id: "p5", name: "أهداف المبادرة مبنية بصيغة SMART", desc: ["لا توجد أهداف", "هدف عام فقط", "هدف عام وأهداف تفصيلية غير ذكية", "هدف عام وأهداف تفصيلية ذكية SMART"] },
+          { id: "p6", name: "الفئة المستهدفة (المسمى، العدد، النطاق الجغرافي)", desc: ["لم يتم تحديد الفئة", "تحديد في بعد واحد", "تحديد في بعدين", "تحديد في جميع الأبعاد الثلاثة"] },
+          { id: "p7", name: "منطلقات المبادرة – نوعها – نطاقها – مجالاتها", desc: ["لم تتوفر المحاور", "توفر محوران على الأكثر", "توفرت ثلاثة محاور على الأكثر", "توفرت جميع المحاور الأربعة"] },
+          { id: "p8", name: "مؤشرات الأداء", desc: ["لم يتم بناء مؤشرات أداء", "مؤشرات أداء غير محددة", "مؤشرات أداء محددة", "مؤشرات أداء واضحة ومحددة وقابلة للقياس"] },
+          { id: "p9", name: "تحديد زمن المبادرة ومناسبته للأهداف", desc: ["لم يتم تحديد الزمن", "المدة دون تاريخ بداية أو نهاية", "البداية والنهاية والمدة غير مناسبة للأهداف", "البداية والنهاية والمدة بصورة متميزة ومناسبة للأهداف"] },
+          { id: "p10", name: "خطة التنفيذ (شاملة، مزمنة، قابلة للتطبيق، متكاملة)", desc: ["لا توجد خطة تنفيذ", "خطة عامة غير مفصلة", "خطة شاملة لكنها غير مزمنة", "خطة تنفيذ شاملة، مزمنة، قابلة للتطبيق، متكاملة"] },
+          { id: "p11", name: "أدوات المتابعة والتقويم وقياس الأثر", desc: ["لم يتم تصميم الأدوات", "تصميم إحدى الأدوات", "تصميم أداتين فقط", "تصميم جميع أدوات المتابعة والتقويم وقياس الأثر"] },
+          { id: "p12", name: "خطة إدارة المخاطر", desc: ["لا توجد خطة", "لم تتضح فيها جميع المخاطر المتوقعة", "توضيح المخاطر والحلول بصورة جيدة", "توضيح جميع المخاطر المتوقعة والحلول بصورة متميزة"] }
+        ]
+      },
+      {
+        id: "exec", title: "ثالثًا: مجال التنفيذ (١٥ درجة)", max: 15,
+        criteria: [
+          { id: "e1", name: "تنفيذ المبادرة على الفئة المستهدفة وفق ما خُطط له", desc: ["تنفيذ على فئة غير مستهدفة", "تنفيذ وفق الخطة دون قياس الأثر", "تنفيذ مع قياس الأثر دون آلية للتوسع", "تنفيذ مع قياس الأثر وتوضيح آلية الاستفادة والتوسع"] },
+          { id: "e2", name: "تطبيق أدوات المتابعة والتقويم في جميع المراحل (قبل – أثناء – بعد)", desc: ["لم يتم التطبيق", "في مرحلة واحدة فقط", "في مرحلتين", "في جميع المراحل الثلاث"] },
+          { id: "e3", name: "مخرجات المبادرة", desc: ["لا توجد مخرجات أو لم توثق", "غير مرتبطة بالأهداف ولم توثق", "موثقة لكنها غير مرتبطة بالأهداف", "مخرجات متميزة وواضحة وموثقة ومرتبطة بالأهداف"] },
+          { id: "e4", name: "رصد فرص التحسين والاستفادة منها في المراحل القادمة", desc: ["لم يتم رصد فرص التحسين", "رصد دون وضوح آلية الاستفادة", "رصد مع توضيح آلية الاستفادة بصورة عامة", "رصد مع وضوح آلية الاستفادة وفق خطة تحسين متكاملة"] },
+          { id: "e5", name: "إعداد التقارير الدورية للمبادرة", desc: ["لا توجد تقارير دورية", "تقرير واحد فقط", "تقارير غير شاملة لجميع المراحل", "عدد كافٍ من التقارير يشمل جميع مراحل التطبيق"] }
+        ]
+      },
+      {
+        id: "eval", title: "رابعًا: مجال التقويم (٦ درجات)", max: 6,
+        criteria: [
+          { id: "v1", name: "إعداد التقرير الختامي للمبادرة (شامل، قياس الأهداف، النتائج الحقيقية مقابل المتوقعة)", desc: ["لا يوجد تقرير ختامي", "تقرير ختامي ضعيف", "تقرير ختامي جيد غير شامل", "تقرير ختامي متميز وشامل"] },
+          { id: "v2", name: "تطوير المبادرة بناءً على فرص التحسين المرصودة", desc: ["لا توجد خطة تطوير", "خطة تطوير غير مرتبطة بفرص التحسين", "خطة تطوير مرتبطة ببعض فرص التحسين", "خطة تطوير مرتبطة بجميع فرص التحسين المرصودة"] }
+        ]
+      }
+    ];
+
+    const OFFICIAL_DOMAINS = [
+      "القيم والاتجاهات",
+      "عمليات التعليم والتعلم",
+      "الموارد البشرية",
+      "الشراكات الأسرية والمجتمعية",
+      "الصحة واللياقة",
+      "البيئة المدرسية"
+    ];
+
+    /*************************************************************************
+     * 2) المبادرة النموذجية المدمجة + إنشاء مبادرة فارغة
+     *************************************************************************/
+    function getSampleInitiative() {
+      return {
+        id: "init-sample-perf-eval",
+        updatedAt: new Date().toISOString(),
+        title: "مبادرة المساعد الذكي لتقييم الأداء الوظيفي للمعلمين (المراجعة النصف سنوية والتقييم النهائي)",
+        school: "مدرسة كعب بن عمرو الثانوية",
+        principal: "أ/ بندر بن هشام المسند",
+        owner: "أ/ حسن بن طالب آل هاشم",
+        ownerRole: "وكيل المدرسة لشؤون الطلاب",
+        year: "١٤٤٨هـ",
+        semesterScope: "الفصل الدراسي الأول والفصل الدراسي الثاني",
+        team: [
+          { name: "أ/ بندر بن هشام المسند", org: "مدرسة كعب بن عمرو الثانوية", role: "الإشراف العام واعتماد خطة المبادرة وتيسير الممكنات" },
+          { name: "أ/ حسن بن طالب آل هاشم", org: "مدرسة كعب بن عمرو الثانوية", role: "صاحب المبادرة – تصميم الأداة الرقمية وإدارة التنفيذ والتقارير" },
+          { name: "لجنة التميز والجودة المدرسية", org: "مدرسة كعب بن عمرو الثانوية", role: "المراجعة والتحكيم الداخلي وقياس الأثر وتوثيق الشواهد" }
+        ],
+        issue: "الحاجة إلى توحيد معايير تقييم الأداء الوظيفي للمعلمين وتيسير توثيق الشواهد المهنية في المراجعة النصف سنوية والتقييم النهائي بدقة وموضوعية؛ حيث أظهر الواقع الميداني تباينًا في تفسير عناصر التقييم واستغراقًا لوقت إداري طويل في مطابقة الشواهد وإعداد خطط التحسين الفردية. الشواهد الميدانية: [أدخل نسبة المعلمين الذين واجهوا صعوبة في توثيق الشواهد أو متوسط الساعات المستغرقة في المراجعة النصف سنوية].",
+        diamondDiscover: "تتبع إجراءات تقييم الأداء الوظيفي للمعلمين ورصد التحديات المتكررة لدى المقوِّمين والمعلمين في المراجعة النصف سنوية والتقييم النهائي، وتحليل أسباب الفجوة بين الممارسة الميدانية ومؤشرات التقييم المعتمدة.",
+        diamondDefine: "تحديد نطاق القضية في معلمي مدرسة كعب بن عمرو الثانوية خلال العام الدراسي ١٤٤٨هـ (فصلان دراسيان)، وأهميتها في رفع العدالة المهنية وتحسين نواتج التعلم عبر التغذية الراجعة المستمرة.",
+        diamondDevelop: "تصميم مساعد رقمي ذكي متوافق مع لائحة تقويم الأداء الوظيفي يربط كل عنصر تقييم بشواهده النظامية، ويقترح خطط تحسين مهنية فردية تلقائيًا، مع تنفيذ ورش تهيئة للطاقم التعليمي.",
+        diamondDeliver: "تطبيق المساعد الذكي في دورة المراجعة النصف سنوية (نهاية الفصل الأول) والتقييم النهائي (نهاية الفصل الثاني)، وقياس أثره على دقة التقييم ورضا المعلمين وتقليص زمن الإنجاز.",
+        primaryInfo: "اعتمدت المبادرة على مراجعة لائحة تقويم الأداء الوظيفي المعتمدة في وزارة التعليم، وتقارير المراجعة الداخلية للعام السابق، إضافة إلى استبانة تشخيصية ومجموعات تركيز مع المعلمين وفريق الإدارة المدرسية. [أدخل عدد المشاركين في الاستبانة القبلية ونسبة الحاجة المرصودة].",
+        needsVsServices: [
+          { need: "أداة موحدة وواضحة لربط عناصر تقييم الأداء الوظيفي بالشواهد الميدانية لكل معلم", service: "نماذج ورقية وإلكترونية عامة متاحة من الوزارة دون توجيه تفاعلي لحظي للشواهد" },
+          { need: "تغذية راجعة فورية وخطط تطوير مهني مخصصة بعد المراجعة النصف سنوية", service: "ملاحظات عامة تُكتب يدويًا وتستغرق وقتًا طويلاً في الإعداد والمتابعة" }
+        ],
+        gapsSolutions: [
+          { gap: "تباين فهم الشواهد المطلوبة لكل معيار وظيفي وارتفاع الجهد الورقي والزمني", solution: "بناء مساعد ذكي يوضح الشواهد النظامية لكل عنصر تقييم ويولّد مسودة التغذية الراجعة بدقة" },
+          { gap: "ضعف ربط نتائج المراجعة النصف سنوية بخطط تطوير مهني قابلة للقياس قبل التقييم النهائي", solution: "تضمين وحدة متابعة تلقائية تقترح إجراءات تحسين مرحلية وتقيس التقدم بين الفصلين" }
+        ],
+        evidenceType: "جديدة",
+        addedValue: "تحقيق نقلة نوعية في حوكمة تقييم الأداء الوظيفي داخل المدرسة عبر أتمتة تحليل الشواهد، وتوحيد لغة التقييم بين القيادة المدرسية والمعلمين، وتقليص الوقت الإداري بنسبة مستهدفة [أدخل النسبة المستهدفة%]، مع رفع شفافية التغذية الراجعة وارتباطها المباشر بتحسين الأداء الصفي.",
+        expectedBeneficiaries: "تمكين المعلمين من فهم معايير الأداء الوظيفي وتوثيق شواهدهم بدقة، وحصولهم على خطط تطوير مهني واضحة بين المراجعة النصف سنوية والتقييم النهائي.",
+        expectedSchool: "رفع كفاءة الإدارة المدرسية في إدارة ملف الأداء الوظيفي، وتقليص التظلمات والتباينات، وتجويد بيئة العمل المهنية.",
+        expectedDirectorate: "تقديم نموذج مدرسي نوعي قابل للتعميم والنقل على مدارس الإدارة العامة للتعليم بالمنطقة الشرقية.",
+        expectedMinistry: "دعم مستهدفات التحول الرقمي ورفع كفاءة الموارد البشرية التعليمية بما يتسق مع رؤية المملكة ٢٠٣٠.",
+        description: "مبادرة تطويرية رقمية تستهدف بناء وتفعيل (المساعد الذكي لتقييم الأداء الوظيفي للمعلمين) بمدرسة كعب بن عمرو الثانوية؛ لدعم القيادة المدرسية والمعلمين في مرحلتي المراجعة النصف سنوية والتقييم النهائي، من خلال مطابقة الشواهد المهنية بالمعايير المعتمدة، وتوليد تقارير تغذية راجعة موضوعية وخطط تحسين فردية قابلة للقياس.",
+        swotStrengths: "- دعم قيادة المدرسة وتبنيها للتحول الرقمي.\n- وجود كوادر تربوية متمكنة في التقنية والإشراف الداخلي.\n- وضوح الأنظمة واللوائح المرجعية لتقييم الأداء الوظيفي.",
+        swotWeaknesses: "- تفاوت المهارات الرقمية لدى بعض المعلمين في توثيق الشواهد.\n- ضيق الوقت المتاح خلال الموسم الدراسي لإعداد خطط تحسين فردية مفصلة.",
+        swotOpportunities: "- التوجه الوطني والوزاري نحو توظيف الذكاء الاصطناعي في تجويد العمل التعليمي.\n- قابلية تعميم الأداة على مدارس المنطقة الشرقية بتكلفة تشغيلية منخفضة.",
+        swotThreats: "- مقاومة التغيير لدى بعض المستهدفين في بداية التطبيق.\n- مخاوف تتعلق بخصوصية البيانات الوظيفية عند استخدام أدوات رقمية.",
+        generalGoal: "تجويد عمليات تقييم الأداء الوظيفي للمعلمين في مدرسة كعب بن عمرو الثانوية ورفع دقتها وموضوعيتها في المراجعة النصف سنوية والتقييم النهائي عبر توظيف مساعد ذكي خلال العام الدراسي ١٤٤٨هـ.",
+        smartGoals: [
+          "تمكين ١٠٠% من معلمي المدرسة البالغ عددهم [أدخل العدد الفعلي للمعلمين] من استخدام المساعد الذكي في توثيق شواهد المراجعة النصف سنوية بنهاية الفصل الدراسي الأول ١٤٤٨هـ.",
+          "رفع مستوى رضا المعلمين عن وضوح وعدالة إجراءات تقييم الأداء الوظيفي من خط الأساس [أدخل النسبة القبلية%] إلى [أدخل النسبة المستهدفة%] بنهاية الفصل الدراسي الثاني ١٤٤٨هـ.",
+          "تقليص متوسط الوقت المستغرق في مراجعة الشواهد وإعداد تقارير التغذية الراجعة بنسبة [أدخل النسبة المستهدفة%] مقارنة بالعام السابق ١٤٤٧هـ."
+        ],
+        targetGroup: "معلمو مدرسة كعب بن عمرو الثانوية – العدد: [أدخل العدد الفعلي للمعلمين] معلمًا – النطاق الجغرافي: الإدارة العامة للتعليم بالمنطقة الشرقية.",
+        foundations: "القيم: الإتقان، العدالة، الشفافية، التطوير المستمر.\nالأدلة: لائحة تقويم الأداء الوظيفي، دليل المبادرات بإدارة تعليم الشرقية.\nالخطط: رؤية المملكة ٢٠٣٠، الخطة الاستراتيجية لوزارة التعليم في تمكين المعلم والتحول الرقمي.",
+        type: "تطويرية",
+        scope: "مدرسة كعب بن عمرو الثانوية – الإدارة العامة للتعليم بالمنطقة الشرقية (مع قابلية النقل لمدارس المنطقة).",
+        domain: "الموارد البشرية",
+        startDate: "الأسبوع الثاني – الفصل الدراسي الأول ١٤٤٨هـ",
+        endDate: "الأسبوع الأخير – الفصل الدراسي الثاني ١٤٤٨هـ",
+        duration: "عام دراسي كامل (فصلان دراسيان)",
+        plan: [
+          { action: "تشكيل فريق المبادرة وتطبيق الاستبانة القبلية لتحديد خط الأساس", target: "معلمو المدرسة", from: "الأسبوع ٢ (ف١)", to: "الأسبوع ٤ (ف١)", exec: "فريق المبادرة", support: "إدارة المدرسة", cost: "بدون تكلفة مالية", kpi: "اكتمال خط الأساس بنسبة ١٠٠%" },
+          { action: "بناء وتهيئة المساعد الذكي ومواءمته مع عناصر تقييم الأداء الوظيفي", target: "فريق التقييم والمعلمون", from: "الأسبوع ٥ (ف١)", to: "الأسبوع ٨ (ف١)", exec: "صاحب المبادرة", support: "لجنة التميز", cost: "بدون تكلفة (موارد رقمية متاحة)", kpi: "جاهزية النسخة التشغيلية وتحكيمها داخليًا" },
+          { action: "تنفيذ ورشة تدريبية وتفعيل المساعد الذكي في المراجعة النصف سنوية", target: "جميع معلمي المدرسة", from: "الأسبوع ١٠ (ف١)", to: "نهاية ف١", exec: "صاحب المبادرة", support: "وكلاء المدرسة", cost: "بدون تكلفة مالية", kpi: "توثيق شواهد المراجعة النصف سنوية بنسبة ١٠٠%" },
+          { action: "متابعة خطط التحسين الفردية وتطبيق التقييم النهائي وقياس الأثر البعدي", target: "جميع معلمي المدرسة", from: "بداية ف٢", to: "نهاية ف٢", exec: "إدارة المدرسة وفريق المبادرة", support: "لجنة التميز", cost: "بدون تكلفة مالية", kpi: "ارتفاع مؤشر الرضا وتحقق مستهدف تقليص الزمن" }
+        ],
+        monitoring: "- قياس قبلي (استبانة تشخيصية ورصد زمن الإنجاز السابق كخط أساس).\n- متابعة مرحلية أثناء التطبيق (نسبة استكمال الشواهد في المراجعة النصف سنوية، ومقابلات قصيرة مع المعلمين).\n- قياس بعدي (مقارنة نتائج التقييم النهائي، واستبانة الرضا البعدية، وتقرير قياس الأثر).",
+        risks: [
+          { desc: "ضعف تفاعل بعض المعلمين مع الأداة الرقمية في بداية التطبيق", type: "بشري", prob: "متوسط", time: "أثناء الإطلاق (ف١)", impact: "تأخر استكمال شواهد المراجعة النصف سنوية", level: 3, value: 6, controls: "تقديم دليل مصور وورشة تطبيقية مبسطة", strategy: "تخصيص جلسات دعم فني فردية وتيسير واجهة الاستخدام", owner: "صاحب المبادرة" },
+          { desc: "المخاوف المتعلقة بخصوصية بيانات التقييم الوظيفي للمعلمين", type: "تقني / تنظيمي", prob: "منخفض", time: "طوال فترة التنفيذ", impact: "تردد المستفيدين في إدخال البيانات", level: 4, value: 8, controls: "الالتزام بعدم إدخال بيانات شخصية حساسة في أدوات خارجية", strategy: "ترميز أسماء المعلمين وحصر الحفظ في بيئة المدرسة الآمنة", owner: "مدير المدرسة وفريق المبادرة" }
+        ],
+        outputs: "1. نسخة تشغيلية موثقة من المساعد الذكي لتقييم الأداء الوظيفي.\n2. دليل إرشادي مبسط للمعلمين حول الشواهد النظامية لكل معيار.\n3. تقارير المراجعة النصف سنوية وخطط التحسين الفردية.\n4. تقرير قياس الأثر القبلي والبعدي: [أدخل النتائج الفعلية بعد انتهاء التطبيق].",
+        improvements: "توسيع مكتبة الشواهد التخصصية حسب المواد الدراسية، وإضافة لوحة مؤشرات زمنية للتنبيه المبكر قبل مواعيد المراجعة.",
+        devPlan: "تحديث النسخة الثانية من المساعد الذكي مطلع العام القادم ١٤٤٩هـ، ومشاركة التجربة مع المدارس المجاورة بإشراف قسم الإشراف التربوي بتعليم الشرقية.",
+        form1: {
+          reviewDate: "  /   / ١٤٤٨هـ",
+          answers: [true, true, true, true, true, true, true, true, true, true, true],
+          notesPerQ: Array(11).fill(""),
+          decision: "approve",
+          generalNotes: "المبادرة مستوفية لمعايير الجاهزية، ويوصى باستكمال إدخال الأرقام الميدانية الفعلية لخط الأساس قبل الرفع النهائي.",
+          reviewers: [
+            { name: "أ/ بندر بن هشام المسند", role: "مدير المدرسة – رئيس اللجنة", sign: "" },
+            { name: "أ/ حسن بن طالب آل هاشم", role: "وكيل المدرسة – عضو اللجنة", sign: "" },
+            { name: "", role: "منسق التميز والجودة", sign: "" }
+          ]
+        },
+        rubric: {
+          i1: 3, i2: 3, i3: 3, i4: 2, i5: 3,
+          p1: 3, p2: 3, p3: 3, p4: 3, p5: 3, p6: 2, p7: 3, p8: 3, p9: 3, p10: 3, p11: 3, p12: 3,
+          e1: 2, e2: 2, e3: 2, e4: 2, e5: 2,
+          v1: 2, v2: 2
+        },
+        rubricNotes: "",
+        governanceReport: null
+      };
+    }
+
+    function createBlankInitiative(title) {
+      const base = getSampleInitiative();
+      return {
+        ...base,
+        id: "init-" + Date.now(),
+        updatedAt: new Date().toISOString(),
+        title: title || "مبادرة مدرسية جديدة",
+        team: [{ name: base.principal, org: base.school, role: "الإشراف العام والاعتماد" }, { name: base.owner, org: base.school, role: "صاحب المبادرة" }],
+        issue: "",
+        diamondDiscover: "", diamondDefine: "", diamondDevelop: "", diamondDeliver: "",
+        primaryInfo: "",
+        needsVsServices: [{ need: "", service: "" }],
+        gapsSolutions: [{ gap: "", solution: "" }],
+        addedValue: "",
+        expectedBeneficiaries: "", expectedSchool: "", expectedDirectorate: "", expectedMinistry: "",
+        description: "",
+        swotStrengths: "", swotWeaknesses: "", swotOpportunities: "", swotThreats: "",
+        generalGoal: "",
+        smartGoals: [""],
+        targetGroup: "",
+        foundations: "",
+        scope: "",
+        plan: [{ action: "", target: "", from: "", to: "", exec: "", support: "", cost: "بدون تكلفة", kpi: "" }],
+        monitoring: "",
+        risks: [{ desc: "", type: "بشري", prob: "متوسط", time: "", impact: "", level: 3, value: 6, controls: "", strategy: "", owner: "" }],
+        outputs: "", improvements: "", devPlan: "",
+        form1: {
+          reviewDate: "  /   / ١٤٤٨هـ",
+          answers: Array(11).fill(false),
+          notesPerQ: Array(11).fill(""),
+          decision: "return",
+          generalNotes: "",
+          reviewers: [
+            { name: base.principal, role: "مدير المدرسة", sign: "" },
+            { name: base.owner, role: "عضو اللجنة", sign: "" },
+            { name: "", role: "عضو اللجنة", sign: "" }
+          ]
+        },
+        rubric: Object.fromEntries(RUBRIC_SECTIONS.flatMap(s => s.criteria.map(c => [c.id, 0]))),
+        rubricNotes: "",
+        governanceReport: null
+      };
+    }
+
+    /*************************************************************************
+     * 3) حالة التطبيق والحفظ المحلي
+     *************************************************************************/
+    const STORAGE_KEY = "eastern_moe_initiatives_v1";
+    const AI_SETTINGS_KEY = "eastern_moe_ai_settings_v1";
+
+    let state = {
+      initiatives: [],
+      activeId: null,
+      activeTab: "govern",
+      builderStep: 0,
+      guideTab: "terms",
+      guideSearch: "",
+      reportType: "full",
+      chatHistory: [],
+      isAiBusy: false,
+      rawInputText: "",
+      governTargetMode: "new",
+      governMetaSchool: "مدرسة كعب بن عمرو الثانوية",
+      governMetaPrincipal: "أ/ بندر بن هشام المسند",
+      governMetaOwner: "أ/ حسن بن طالب آل هاشم",
+      governProgressStep: 0,
+      governProgressText: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.initiatives) && parsed.initiatives.length > 0) {
+            state.initiatives = parsed.initiatives;
+            state.activeId = parsed.activeId || parsed.initiatives[0].id;
+            return;
+          }
+        }
+      } catch (e) { /* استخدام الافتراضي */ }
+      const sample = getSampleInitiative();
+      state.initiatives = [sample];
+      state.activeId = sample.id;
+      saveState(false);
+    }
+
+    function saveState(showBadge = true) {
+      try {
+        const active = getActive();
+        if (active) active.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          initiatives: state.initiatives,
+          activeId: state.activeId
+        }));
+        if (showBadge) {
+          const el = document.getElementById("save-indicator");
+          if (el) {
+            el.classList.remove("hidden");
+            clearTimeout(window._saveTimer);
+            window._saveTimer = setTimeout(() => el.classList.add("hidden"), 1800);
+          }
+        }
+      } catch (e) {
+        showToast("تعذر الحفظ المحلي بسبب امتلاء مساحة المتصفح.", "error");
+      }
+    }
+
+    function getActive() {
+      return state.initiatives.find(i => i.id === state.activeId) || state.initiatives[0];
+    }
+
+    /*************************************************************************
+     * 4) أدوات واجهة مساعدة وحساب المؤشرات
+     *************************************************************************/
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const div = document.createElement("div");
+      const styles = type === "error"
+        ? "bg-red-600 text-white"
+        : type === "info"
+        ? "bg-slate-800 text-white"
+        : "bg-moe-dark text-white";
+      div.className = `${styles} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 max-w-sm transition-all duration-300`;
+      div.innerHTML = `<span>${type === "error" ? "⚠️" : type === "info" ? "ℹ️" : "✓"}</span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(div);
+      setTimeout(() => { div.style.opacity = "0"; setTimeout(() => div.remove(), 300); }, 3400);
+    }
+
+    function openModal({ title, message, showInput = false, defaultValue = "", confirmText = "تأكيد", onConfirm }) {
+      const overlay = document.getElementById("modal-overlay");
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-message").textContent = message;
+      const inputWrap = document.getElementById("modal-input-wrap");
+      const input = document.getElementById("modal-input");
+      if (showInput) {
+        inputWrap.classList.remove("hidden");
+        input.value = defaultValue;
+        setTimeout(() => input.focus(), 50);
+      } else {
+        inputWrap.classList.add("hidden");
+      }
+      const confirmBtn = document.getElementById("modal-confirm");
+      const cancelBtn = document.getElementById("modal-cancel");
+      confirmBtn.textContent = confirmText;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      const close = () => {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      };
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = () => {
+        const val = input.value;
+        close();
+        if (onConfirm) onConfirm(val);
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function nl2br(str) {
+      return escapeHtml(str || "—").replace(/\n/g, "<br/>");
+    }
+
+    function calcMetrics(init) {
+      const checks = [
+        init.title && init.school,
+        true,
+        init.team && init.team.some(t => t.name),
+        init.issue && init.diamondDiscover,
+        init.primaryInfo && init.addedValue,
+        init.description,
+        init.swotStrengths && init.swotWeaknesses,
+        init.generalGoal && init.smartGoals && init.smartGoals.some(g => g),
+        init.targetGroup,
+        init.foundations,
+        init.type,
+        init.scope,
+        init.domain,
+        init.startDate && init.endDate,
+        init.plan && init.plan.some(p => p.action),
+        init.monitoring,
+        init.risks && init.risks.some(r => r.desc),
+        init.outputs
+      ];
+      const completedCount = checks.filter(Boolean).length;
+      const completionPct = Math.round((completedCount / 18) * 100);
+      const form1Yes = (init.form1?.answers || []).filter(Boolean).length;
+      let ideaScore = 0, totalScore = 0;
+      const sectionScores = {};
+      RUBRIC_SECTIONS.forEach(sec => {
+        let s = 0;
+        sec.criteria.forEach(c => { s += Number(init.rubric?.[c.id] || 0); });
+        sectionScores[sec.id] = s;
+        if (sec.id === "idea") ideaScore = s;
+        totalScore += s;
+      });
+      return { completedCount, completionPct, form1Yes, ideaScore, totalScore, sectionScores };
+    }
+
+    function getRiskBadge(val) {
+      const v = Number(val) || 1;
+      if (v <= 2) return { label: "منخفض جدًا", cls: "bg-emerald-100 text-emerald-800" };
+      if (v <= 4) return { label: "منخفض", cls: "bg-teal-100 text-teal-800" };
+      if (v <= 8) return { label: "متوسط", cls: "bg-amber-100 text-amber-800" };
+      if (v <= 15) return { label: "مرتفع", cls: "bg-orange-100 text-orange-800" };
+      return { label: "مرتفع جدًا", cls: "bg-red-100 text-red-800" };
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (!sb) return;
+      if (open) {
+        sb.classList.remove("translate-x-full");
+        if (bd) bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("translate-x-full");
+        if (bd) bd.classList.add("hidden");
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      toggleSidebar(false);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectInitiative(id) {
+      state.activeId = id;
+      saveState(false);
+      render();
+    }
+
+    function createNewInitiativePrompt() {
+      openModal({
+        title: "إنشاء مبادرة مدرسية جديدة",
+        message: "أدخل عنوانًا مبدئيًا للمبادرة (يمكنك تعديله أو صياغته لاحقًا عبر الوكيل الذكي):",
+        showInput: true,
+        defaultValue: "",
+        confirmText: "إنشاء المبادرة",
+        onConfirm: (val) => {
+          const init = createBlankInitiative((val || "").trim() || "مبادرة مدرسية جديدة");
+          state.initiatives.unshift(init);
+          state.activeId = init.id;
+          state.activeTab = "builder";
+          state.builderStep = 0;
+          saveState();
+          render();
+          showToast("تم إنشاء المبادرة الجديدة بنجاح");
+        }
+      });
+    }
+
+    function duplicateInitiative(id) {
+      const src = state.initiatives.find(i => i.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = "init-" + Date.now();
+      copy.title = "نسخة من: " + src.title;
+      copy.updatedAt = new Date().toISOString();
+      state.initiatives.unshift(copy);
+      state.activeId = copy.id;
+      saveState();
+      render();
+      showToast("تم نسخ المبادرة بنجاح");
+    }
+
+    function deleteInitiativePrompt(id) {
+      if (state.initiatives.length <= 1) {
+        showToast("يجب إبقاء مبادرة واحدة على الأقل داخل المنصة.", "error");
+        return;
+      }
+      const target = state.initiatives.find(i => i.id === id);
+      openModal({
+        title: "تأكيد حذف المبادرة",
+        message: `هل أنت متأكد من حذف "${target?.title || ""}"؟ لا يمكن التراجع عن هذه العملية.`,
+        confirmText: "نعم، احذف",
+        onConfirm: () => {
+          state.initiatives = state.initiatives.filter(i => i.id !== id);
+          if (state.activeId === id) state.activeId = state.initiatives[0].id;
+          saveState();
+          render();
+          showToast("تم حذف المبادرة", "info");
+        }
+      });
+    }
+
+    /*************************************************************************
+     * 5) تكامل وكيل الذكاء الاصطناعي (Vercel Proxy + Gemini API)
+     *************************************************************************/
+    const DEFAULT_VERCEL_PROXY_URL = "";
+    const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+
+    const SYSTEM_PROMPT = `أنت مشرف تربوي خبير ومتخصص في حوكمة وبناء المبادرات المدرسية وفق منهجية الإدارة العامة للتعليم بالمنطقة الشرقية (الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي).
+قواعد عملك الصارمة:
+1. التزم بالمصطلحات والمنهجية الرسمية في دليل مبادرات تعليم الشرقية (المراحل الأربع، البنود الـ 18، نموذج الألماسة المزدوجة، تحليل SWOT، أهداف SMART، ومصفوفة المخاطر مستوى 1–5 وقيمة 1–25).
+2. تأكد دائمًا أن المبادرة ليست مهمة وظيفية اعتيادية ولا برنامجًا وزاريًا، وأنها تنطلق من فجوة حقيقية مدعومة بشواهد وخط أساس واضح.
+3. طبّق بوابة الفكرة (13 من 15 درجة كحد أدنى) قبل الانتقال للصياغة التفصيلية.
+4. التزم بمرجعية "الإدارة العامة للتعليم بالمنطقة الشرقية" مباشرة دون ذكر مكاتب التعليم، وبنظام الفصلين الدراسيين وتاريخ العام ١٤٤٨هـ.
+5. لا تختلق أرقامًا أو شواهد ميدانية أبدًا؛ وعند نقص بيانات واقعية ضع علامة تنبيه واضحة مثل [أدخل الرقم/الشاهد الميداني هنا].
+6. اكتب بلغة عربية إدارية وتربوية رصينة ومباشرة صالحة للرفع الرسمي.`;
+
+    const VERCEL_AGENT_TEMPLATE = `const EASTERN_MOE_SYSTEM_PROMPT = \`أنت مشرف تربوي خبير ومتخصص في حوكمة وبناء المبادرات المدرسية وفق منهجية الإدارة العامة للتعليم بالمنطقة الشرقية (الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي).
+قواعد عملك الصارمة:
+1. التزم بالمصطلحات والمنهجية الرسمية في دليل مبادرات تعليم الشرقية (المراحل الأربع، البنود الـ 18، نموذج الألماسة المزدوجة، تحليل SWOT، أهداف SMART، ومصفوفة المخاطر مستوى 1–5 وقيمة 1–25).
+2. تأكد دائمًا أن المبادرة ليست مهمة وظيفية اعتيادية ولا برنامجًا وزاريًا، وأنها تنطلق من فجوة حقيقية مدعومة بشواهد وخط أساس واضح.
+3. طبّق بوابة الفكرة (13 من 15 درجة كحد أدنى) قبل الانتقال للصياغة التفصيلية.
+4. التزم بمرجعية "الإدارة العامة للتعليم بالمنطقة الشرقية" مباشرة دون ذكر مكاتب التعليم، وبنظام الفصلين الدراسيين وتاريخ العام ١٤٤٨هـ.
+5. لا تختلق أرقامًا أو شواهد ميدانية أبدًا؛ وعند نقص بيانات واقعية ضع علامة تنبيه واضحة مثل [أدخل الرقم/الشاهد الميداني هنا].
+6. اكتب بلغة عربية إدارية وتربوية رصينة ومباشرة صالحة للرفع الرسمي.\`;
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "المتغير GEMINI_API_KEY غير مضاف في Vercel" });
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const allowedModels = ["gemini-2.5-flash", "gemini-3-flash-preview"];
+    const requestedModel = (req.query?.model || body.model || "gemini-2.5-flash").trim();
+    const model = allowedModels.includes(requestedModel) ? requestedModel : "gemini-2.5-flash";
+
+    const payload = {
+      contents: body.contents || [{ parts: [{ text: body.prompt || "" }] }],
+      systemInstruction: body.systemInstruction || { parts: [{ text: EASTERN_MOE_SYSTEM_PROMPT }] }
+    };
+    if (body.generationConfig) payload.generationConfig = body.generationConfig;
+
+    const endpoint = \`https://generativelanguage.googleapis.com/v1beta/models/\${encodeURIComponent(model)}:generateContent?key=\${encodeURIComponent(apiKey)}\`;
+    const upstream = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await upstream.text();
+    res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8").send(data);
+  } catch (err) {
+    res.status(500).json({ error: err?.message || "خطأ داخلي في وسيط Vercel" });
+  }
+};`;
+
+    function getAiSettings() {
+      try {
+        const raw = localStorage.getItem(AI_SETTINGS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { proxyUrl: "", apiKey: "", model: DEFAULT_GEMINI_MODEL };
+    }
+
+    function saveAiSettings(settings) {
+      try {
+        localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    function getActiveConnectionInfo() {
+      const cfg = getAiSettings();
+      const model = cfg.model || DEFAULT_GEMINI_MODEL;
+      const proxy = (cfg.proxyUrl || "").trim() || DEFAULT_VERCEL_PROXY_URL.trim();
+      const host = (window.location && window.location.hostname) || "";
+      if (proxy) return { mode: "proxy", endpoint: proxy, model, label: "متصل عبر وسيط Vercel (" + proxy + ")" };
+      if (host.endsWith(".vercel.app")) return { mode: "proxy", endpoint: "/api/agent", model, label: "متصل تلقائيًا عبر وكيل Vercel (/api/agent)" };
+      if ((cfg.apiKey || "").trim()) return { mode: "direct", apiKey: cfg.apiKey.trim(), model, label: "متصل مباشرة بمفتاح Gemini API الشخصي" };
+      return { mode: "none", model, label: "الوكيل غير مربوط بعد — اضغط إعدادات وكيل Vercel للربط" };
+    }
+
+    async function callGemini({ prompt, contents, systemInstruction, jsonMode = false }) {
+      const conn = getActiveConnectionInfo();
+      if (conn.mode === "none") {
+        openAiSettingsModal();
+        throw new Error("يرجى ربط وكيل Vercel أو إدخال مفتاح Gemini API من نافذة الإعدادات أولًا.");
+      }
+
+      const payload = {
+        contents: contents || [{ role: "user", parts: [{ text: prompt || "" }] }],
+        systemInstruction: { parts: [{ text: systemInstruction || SYSTEM_PROMPT }] }
+      };
+      if (jsonMode) {
+        payload.generationConfig = { responseMimeType: "application/json", temperature: 0.3 };
+      } else {
+        payload.generationConfig = { temperature: 0.45 };
+      }
+
+      let url = "";
+      let bodyToSend = payload;
+      if (conn.mode === "proxy") {
+        url = conn.endpoint;
+        bodyToSend = { ...payload, model: conn.model };
+      } else {
+        url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(conn.model)}:generateContent?key=${encodeURIComponent(conn.apiKey)}`;
+      }
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyToSend)
+      });
+
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) {}
+
+      if (!res.ok) {
+        const errMsg = data?.error?.message || data?.error || `خطأ في الاتصال بالوكيل (رمز ${res.status})`;
+        throw new Error(errMsg);
+      }
+
+      const outText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (!outText) throw new Error("لم يُعد الوكيل أي نص، يرجى المحاولة مرة أخرى.");
+      return outText;
+    }
+
+    function parseAiJson(rawText) {
+      let cleaned = (rawText || "").trim();
+      cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(cleaned);
+    }
+
+    function buildInitiativeContext(init) {
+      return `بيانات المبادرة النشطة حاليًا:
+- العنوان: ${init.title}
+- المدرسة: ${init.school} | مدير المدرسة: ${init.principal} | صاحب المبادرة: ${init.owner}
+- العام الدراسي: ${init.year} (${init.semesterScope})
+- النوع: ${init.type} | المجال: ${init.domain} | النطاق: ${init.scope}
+- القضية الأساسية: ${init.issue}
+- الوصف: ${init.description}
+- الفئة المستهدفة: ${init.targetGroup}
+- الهدف العام: ${init.generalGoal}
+- الأهداف الذكية SMART: ${(init.smartGoals || []).join(" | ")}
+- القيمة المضافة: ${init.addedValue}
+- نقاط القوة: ${init.swotStrengths} | الضعف: ${init.swotWeaknesses}
+- الفرص: ${init.swotOpportunities} | التحديات: ${init.swotThreats}
+- خطة التنفيذ: ${(init.plan || []).map(p => `${p.action} (${p.from}-${p.to} | مؤشر: ${p.kpi})`).join(" ؛ ")}
+- المتابعة والتقويم: ${init.monitoring}
+- المخاطر: ${(init.risks || []).map(r => `${r.desc} (مستوى ${r.level}، قيمة ${r.value})`).join(" ؛ ")}
+- المخرجات: ${init.outputs}`;
+    }
+
+    /* نافذة إعدادات الوكيل وملفات النشر */
+    function openAiSettingsModal() {
+      const cfg = getAiSettings();
+      document.getElementById("proxy-url-input").value = cfg.proxyUrl || DEFAULT_VERCEL_PROXY_URL || "";
+      document.getElementById("modal-gemini-key-input").value = cfg.apiKey || "";
+      document.getElementById("gemini-model-select").value = cfg.model || DEFAULT_GEMINI_MODEL;
+      document.getElementById("vercel-agent-code").value = VERCEL_AGENT_TEMPLATE;
+      const resBox = document.getElementById("ai-test-result");
+      resBox.classList.add("hidden");
+      switchSettingsModalTab("connect");
+      const m = document.getElementById("ai-settings-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeAiSettingsModal() {
+      const m = document.getElementById("ai-settings-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function switchSettingsModalTab(tab) {
+      const isConnect = tab === "connect";
+      document.getElementById("settings-panel-connect").classList.toggle("hidden", !isConnect);
+      document.getElementById("settings-panel-github").classList.toggle("hidden", isConnect);
+      document.getElementById("settings-tab-connect").className = isConnect
+        ? "px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-moe-dark border-t border-x border-slate-200"
+        : "px-4 py-2 rounded-t-xl text-xs font-semibold text-slate-600 hover:text-moe-dark";
+      document.getElementById("settings-tab-github").className = !isConnect
+        ? "px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-moe-dark border-t border-x border-slate-200"
+        : "px-4 py-2 rounded-t-xl text-xs font-semibold text-slate-600 hover:text-moe-dark";
+    }
+
+    function saveAiSettingsFromModal() {
+      const settings = {
+        proxyUrl: document.getElementById("proxy-url-input").value.trim(),
+        apiKey: document.getElementById("modal-gemini-key-input").value.trim(),
+        model: document.getElementById("gemini-model-select").value
+      };
+      saveAiSettings(settings);
+      closeAiSettingsModal();
+      render();
+      showToast("تم حفظ إعدادات الوكيل بنجاح");
+    }
+
+    async function testAiConnection() {
+      saveAiSettings({
+        proxyUrl: document.getElementById("proxy-url-input").value.trim(),
+        apiKey: document.getElementById("modal-gemini-key-input").value.trim(),
+        model: document.getElementById("gemini-model-select").value
+      });
+      const btn = document.getElementById("test-ai-btn");
+      const resBox = document.getElementById("ai-test-result");
+      btn.disabled = true;
+      btn.textContent = "⏳ جارٍ اختبار الاتصال...";
+      resBox.classList.remove("hidden");
+      resBox.className = "p-3 rounded-xl text-xs font-medium bg-slate-100 text-slate-700";
+      resBox.textContent = "جارٍ إرسال رسالة اختبار إلى الوكيل التربوي...";
+      try {
+        const reply = await callGemini({ prompt: "أجب بجملة ترحيبية قصيرة جدًا (أقل من 12 كلمة) تؤكد جاهزيتك لحوكمة مبادرات تعليم الشرقية." });
+        resBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800";
+        resBox.textContent = "✅ نجح الاتصال! رد الوكيل: " + reply;
+      } catch (err) {
+        resBox.className = "p-3 rounded-xl text-xs font-semibold bg-red-50 border border-red-200 text-red-700";
+        resBox.textContent = "❌ فشل الاتصال: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔌 اختبار اتصال الوكيل الآن";
+      }
+    }
+
+    function copyVercelAgentCode() {
+      navigator.clipboard.writeText(VERCEL_AGENT_TEMPLATE)
+        .then(() => showToast("تم نسخ كود api/agent.js إلى الحافظة"))
+        .catch(() => showToast("تعذر النسخ التلقائي، يمكنك تحديد النص ونسخه يدويًا", "error"));
+    }
+
+    function downloadVercelAgentJs() {
+      const blob = new Blob([VERCEL_AGENT_TEMPLATE], { type: "application/javascript;charset=utf-8" });
+      triggerDownload(blob, "agent.js");
+      showToast("تم تحميل agent.js — ضعه داخل مجلد api في GitHub");
+    }
+
+    function downloadGitHubIndexHtml() {
+      try {
+        const cfg = getAiSettings();
+        const proxyToEmbed = (document.getElementById("proxy-url-input")?.value || cfg.proxyUrl || "").trim();
+        const clone = document.documentElement.cloneNode(true);
+
+        const appContent = clone.querySelector("#app-content");
+        if (appContent) appContent.innerHTML = "";
+        const printArea = clone.querySelector("#print-area");
+        if (printArea) printArea.innerHTML = "";
+        const toastC = clone.querySelector("#toast-container");
+        if (toastC) toastC.innerHTML = "";
+
+        const aiModal = clone.querySelector("#ai-settings-modal");
+        if (aiModal) { aiModal.classList.add("hidden"); aiModal.classList.remove("flex"); }
+        const genModal = clone.querySelector("#modal-overlay");
+        if (genModal) { genModal.classList.add("hidden"); genModal.classList.remove("flex"); }
+        const keyInput = clone.querySelector("#modal-gemini-key-input");
+        if (keyInput) keyInput.setAttribute("value", "");
+
+        clone.querySelectorAll("head style").forEach(st => {
+          if (st.id !== "app-custom-styles") st.remove();
+        });
+
+        let htmlOut = "<!DOCTYPE html>\n" + clone.outerHTML;
+        if (proxyToEmbed) {
+          const safeProxy = proxyToEmbed.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+          htmlOut = htmlOut.replace(
+            /const DEFAULT_VERCEL_PROXY_URL = "[^"]*";/,
+            `const DEFAULT_VERCEL_PROXY_URL = "${safeProxy}";`
+          );
+        }
+
+        const blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" });
+        triggerDownload(blob, "index.html");
+        showToast("تم تحميل index.html النظيف وجاهز للرفع إلى GitHub");
+      } catch (err) {
+        showToast("تعذر إنشاء ملف index.html: " + err.message, "error");
+      }
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
+    }
+
+    /*************************************************************************
+     * 6) محرك الحوكمة الشاملة لأي مبادرة (إدخال نص خام -> 18 بند + نموذج 1 + تحكيم)
+     *************************************************************************/
+    function loadSampleRawText() {
+      state.rawInputText = `اسم المبادرة: مبادرة "راصد القراءة" لتعزيز مهارات الفهم القرائي لدى طلاب الصف الأول الثانوي.
+المشكلة: لاحظ معلمو اللغة العربية تدني درجات الطلاب في أسئلة الفهم القرائي والاستيعاب في الاختبارات التشخيصية، مما يؤثر على أدائهم في اختبار القدرات (القسم اللفظي) وبقية المقررات.
+المدرسة: مدرسة كعب بن عمرو الثانوية – الإدارة العامة للتعليم بالمنطقة الشرقية.
+الفئة المستهدفة: طلاب الصف الأول الثانوي.
+الفكرة والحل: تخصيص ١٥ دقيقة إثرائية أسبوعيًا باستخدام نصوص تفاعلية رقمية وبنك أسئلة متدرجة (حرفي، استنتاجي، ناقد) مع قياس قبلي وبعدي ولوحة تحفيز للطلاب المتقدمين، وتدريب المعلمين على استراتيجيات الفهم القرائي.
+المدة المقترحة: الفصل الدراسي الأول والفصل الدراسي الثاني لعام ١٤٤٨هـ.
+الموارد: بدون تكلفة مالية، بالاستفادة من معمل الحاسب ومنصة مدرستي.`;
+      render();
+      showToast("تم تحميل نص خام نموذجي للتجربة");
+    }
+
+    function handleRawFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.rawInputText = String(e.target.result || "");
+        render();
+        showToast("تم قراءة ملف المبادرة بنجاح");
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    async function runFullGovernance() {
+      const raw = (state.rawInputText || "").trim();
+      if (raw.length < 25) {
+        showToast("يرجى إدخال وصف كافٍ لمعلومات المبادرة أولًا (أو الضغط على تجربة بنص نموذجي).", "error");
+        return;
+      }
+      if (state.isAiBusy) return;
+
+      state.isAiBusy = true;
+      state.governProgressStep = 1;
+      state.governProgressText = "المرحلة ١/٢: فحص ضوابط تعليم الشرقية وهندسة البنود الـ ١٨ كاملة (الملحق ١)...";
+      render();
+
+      try {
+        const structPrompt = `اقرأ النص الخام التالي لمبادرة مدرسية، ثم أعد صياغته وحوكمته بالكامل وفق دليل المبادرات للإدارة العامة للتعليم بالمنطقة الشرقية (الملحق ١ – البنود الـ ١٨) للعام الدراسي ١٤٤٨هـ (نظام فصلين دراسيين، بدون ذكر مكاتب التعليم).
+قاعدة صارمة: لا تختلق أرقامًا أو شواهد ميدانية غير مذكورة في النص؛ إذا نقص رقم أو خط أساس أو عدد مستهدفين فضع [أدخل البيان الميداني الفعلي هنا] وأضفه في قائمة missingData.
+
+البيانات الإدارية المساعدة:
+المدرسة: ${state.governMetaSchool}
+مدير المدرسة: ${state.governMetaPrincipal}
+صاحب المبادرة: ${state.governMetaOwner}
+
+النص الخام للمبادرة:
+"""
+${raw}
+"""
+
+أرجع JSON صحيح فقط بالبنية التالية تمامًا:
+{
+  "eligibility": {
+    "notRoutineTask": true,
+    "notMinistryProgram": true,
+    "hasMeasurableImpact": true,
+    "noPolicyConflict": true,
+    "summary": "ملخص فحص الضوابط الخمسة"
+  },
+  "missingData": ["قائمة البيانات الميدانية الناقصة المطلوب استكمالها من صاحب المبادرة"],
+  "initiative": {
+    "title": "عنوان رسمي واضح يعكس الفكرة والأهداف",
+    "type": "تطويرية أو علاجية",
+    "domain": "أحد المجالات الستة الرسمية فقط",
+    "scope": "نطاق العمل",
+    "targetGroup": "المسمى + العدد + النطاق الجغرافي",
+    "startDate": "تاريخ البداية في ١٤٤٨هـ",
+    "endDate": "تاريخ النهاية في ١٤٤٨هـ",
+    "duration": "المدة الزمنية",
+    "issue": "القضية الأساسية وشواهدها",
+    "diamondDiscover": "اكتشف",
+    "diamondDefine": "حدد",
+    "diamondDevelop": "طور",
+    "diamondDeliver": "نفذ",
+    "primaryInfo": "المعلومات الأولية وأدوات جمع البيانات",
+    "needsVsServices": [{"need": "...", "service": "..."}],
+    "gapsSolutions": [{"gap": "...", "solution": "..."}],
+    "evidenceType": "جديدة أو سابقة أو منقولة",
+    "addedValue": "التغيير النوعي والقيمة المضافة",
+    "expectedBeneficiaries": "النتائج على المستهدفين",
+    "expectedSchool": "النتائج على المدرسة",
+    "expectedDirectorate": "النتائج على الإدارة العامة للتعليم بالشرقية",
+    "expectedMinistry": "النتائج على الوزارة",
+    "description": "وصف تفصيلي يوضح الأهداف والفجوات وآلية سدها",
+    "swotStrengths": "نقاط القوة في سطور",
+    "swotWeaknesses": "نقاط الضعف في سطور",
+    "swotOpportunities": "الفرص في سطور",
+    "swotThreats": "التحديات في سطور",
+    "generalGoal": "الهدف العام",
+    "smartGoals": ["هدف ذكي SMART 1", "هدف ذكي SMART 2", "هدف ذكي SMART 3"],
+    "foundations": "القيم والأدلة والخطط",
+    "team": [{"name": "...", "org": "...", "role": "..."}],
+    "plan": [{"action": "...", "target": "...", "from": "...", "to": "...", "exec": "...", "support": "...", "cost": "...", "kpi": "..."}],
+    "monitoring": "آلية المتابعة والتقويم (قبلي – أثناء – بعدي)",
+    "risks": [{"desc": "...", "type": "بشري/تقني/مالي/تنظيمي", "prob": "منخفض/متوسط/مرتفع", "time": "...", "impact": "...", "level": 3, "value": 6, "controls": "...", "strategy": "...", "owner": "..."}],
+    "outputs": "المخرجات والنتائج المتوقعة الموثقة",
+    "improvements": "فرص التحسين المقترحة",
+    "devPlan": "خطة التطوير والاستدامة"
+  }
+}`;
+
+        const rawJson1 = await callGemini({ prompt: structPrompt, jsonMode: true });
+        const parsed1 = parseAiJson(rawJson1);
+        const genInit = parsed1.initiative || {};
+
+        state.governProgressStep = 2;
+        state.governProgressText = "المرحلة ٢/٢: فحص الجاهزية (النموذج ١ – ١١ سؤالًا) والتحكيم الرقمي (الملحق ٢ – ٧٢ درجة)...";
+        render();
+
+        const auditPrompt = `بصفتك لجنة تحكيم المبادرات بتعليم المنطقة الشرقية، قيّم وثيقة المبادرة التالية بموضوعية ودقة مقابل:
+1) أسئلة التحقق الـ 11 في النموذج (١) التحقق من جاهزية المبادرة وقرار المدرسة (true/false + ملاحظة مختصرة لكل سؤال + قرار اللجنة: approve أو return أو reject).
+2) المعايير الـ 24 في الملحق (٢) نماذج التقويم بدرجة من 0 إلى 3 لكل معيار (معرفات المعايير: i1..i5, p1..p12, e1..e5, v1..v2).
+
+المبادرة المصاغة:
+${JSON.stringify(genInit)}
+
+أرجع JSON صحيح فقط بالبنية التالية:
+{
+  "form1": {
+    "answers": [true, true, true, true, true, true, false, true, true, true, true],
+    "notesPerQ": ["ملاحظة ١", "ملاحظة ٢", "...", "١١ عنصرًا"],
+    "decision": "approve أو return أو reject",
+    "generalNotes": "ملخص توصية اللجنة"
+  },
+  "rubric": {
+    "i1":3,"i2":3,"i3":3,"i4":2,"i5":3,
+    "p1":3,"p2":3,"p3":3,"p4":3,"p5":3,"p6":2,"p7":3,"p8":3,"p9":3,"p10":3,"p11":3,"p12":3,
+    "e1":2,"e2":2,"e3":2,"e4":2,"e5":2,
+    "v1":2,"v2":2
+  },
+  "rubricNotes": "ملاحظات التحكيم وتوصيات رفع الدرجة",
+  "recommendations": ["توصية عملية ١", "توصية عملية ٢", "توصية عملية ٣"]
+}`;
+
+        const rawJson2 = await callGemini({ prompt: auditPrompt, jsonMode: true });
+        const parsed2 = parseAiJson(rawJson2);
+
+        let targetInit = state.governTargetMode === "current" ? getActive() : createBlankInitiative(genInit.title);
+        if (state.governTargetMode === "new") {
+          state.initiatives.unshift(targetInit);
+          state.activeId = targetInit.id;
+        }
+
+        // دمج البيانات المصاغة بأمان
+        targetInit.school = state.governMetaSchool || targetInit.school;
+        targetInit.principal = state.governMetaPrincipal || targetInit.principal;
+        targetInit.owner = state.governMetaOwner || targetInit.owner;
+        targetInit.year = "١٤٤٨هـ";
+        targetInit.semesterScope = "الفصل الدراسي الأول والفصل الدراسي الثاني";
+
+        const simpleKeys = [
+          "title", "type", "scope", "targetGroup", "startDate", "endDate", "duration",
+          "issue", "diamondDiscover", "diamondDefine", "diamondDevelop", "diamondDeliver",
+          "primaryInfo", "evidenceType", "addedValue", "expectedBeneficiaries", "expectedSchool",
+          "expectedDirectorate", "expectedMinistry", "description", "swotStrengths", "swotWeaknesses",
+          "swotOpportunities", "swotThreats", "generalGoal", "foundations", "monitoring",
+          "outputs", "improvements", "devPlan"
+        ];
+        simpleKeys.forEach(k => { if (genInit[k]) targetInit[k] = String(genInit[k]); });
+        if (OFFICIAL_DOMAINS.includes(genInit.domain)) targetInit.domain = genInit.domain;
+        if (Array.isArray(genInit.smartGoals) && genInit.smartGoals.length) targetInit.smartGoals = genInit.smartGoals.map(String);
+        if (Array.isArray(genInit.team) && genInit.team.length) targetInit.team = genInit.team;
+        if (Array.isArray(genInit.needsVsServices) && genInit.needsVsServices.length) targetInit.needsVsServices = genInit.needsVsServices;
+        if (Array.isArray(genInit.gapsSolutions) && genInit.gapsSolutions.length) targetInit.gapsSolutions = genInit.gapsSolutions;
+        if (Array.isArray(genInit.plan) && genInit.plan.length) targetInit.plan = genInit.plan;
+        if (Array.isArray(genInit.risks) && genInit.risks.length) targetInit.risks = genInit.risks;
+
+        if (parsed2.form1) {
+          if (Array.isArray(parsed2.form1.answers) && parsed2.form1.answers.length === 11) {
+            targetInit.form1.answers = parsed2.form1.answers.map(Boolean);
+          }
+          if (Array.isArray(parsed2.form1.notesPerQ) && parsed2.form1.notesPerQ.length === 11) {
+            targetInit.form1.notesPerQ = parsed2.form1.notesPerQ.map(String);
+          }
+          if (["approve", "return", "reject"].includes(parsed2.form1.decision)) {
+            targetInit.form1.decision = parsed2.form1.decision;
+          }
+          if (parsed2.form1.generalNotes) targetInit.form1.generalNotes = String(parsed2.form1.generalNotes);
+        }
+
+        if (parsed2.rubric) {
+          RUBRIC_SECTIONS.forEach(sec => {
+            sec.criteria.forEach(c => {
+              const v = Number(parsed2.rubric[c.id]);
+              if (!isNaN(v) && v >= 0 && v <= 3) targetInit.rubric[c.id] = Math.round(v);
+            });
+          });
+        }
+        if (parsed2.rubricNotes) targetInit.rubricNotes = String(parsed2.rubricNotes);
+
+        targetInit.governanceReport = {
+          generatedAt: new Date().toLocaleString("ar-SA"),
+          eligibility: parsed1.eligibility || {},
+          missingData: Array.isArray(parsed1.missingData) ? parsed1.missingData : [],
+          recommendations: Array.isArray(parsed2.recommendations) ? parsed2.recommendations : []
+        };
+
+        state.governProgressStep = 3;
+        state.governProgressText = "اكتملت الحوكمة الشاملة بنجاح!";
+        saveState();
+        showToast("اكتملت حوكمة المبادرة وتعبئة البنود الـ ١٨ والنموذج (١) والتحكيم الرقمي!");
+      } catch (err) {
+        state.governProgressStep = 0;
+        showToast("تعذر إكمال الحوكمة: " + err.message, "error");
+      } finally {
+        state.isAiBusy = false;
+        render();
+      }
+    }
+
+    /*************************************************************************
+     * 7) دوال التحرير السريع والمساعدة الذكية للأقسام
+     *************************************************************************/
+    function updateField(field, value) {
+      const init = getActive();
+      init[field] = value;
+      saveState();
+      if (field === "title") updateInitiativeSwitcher();
+    }
+
+    function updateArrayItem(arrayName, idx, key, value) {
+      const init = getActive();
+      if (!init[arrayName] || !init[arrayName][idx]) return;
+      init[arrayName][idx][key] = value;
+      saveState();
+    }
+
+    function addArrayItem(arrayName, templateObj) {
+      const init = getActive();
+      if (!Array.isArray(init[arrayName])) init[arrayName] = [];
+      init[arrayName].push({ ...templateObj });
+      saveState();
+      render();
+    }
+
+    function removeArrayItem(arrayName, idx) {
+      const init = getActive();
+      if (!Array.isArray(init[arrayName]) || init[arrayName].length <= 1) return;
+      init[arrayName].splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function updateSmartGoal(idx, val) {
+      const init = getActive();
+      init.smartGoals[idx] = val;
+      saveState();
+    }
+
+    function addSmartGoal() {
+      const init = getActive();
+      init.smartGoals.push("");
+      saveState();
+      render();
+    }
+
+    function removeSmartGoal(idx) {
+      const init = getActive();
+      if (init.smartGoals.length <= 1) return;
+      init.smartGoals.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    async function aiEnhanceSection(stepIdx) {
+      if (state.isAiBusy) return;
+      const init = getActive();
+      state.isAiBusy = true;
+      render();
+      try {
+        const ctx = buildInitiativeContext(init);
+        let prompt = "";
+        if (stepIdx === 0) {
+          prompt = `${ctx}\n\nحسّن وصغ بدقة (القضية الأساسية ونموذج الألماسة المزدوجة) دون اختلاق أرقام ميدانية. أرجع JSON فقط:\n{"issue":"...","diamondDiscover":"...","diamondDefine":"...","diamondDevelop":"...","diamondDeliver":"..."}`;
+        } else if (stepIdx === 1) {
+          prompt = `${ctx}\n\nحسّن وصغ بدقة (المعلومات الأولية، القيمة المضافة، والنتائج المتوقعة على المستويات الأربعة) دون اختلاق أرقام. أرجع JSON فقط:\n{"primaryInfo":"...","addedValue":"...","expectedBeneficiaries":"...","expectedSchool":"...","expectedDirectorate":"...","expectedMinistry":"..."}`;
+        } else if (stepIdx === 2) {
+          prompt = `${ctx}\n\nحسّن وصغ بدقة (وصف المبادرة، مصفوفة SWOT، الهدف العام، ٣ أهداف ذكية SMART، والمنطلقات) دون اختلاق أرقام. أرجع JSON فقط:\n{"description":"...","swotStrengths":"...","swotWeaknesses":"...","swotOpportunities":"...","swotThreats":"...","generalGoal":"...","smartGoals":["...","...","..."],"foundations":"..."}`;
+        } else {
+          prompt = `${ctx}\n\nحسّن وصغ بدقة (آلية المتابعة والتقويم، المخرجات، فرص التحسين، وخطة التطوير) دون اختلاق أرقام. أرجع JSON فقط:\n{"monitoring":"...","outputs":"...","improvements":"...","devPlan":"..."}`;
+        }
+        const raw = await callGemini({ prompt, jsonMode: true });
+        const data = parseAiJson(raw);
+        Object.keys(data).forEach(k => {
+          if (k === "smartGoals" && Array.isArray(data[k])) init.smartGoals = data[k].map(String);
+          else if (data[k]) init[k] = String(data[k]);
+        });
+        saveState();
+        showToast("تم تجويد وصياغة حقول هذه المرحلة بالوكيل التربوي الذكي ✨");
+      } catch (err) {
+        showToast("تعذر التوليد: " + err.message, "error");
+      } finally {
+        state.isAiBusy = false;
+        render();
+      }
+    }
+
+    async function aiAuditForm1() {
+      if (state.isAiBusy) return;
+      const init = getActive();
+      state.isAiBusy = true;
+      render();
+      try {
+        const prompt = `${buildInitiativeContext(init)}\n\nافحص هذه المبادرة مقابل أسئلة التحقق الـ 11 في النموذج (١) التحقق من جاهزية المبادرة وقرار المدرسة. أرجع JSON فقط:\n{"answers":[true/false x11],"notesPerQ":["ملاحظة مختصرة لكل سؤال x11"],"decision":"approve أو return أو reject","generalNotes":"توصية اللجنة المدرسية"}`;
+        const raw = await callGemini({ prompt, jsonMode: true });
+        const data = parseAiJson(raw);
+        if (Array.isArray(data.answers) && data.answers.length === 11) init.form1.answers = data.answers.map(Boolean);
+        if (Array.isArray(data.notesPerQ) && data.notesPerQ.length === 11) init.form1.notesPerQ = data.notesPerQ.map(String);
+        if (["approve", "return", "reject"].includes(data.decision)) init.form1.decision = data.decision;
+        if (data.generalNotes) init.form1.generalNotes = String(data.generalNotes);
+        saveState();
+        showToast("تم فحص جاهزية النموذج (١) آليًا عبر الوكيل الذكي ✨");
+      } catch (err) {
+        showToast("تعذر فحص النموذج: " + err.message, "error");
+      } finally {
+        state.isAiBusy = false;
+        render();
+      }
+    }
+
+    async function aiAuditRubric() {
+      if (state.isAiBusy) return;
+      const init = getActive();
+      state.isAiBusy = true;
+      render();
+      try {
+        const prompt = `${buildInitiativeContext(init)}\n\nحكّم هذه المبادرة رقميًا وفق المعايير الـ 24 في الملحق (٢) من دليل مبادرات تعليم الشرقية (درجة من 0 إلى 3 لكل معيار: i1..i5, p1..p12, e1..e5, v1..v2). أرجع JSON فقط:\n{"rubric":{"i1":3,...},"rubricNotes":"تقرير التحكيم ونقاط القوة وفرص رفع الدرجة مع التحقق من بوابة الفكرة 13/15"}`;
+        const raw = await callGemini({ prompt, jsonMode: true });
+        const data = parseAiJson(raw);
+        if (data.rubric) {
+          RUBRIC_SECTIONS.forEach(sec => {
+            sec.criteria.forEach(c => {
+              const v = Number(data.rubric[c.id]);
+              if (!isNaN(v) && v >= 0 && v <= 3) init.rubric[c.id] = Math.round(v);
+            });
+          });
+        }
+        if (data.rubricNotes) init.rubricNotes = String(data.rubricNotes);
+        saveState();
+        showToast("تم التحكيم الرقمي الكامل (٧٢ درجة) بنجاح ✨");
+      } catch (err) {
+        showToast("تعذر التحكيم الرقمي: " + err.message, "error");
+      } finally {
+        state.isAiBusy = false;
+        render();
+      }
+    }
+
+    /* محادثة الوكيل التربوي الذكي */
+    async function sendChatMessage(customText = null) {
+      const inputEl = document.getElementById("agent-chat-input");
+      const text = (customText !== null ? customText : (inputEl ? inputEl.value : "")).trim();
+      if (!text || state.isAiBusy) return;
+      if (inputEl && customText === null) inputEl.value = "";
+
+      state.chatHistory.push({ role: "user", text });
+      state.isAiBusy = true;
+      render();
+      scrollChatToBottom();
+
+      try {
+        const init = getActive();
+        const contextMsg = buildInitiativeContext(init);
+        const contents = [
+          { role: "user", parts: [{ text: `السياق المرجعي للمبادرة المفتوحة حاليًا:\n${contextMsg}\n\nاستحضر هذه البيانات في إجاباتك دون اختلاق أرقام غير موجودة.` }] },
+          { role: "model", parts: [{ text: "ممتاز، اطلعتُ على كامل تفاصيل المبادرة النشطة وسألتزم بدليل مبادرات الإدارة العامة للتعليم بالمنطقة الشرقية." }] },
+          ...state.chatHistory.map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }))
+        ];
+        const reply = await callGemini({ contents });
+        state.chatHistory.push({ role: "model", text: reply });
+      } catch (err) {
+        state.chatHistory.push({ role: "model", text: "⚠️ تعذر التواصل مع الوكيل: " + err.message });
+      } finally {
+        state.isAiBusy = false;
+        render();
+        scrollChatToBottom();
+      }
+    }
+
+    function scrollChatToBottom() {
+      setTimeout(() => {
+        const box = document.getElementById("chat-messages-box");
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 40);
+    }
+
+    function clearChatHistory() {
+      state.chatHistory = [];
+      render();
+      showToast("تم مسح سجل المحادثة", "info");
+    }
+
+    function copyTextToClipboard(idx) {
+      const msg = state.chatHistory[idx]?.text || "";
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رد الوكيل"));
+    }
+
+    /*************************************************************************
+     * 8) تصدير واستيراد JSON + الطباعة الرسمية و Word
+     *************************************************************************/
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ initiatives: state.initiatives, activeId: state.activeId }, null, 2)], { type: "application/json;charset=utf-8" });
+      triggerDownload(blob, `eastern_initiatives_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast("تم حفظ النسخة الاحتياطية (JSON)");
+    }
+
+    function triggerImportJSON() {
+      document.getElementById("json-import-input").click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ""));
+          if (Array.isArray(parsed.initiatives) && parsed.initiatives.length > 0) {
+            state.initiatives = parsed.initiatives;
+            state.activeId = parsed.activeId || parsed.initiatives[0].id;
+            saveState();
+            render();
+            showToast("تم استيراد المبادرات بنجاح");
+          } else {
+            showToast("صيغة الملف غير متوافقة مع المنصة.", "error");
+          }
+        } catch (err) {
+          showToast("تعذر قراءة ملف JSON.", "error");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function openReportAndPrint(type) {
+      state.reportType = type;
+      state.activeTab = "reports";
+      render();
+      setTimeout(() => printCurrentReport(), 150);
+    }
+
+    function printCurrentReport() {
+      const init = getActive();
+      const html = generateReportHtml(init, state.reportType);
+      const printArea = document.getElementById("print-area");
+      printArea.innerHTML = html;
+      window.print();
+    }
+
+    function exportWordReport() {
+      const init = getActive();
+      const bodyHtml = generateReportHtml(init, state.reportType);
+      const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="ar" dir="rtl">
+      <head><meta charset="utf-8"><title>${escapeHtml(init.title)}</title>
+      <style>
+        body { font-family: 'Arial', 'Tahoma', sans-serif; direction: rtl; text-align: right; color: #111; line-height: 1.6; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #334155; padding: 6px 8px; text-align: right; font-size: 12pt; }
+        th { background-color: #E0F2F1; color: #005A4E; font-weight: bold; }
+        h1, h2, h3 { color: #005A4E; }
+      </style></head><body>${bodyHtml}</body></html>`;
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+      const suffix = state.reportType === "form1" ? "النموذج_١" : state.reportType === "final" ? "التقرير_الختامي" : "وثيقة_المبادرة";
+      triggerDownload(blob, `${suffix}_${(init.title || "مبادرة").slice(0, 30)}.doc`);
+      showToast("تم تصدير ملف Word (.doc) الرسمي بنجاح");
+    }
+
+    function generateOfficialHeader(subtitle) {
+      return `
+        <div style="border-bottom: 3px solid #005A4E; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-size: 12px; line-height: 1.7; font-weight: 700; color: #005A4E;">
+            <div>المملكة العربية السعودية</div>
+            <div>وزارة التعليم</div>
+            <div>الإدارة العامة للتعليم بالمنطقة الشرقية</div>
+            <div>الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي</div>
+          </div>
+          <div style="text-align: left; font-size: 12px; color: #334155;">
+            <div style="font-weight: 700; color: #005A4E; font-size: 14px;">${escapeHtml(subtitle)}</div>
+            <div>العام الدراسي: ١٤٤٨هـ (فصلان دراسيان)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateReportHtml(init, type) {
+      const m = calcMetrics(init);
+      if (type === "form1") {
+        const decLabels = {
+          approve: "☑ المبادرة مستوفية، ويوصى برفعها إلى اللجنة.",
+          return: "☑ تعاد لصاحب المبادرة لاستكمال الملاحظات قبل الرفع.",
+          reject: "☑ لا يوصى برفعها لأنها ليست مبادرة مدرسية بصورتها الحالية."
+        };
+        return `
+          ${generateOfficialHeader("النموذج (١) التحقق من جاهزية المبادرة، وقرار المدرسة")}
+          <p style="font-size: 13px; margin-bottom: 12px;">يهدف النموذج إلى مساعدة المدرسة على التحقق من جاهزية المبادرة وجودتها قبل رفعها إلى فريق المبادرات المدرسية النوعية.</p>
+          <table>
+            <tr><th>المدرسة</th><td>${escapeHtml(init.school)}</td><th>تاريخ المراجعة</th><td>${escapeHtml(init.form1.reviewDate)}</td></tr>
+            <tr><th>عنوان المبادرة</th><td colspan="3">${escapeHtml(init.title)}</td></tr>
+          </table>
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">أولًا: التحقق من جاهزية المبادرة (اللجنة الإدارية / لجنة التميز)</h3>
+          <table>
+            <thead><tr><th style="width:40px;">م</th><th>سؤال التحقق</th><th style="width:65px;text-align:center;">نعم</th><th style="width:65px;text-align:center;">لا</th><th>ملاحظات</th></tr></thead>
+            <tbody>
+              ${FORM1_QUESTIONS.map((q, i) => `
+                <tr>
+                  <td style="text-align:center;">${i + 1}</td>
+                  <td>${escapeHtml(q)}</td>
+                  <td style="text-align:center; font-weight:700;">${init.form1.answers[i] ? "✔" : ""}</td>
+                  <td style="text-align:center; font-weight:700;">${!init.form1.answers[i] ? "✘" : ""}</td>
+                  <td>${escapeHtml(init.form1.notesPerQ?.[i] || "")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <h3 style="color:#005A4E; font-weight:700; margin:16px 0 6px;">ثانيًا: قرار المدرسة بعد المراجعة</h3>
+          <div style="border:1px solid #CBD5E1; padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px; line-height:2;">
+            <div>${init.form1.decision === "approve" ? decLabels.approve : "☐ المبادرة مستوفية، ويوصى برفعها إلى اللجنة."}</div>
+            <div>${init.form1.decision === "return" ? decLabels.return : "☐ تعاد لصاحب المبادرة لاستكمال الملاحظات قبل الرفع."}</div>
+            <div>${init.form1.decision === "reject" ? decLabels.reject : "☐ لا يوصى برفعها لأنها ليست مبادرة مدرسية بصورتها الحالية."}</div>
+            <div style="margin-top:8px;"><strong>الملاحظات:</strong> ${nl2br(init.form1.generalNotes)}</div>
+          </div>
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">المسؤولون عن المراجعة والاعتماد</h3>
+          <table>
+            <thead><tr><th>الاسم</th><th>الصفة / اللجنة</th><th>التوقيع</th></tr></thead>
+            <tbody>
+              ${(init.form1.reviewers || []).map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.role)}</td><td style="height:36px;"></td></tr>`).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      if (type === "final") {
+        return `
+          ${generateOfficialHeader("التقرير الدوري / الختامي للمبادرة المدرسية")}
+          <table>
+            <tr><th>عنوان المبادرة</th><td colspan="3"><strong>${escapeHtml(init.title)}</strong></td></tr>
+            <tr><th>المدرسة</th><td>${escapeHtml(init.school)}</td><th>صاحب المبادرة</th><td>${escapeHtml(init.owner)}</td></tr>
+            <tr><th>مدير المدرسة</th><td>${escapeHtml(init.principal)}</td><th>المجال / النوع</th><td>${escapeHtml(init.domain)} (${escapeHtml(init.type)})</td></tr>
+            <tr><th>زمن التنفيذ</th><td>${escapeHtml(init.startDate)} – ${escapeHtml(init.endDate)}</td><th>نتيجة التحكيم (الملحق ٢)</th><td>${m.totalScore} / ٧٢ درجة (بوابة الفكرة: ${m.ideaScore}/١٥)</td></tr>
+          </table>
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">١. ملخص المبادرة والهدف العام</h3>
+          <p style="font-size:13px;">${nl2br(init.description)}</p>
+          <p style="font-size:13px; margin-top:6px;"><strong>الهدف العام:</strong> ${nl2br(init.generalGoal)}</p>
+
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">٢. الأهداف التفصيلية (SMART) ومؤشرات الأداء</h3>
+          <table>
+            <thead><tr><th>م</th><th>الهدف التفصيلي الذكي (SMART)</th></tr></thead>
+            <tbody>${(init.smartGoals || []).map((g, i) => `<tr><td style="width:40px;text-align:center;">${i + 1}</td><td>${escapeHtml(g)}</td></tr>`).join("")}</tbody>
+          </table>
+
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">٣. النتائج المتوقعة مقابل المخرجات والنتائج الفعلية الموثقة</h3>
+          <table>
+            <tr><th style="width:28%;">المستوى / البند</th><th>النتائج المتوقعة</th></tr>
+            <tr><td>المستهدفون</td><td>${nl2br(init.expectedBeneficiaries)}</td></tr>
+            <tr><td>المدرسة</td><td>${nl2br(init.expectedSchool)}</td></tr>
+            <tr><td>الإدارة العامة للتعليم بالشرقية</td><td>${nl2br(init.expectedDirectorate)}</td></tr>
+            <tr><td>وزارة التعليم</td><td>${nl2br(init.expectedMinistry)}</td></tr>
+          </table>
+          <div style="border:1px solid #CBD5E1; padding:10px; border-radius:8px; margin-top:8px; font-size:13px;">
+            <strong>المخرجات والنتائج الحقيقية الموثقة:</strong><br/>${nl2br(init.outputs)}
+          </div>
+
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">٤. آلية المتابعة والتقويم وقياس الأثر</h3>
+          <p style="font-size:13px;">${nl2br(init.monitoring)}</p>
+
+          <h3 style="color:#005A4E; font-weight:700; margin:14px 0 6px;">٥. فرص التحسين المرصودة وخطة التطوير والاستدامة</h3>
+          <table>
+            <tr><th style="width:30%;">فرص التحسين المرصودة</th><td>${nl2br(init.improvements)}</td></tr>
+            <tr><th>خطة التطوير للمرحلة القادمة</th><td>${nl2br(init.devPlan)}</td></tr>
+          </table>
+
+          <div style="margin-top:24px; display:flex; justify-content:space-between; font-size:13px;">
+            <div><strong>صاحب المبادرة:</strong> ${escapeHtml(init.owner)}<br/>التوقيع: ........................</div>
+            <div><strong>يعتمد / مدير المدرسة:</strong> ${escapeHtml(init.principal)}<br/>التوقيع والختم: ........................</div>
+          </div>
+        `;
+      }
+
+      // وثيقة المبادرة الكاملة (18 بندًا)
+      const toc = [
+        "١. الغلاف", "٢. الفهرس", "٣. فريق العمل", "٤. الغايات والمبررات ونموذج الألماسة",
+        "٥. العوامل التي رسمت ملامح المبادرة", "٦. وصف المبادرة", "٧. تشخيص الواقع (SWOT)",
+        "٨. أهداف المبادرة (SMART)", "٩. الفئة المستهدفة", "١٠. منطلقات المبادرة",
+        "١١. نوع المبادرة", "١٢. نطاق عمل المبادرة", "١٣. مجالات المبادرة", "١٤. زمن المبادرة",
+        "١٥. خطة المبادرة التنفيذية", "١٦. آلية المتابعة والتقويم", "١٧. خطة إدارة المخاطر", "١٨. المخرجات والنتائج"
+      ];
+      return `
+        ${generateOfficialHeader("وثيقة المبادرة المدرسية الكاملة (وفق الملحق ١)")}
+        <div style="text-align:center; border:2px solid #005A4E; border-radius:12px; padding:24px 16px; margin-bottom:20px; background:#F8FAFC;">
+          <div style="font-size:13px; color:#00897B; font-weight:700;">${escapeHtml(init.school)}</div>
+          <h1 style="font-size:20px; font-weight:700; color:#005A4E; margin:10px 0;">${escapeHtml(init.title)}</h1>
+          <div style="font-size:13px; color:#334155;">صاحب المبادرة: ${escapeHtml(init.owner)} | مدير المدرسة: ${escapeHtml(init.principal)}</div>
+          <div style="font-size:13px; color:#334155; margin-top:4px;">العام الدراسي: ${escapeHtml(init.year)} (${escapeHtml(init.semesterScope)})</div>
+        </div>
+
+        <h3 style="color:#005A4E; font-weight:700;">٢. فهرس محتويات الوثيقة</h3>
+        <table>
+          <tbody>
+            ${Array.from({ length: 6 }, (_, r) => `<tr>${[0, 1, 2].map(c => `<td>${toc[r + c * 6]}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٣. فريق العمل</h3>
+        <table>
+          <thead><tr><th>م</th><th>الاسم</th><th>جهة العمل</th><th>المهمة</th></tr></thead>
+          <tbody>${(init.team || []).map((t, i) => `<tr><td style="text-align:center;width:36px;">${i + 1}</td><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.org)}</td><td>${escapeHtml(t.role)}</td></tr>`).join("")}</tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٤. الغايات والمبررات</h3>
+        <p style="font-size:13px;"><strong>القضية الأساسية وشواهدها:</strong> ${nl2br(init.issue)}</p>
+        <table>
+          <thead><tr><th>اكتشف (الطبيعة والأسباب)</th><th>حدد (النطاق والأهمية)</th><th>طور (الحلول المقترحة)</th><th>نفذ (الحلول المعتمدة)</th></tr></thead>
+          <tbody><tr><td>${nl2br(init.diamondDiscover)}</td><td>${nl2br(init.diamondDefine)}</td><td>${nl2br(init.diamondDevelop)}</td><td>${nl2br(init.diamondDeliver)}</td></tr></tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٥. العوامل التي رسمت ملامح المبادرة</h3>
+        <p style="font-size:13px;"><strong>أ/ المعلومات الأولية وأدوات جمع البيانات:</strong> ${nl2br(init.primaryInfo)}</p>
+        <table>
+          <thead><tr><th>ب/ احتياجات الفئة المستهدفة</th><th>الخدمات المقدمة حاليًا</th></tr></thead>
+          <tbody>${(init.needsVsServices || []).map(x => `<tr><td>${escapeHtml(x.need)}</td><td>${escapeHtml(x.service)}</td></tr>`).join("")}</tbody>
+        </table>
+        <table>
+          <thead><tr><th>ج/ الفجوة</th><th>آلية سد الفجوة</th></tr></thead>
+          <tbody>${(init.gapsSolutions || []).map(x => `<tr><td>${escapeHtml(x.gap)}</td><td>${escapeHtml(x.solution)}</td></tr>`).join("")}</tbody>
+        </table>
+        <p style="font-size:13px;"><strong>د/ القيمة المضافة (${escapeHtml(init.evidenceType)}):</strong> ${nl2br(init.addedValue)}</p>
+        <table>
+          <thead><tr><th>هـ/ مستوى النتائج المتوقعة</th><th>الأثر المتوقع</th></tr></thead>
+          <tbody>
+            <tr><td>المستهدفون</td><td>${nl2br(init.expectedBeneficiaries)}</td></tr>
+            <tr><td>المدرسة</td><td>${nl2br(init.expectedSchool)}</td></tr>
+            <tr><td>الإدارة العامة للتعليم بالشرقية</td><td>${nl2br(init.expectedDirectorate)}</td></tr>
+            <tr><td>الوزارة</td><td>${nl2br(init.expectedMinistry)}</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٦. وصف المبادرة</h3>
+        <p style="font-size:13px;">${nl2br(init.description)}</p>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٧. تشخيص الواقع (SWOT)</h3>
+        <table>
+          <thead><tr><th>نقاط القوة (داخلي)</th><th>نقاط الضعف (داخلي)</th></tr></thead>
+          <tbody><tr><td>${nl2br(init.swotStrengths)}</td><td>${nl2br(init.swotWeaknesses)}</td></tr></tbody>
+          <thead><tr><th>الفرص (خارجي)</th><th>التحديات (خارجي)</th></tr></thead>
+          <tbody><tr><td>${nl2br(init.swotOpportunities)}</td><td>${nl2br(init.swotThreats)}</td></tr></tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٨. أهداف المبادرة (SMART)</h3>
+        <p style="font-size:13px;"><strong>الهدف العام:</strong> ${nl2br(init.generalGoal)}</p>
+        <ul style="font-size:13px; padding-right:18px; list-style:disc;">${(init.smartGoals || []).map(g => `<li>${escapeHtml(g)}</li>`).join("")}</ul>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">٩ – ١٤. الهوية والنطاق والزمن</h3>
+        <table>
+          <tr><th style="width:24%;">٩. الفئة المستهدفة</th><td>${nl2br(init.targetGroup)}</td></tr>
+          <tr><th>١٠. منطلقات المبادرة</th><td>${nl2br(init.foundations)}</td></tr>
+          <tr><th>١١. نوع المبادرة</th><td>${escapeHtml(init.type)}</td></tr>
+          <tr><th>١٢. نطاق العمل</th><td>${escapeHtml(init.scope)}</td></tr>
+          <tr><th>١٣. مجال المبادرة</th><td>${escapeHtml(init.domain)}</td></tr>
+          <tr><th>١٤. زمن المبادرة</th><td>من ${escapeHtml(init.startDate)} إلى ${escapeHtml(init.endDate)} (${escapeHtml(init.duration)})</td></tr>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">١٥. خطة المبادرة التنفيذية</h3>
+        <table>
+          <thead><tr><th>م</th><th>الإجراءات والأنشطة</th><th>الفئة</th><th>من – إلى</th><th>المنفذ / المساند</th><th>التكلفة ومصدرها</th><th>مؤشر قياس الأداء</th></tr></thead>
+          <tbody>${(init.plan || []).map((p, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escapeHtml(p.action)}</td><td>${escapeHtml(p.target)}</td><td>${escapeHtml(p.from)} – ${escapeHtml(p.to)}</td><td>${escapeHtml(p.exec)} / ${escapeHtml(p.support)}</td><td>${escapeHtml(p.cost)}</td><td>${escapeHtml(p.kpi)}</td></tr>`).join("")}</tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">١٦. آلية المتابعة والتقويم وقياس الأثر</h3>
+        <p style="font-size:13px;">${nl2br(init.monitoring)}</p>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">١٧. خطة إدارة المخاطر</h3>
+        <table>
+          <thead><tr><th>وصف الخطر</th><th>النوع</th><th>الاحتمالية / الوقت</th><th>التأثير</th><th>المستوى / القيمة</th><th>الضوابط واستراتيجية المعالجة</th><th>المسؤول</th></tr></thead>
+          <tbody>${(init.risks || []).map(r => `<tr><td>${escapeHtml(r.desc)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.prob)}<br/>${escapeHtml(r.time)}</td><td>${escapeHtml(r.impact)}</td><td style="text-align:center;">${escapeHtml(r.level)} / ${escapeHtml(r.value)}</td><td>${escapeHtml(r.controls)}<br/><strong>المعالجة:</strong> ${escapeHtml(r.strategy)}</td><td>${escapeHtml(r.owner)}</td></tr>`).join("")}</tbody>
+        </table>
+
+        <h3 style="color:#005A4E; font-weight:700; margin-top:14px;">١٨. المخرجات والنتائج الموثقة</h3>
+        <p style="font-size:13px;">${nl2br(init.outputs)}</p>
+      `;
+    }
+
+    /*************************************************************************
+     * 9) دوال عرض الأقسام الـ 8 (Rendering)
+     *************************************************************************/
+    function updateInitiativeSwitcher() {
+      const sel = document.getElementById("initiative-switcher");
+      if (!sel) return;
+      sel.innerHTML = state.initiatives.map(i =>
+        `<option value="${escapeHtml(i.id)}" ${i.id === state.activeId ? "selected" : ""}>${escapeHtml(i.title)}</option>`
+      ).join("");
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white text-moe-dark shadow-sm transition text-right"
+          : "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100 hover:bg-white/10 hover:text-white transition text-right";
+      });
+    }
+
+    function renderGovernTab() {
+      const active = getActive();
+      const conn = getActiveConnectionInfo();
+      const rep = active.governanceReport;
+      const m = calcMetrics(active);
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-gradient-to-l from-moe-dark to-moe-primary rounded-2xl p-6 text-white shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-1.5 max-w-2xl">
+                <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 border border-white/20">🏛️ محرك الحوكمة الآلي الشامل – تعليم المنطقة الشرقية</span>
+                <h2 class="text-xl sm:text-2xl font-bold">ضع معلومات أي مبادرة كاملة.. وسنحكمها ونصيغها لك آليًا</h2>
+                <p class="text-xs sm:text-sm text-emerald-50 leading-relaxed">
+                  ألصق نص مبادرتك الخام أو ارفعه كملف نصي، ليقوم الوكيل التربوي الذكي بفحص ضوابط القبول، وصياغة البنود الـ ١٨ كاملة (الملحق ١)، وتعبئة النموذج (١) للجاهزية، وإجراء التحكيم الرقمي (٧٢ درجة – الملحق ٢) دون اختلاق أرقام ميدانية.
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur border border-white/20 rounded-xl p-3.5 text-xs space-y-1.5 min-w-[220px]">
+                <div class="font-bold text-moe-gold">حالة الوكيل التربوي:</div>
+                <div>${escapeHtml(conn.label)}</div>
+                <button onclick="openAiSettingsModal()" class="mt-1 inline-block px-3 py-1 rounded-lg bg-white text-moe-dark font-bold hover:bg-emerald-50 transition">⚙️ إعدادات Vercel والربط</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-moe-dark text-base">١. أدخل كامل معلومات المبادرة بصيغتها الأولية</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="document.getElementById('raw-file-input').click()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📂 رفع ملف نصي (.txt / .md)</button>
+                <button onclick="loadSampleRawText()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-moe-light text-moe-dark hover:bg-emerald-100 transition">📝 تجربة بنص خام نموذجي</button>
+              </div>
+            </div>
+
+            <textarea rows="8" oninput="state.rawInputText = this.value" placeholder="اكتب أو الصق هنا جميع معلومات المبادرة: الفكرة، المشكلة، الشواهد إن وجدت، الفئة المستهدفة، الأهداف، الأنشطة، الزمن، الموارد، والنتائج المتوقعة..." class="w-full rounded-xl border border-slate-300 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-moe-primary">${escapeHtml(state.rawInputText)}</textarea>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">اسم المدرسة</label>
+                <input type="text" value="${escapeHtml(state.governMetaSchool)}" oninput="state.governMetaSchool = this.value" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">مدير المدرسة</label>
+                <input type="text" value="${escapeHtml(state.governMetaPrincipal)}" oninput="state.governMetaPrincipal = this.value" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">صاحب المبادرة</label>
+                <input type="text" value="${escapeHtml(state.governMetaOwner)}" oninput="state.governMetaOwner = this.value" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">وجهة الحفظ</label>
+                <select onchange="state.governTargetMode = this.value" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                  <option value="new" ${state.governTargetMode === "new" ? "selected" : ""}>إنشاء مبادرة جديدة مستقلة</option>
+                  <option value="current" ${state.governTargetMode === "current" ? "selected" : ""}>تحديث المبادرة النشطة حاليًا</option>
+                </select>
+              </div>
+            </div>
+
+            ${state.isAiBusy && state.governProgressStep > 0 ? `
+              <div class="p-4 rounded-xl bg-moe-light border border-moe-primary/30 flex items-center gap-3 text-sm font-semibold text-moe-dark">
+                <span class="inline-block w-5 h-5 border-2 border-moe-dark border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <span>${escapeHtml(state.governProgressText)}</span>
+              </div>
+            ` : ""}
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p class="text-xs text-slate-500">ملاحظة: يلتزم الوكيل بعدم اختلاق أي أرقام أو شواهد ويضع علامات تنبيه واضحة لكل بيان ناقص.</p>
+              <button onclick="runFullGovernance()" ${state.isAiBusy ? "disabled" : ""} class="px-6 py-3 rounded-xl text-sm font-bold bg-moe-dark text-white hover:bg-moe-primary disabled:opacity-50 transition shadow-md flex items-center gap-2">
+                <span>⚡</span><span>${state.isAiBusy ? "جارٍ الحوكمة..." : "ابدأ الحوكمة الشاملة وفق دليل تعليم الشرقية"}</span>
+              </button>
+            </div>
+          </div>
+
+          ${rep ? `
+            <div class="bg-white rounded-2xl border-2 border-moe-primary/40 shadow-sm p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">تقرير الحوكمة التنفيذي للمبادرة النشطة</span>
+                  <h3 class="text-lg font-bold text-moe-dark mt-1">${escapeHtml(active.title)}</h3>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="switchTab('builder')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">📝 مراجعة البنود الـ ١٨</button>
+                  <button onclick="switchTab('form1')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">✅ النموذج (١)</button>
+                  <button onclick="switchTab('reports')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">🖨️ طباعة / تصدير</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-xs text-slate-500">اكتمال البنود الـ ١٨</div>
+                  <div class="text-xl font-bold text-moe-dark mt-1">${m.completedCount} / ١٨ (${m.completionPct}%)</div>
+                </div>
+                <div class="p-3.5 rounded-xl ${m.ideaScore >= 13 ? "bg-emerald-50 border-emerald-200" : "bg-amber-50 border-amber-200"} border">
+                  <div class="text-xs text-slate-600">بوابة الفكرة (الحد ١٣)</div>
+                  <div class="text-xl font-bold ${m.ideaScore >= 13 ? "text-emerald-700" : "text-amber-700"} mt-1">${m.ideaScore} / ١٥</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-xs text-slate-500">درجة التحكيم الكلية</div>
+                  <div class="text-xl font-bold text-moe-dark mt-1">${m.totalScore} / ٧٢</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-xs text-slate-500">جاهزية النموذج (١)</div>
+                  <div class="text-xl font-bold text-moe-primary mt-1">${m.form1Yes} / ١١ بندًا</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                  <h4 class="font-bold text-amber-900">📌 بيانات ميدانية يلزم استكمالها قبل الرفع:</h4>
+                  ${rep.missingData && rep.missingData.length ? `<ul class="list-disc list-inside space-y-1 text-amber-900">${rep.missingData.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : `<p class="text-emerald-700">لا توجد نواقص جوهرية مرصودة.</p>`}
+                </div>
+                <div class="p-4 rounded-xl bg-moe-light/40 border border-moe-primary/20 space-y-2">
+                  <h4 class="font-bold text-moe-dark">💡 توصيات الوكيل لرفع جودة المبادرة:</h4>
+                  ${rep.recommendations && rep.recommendations.length ? `<ul class="list-disc list-inside space-y-1 text-slate-700">${rep.recommendations.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : `<p class="text-slate-600">${escapeHtml(active.rubricNotes || "المبادرة متماسكة ومستعدة للمراجعة.")}</p>`}
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderDashboardTab() {
+      const init = getActive();
+      const m = calcMetrics(init);
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-moe-dark">لوحة القيادة وإدارة المبادرات المدرسية</h2>
+              <p class="text-xs text-slate-500 mt-0.5">متابعة مؤشرات الجاهزية والتحكيم والنسخ الاحتياطي لجميع مبادراتك المحفوظة</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportJSON()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">💾 حفظ نسخة احتياطية JSON</button>
+              <button onclick="triggerImportJSON()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">📂 استيراد JSON</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">اكتمال وثيقة المبادرة (الملحق ١)</div>
+              <div class="text-2xl font-bold text-moe-dark mt-2">${m.completionPct}%</div>
+              <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden"><div class="h-full bg-moe-primary rounded-full" style="width:${m.completionPct}%"></div></div>
+              <div class="text-[11px] text-slate-500 mt-1.5">${m.completedCount} من ١٨ بندًا مكتملًا</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${m.ideaScore >= 13 ? "border-emerald-200" : "border-amber-300"} p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">بوابة الفكرة (شرط ١٣ فأكثر)</div>
+              <div class="text-2xl font-bold ${m.ideaScore >= 13 ? "text-emerald-700" : "text-amber-600"} mt-2">${m.ideaScore} / ١٥</div>
+              <div class="text-[11px] font-semibold mt-2 ${m.ideaScore >= 13 ? "text-emerald-700" : "text-amber-700"}">${m.ideaScore >= 13 ? "✔ مجتازة للبوابة" : "⚠️ تحتاج تطويرًا قبل الإعداد"}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">التحكيم الرقمي (الملحق ٢)</div>
+              <div class="text-2xl font-bold text-moe-dark mt-2">${m.totalScore} / ٧٢</div>
+              <div class="text-[11px] text-slate-500 mt-2">النسبة الكلية: ${Math.round((m.totalScore / 72) * 100)}%</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">جاهزية النموذج (١)</div>
+              <div class="text-2xl font-bold text-moe-primary mt-2">${m.form1Yes} / ١١</div>
+              <div class="text-[11px] text-slate-500 mt-2">قرار المدرسة: ${init.form1.decision === "approve" ? "مستوفية للرفع" : init.form1.decision === "return" ? "تعاد للاستكمال" : "لا يوصى برفعها"}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-bold text-moe-dark text-sm">قائمة المبادرات المحفوظة (${state.initiatives.length})</h3>
+              <button onclick="createNewInitiativePrompt()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">＋ مبادرة جديدة</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${state.initiatives.map(item => {
+                const im = calcMetrics(item);
+                const isAct = item.id === state.activeId;
+                return `
+                  <div class="p-4 flex flex-wrap items-center justify-between gap-3 ${isAct ? "bg-moe-light/30" : "hover:bg-slate-50"}">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.title)}</span>
+                        ${isAct ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-moe-dark text-white shrink-0">نشطة</span>` : ""}
+                      </div>
+                      <div class="text-xs text-slate-500 mt-1 flex flex-wrap gap-3">
+                        <span>🏫 ${escapeHtml(item.school)}</span>
+                        <span>📂 ${escapeHtml(item.domain)} (${escapeHtml(item.type)})</span>
+                        <span>📝 ${im.completedCount}/١٨</span>
+                        <span>⚖️ ${im.totalScore}/٧٢</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      ${!isAct ? `<button onclick="selectInitiative('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">فتح</button>` : `<button onclick="switchTab('builder')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-moe-primary text-white">تحرير</button>`}
+                      <button onclick="duplicateInitiative('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">نسخ</button>
+                      <button onclick="deleteInitiativePrompt('${escapeHtml(item.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100">حذف</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuideTab() {
+      const q = (state.guideSearch || "").trim();
+      const match = (txt) => !q || String(txt).includes(q);
+      const subTabs = [
+        { id: "terms", label: "قاموس المصطلحات (١٠)" },
+        { id: "rules", label: "الضوابط والمجالات" },
+        { id: "stages", label: "المراحل الأربع" },
+        { id: "tools", label: "الأدوات (الألماسة / SWOT / SMART)" },
+        { id: "risks", label: "مصفوفة المخاطر" }
+      ];
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-moe-dark">📘 الدليل الإرشادي التفاعلي لبناء المبادرات</h2>
+                <p class="text-xs text-slate-500 mt-0.5">مرجع مباشر لمنهجية الإدارة العامة للتعليم بالمنطقة الشرقية (إدارة أداء التعليم – قسم الإشراف التربوي)</p>
+              </div>
+              <input type="text" value="${escapeHtml(state.guideSearch)}" oninput="state.guideSearch = this.value; render();" placeholder="🔍 ابحث في الدليل..." class="w-full sm:w-64 rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-moe-primary" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${subTabs.map(t => `
+                <button onclick="state.guideTab='${t.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.guideTab === t.id ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${t.label}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${state.guideTab === "terms" ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${GUIDE_TERMS.filter(t => match(t.term) || match(t.def)).map((t, i) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-6 h-6 rounded-lg bg-moe-light text-moe-dark text-xs font-bold flex items-center justify-center">${i + 1}</span>
+                    <h3 class="font-bold text-moe-dark text-sm">${t.term}</h3>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">${t.def}</p>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${state.guideTab === "rules" ? `
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${GUIDE_RULES.filter(r => match(r.title) || match(r.desc)).map(r => `
+                  <div class="bg-white rounded-2xl border-r-4 border-moe-primary border border-slate-200 p-4 shadow-sm">
+                    <h3 class="font-bold text-moe-dark text-sm mb-1">✓ ${r.title}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">${r.desc}</p>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+                  <h3 class="font-bold text-moe-dark text-sm">مجالات المبادرات الستة</h3>
+                  <div class="flex flex-wrap gap-2">${OFFICIAL_DOMAINS.map(d => `<span class="px-3 py-1.5 rounded-xl bg-moe-light text-moe-dark text-xs font-semibold">${d}</span>`).join("")}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2 text-xs text-slate-700">
+                  <h3 class="font-bold text-moe-dark text-sm">منطلقات وأنواع المبادرات</h3>
+                  <p><strong>المنطلقات:</strong> القيم (الدينية، الوطنية، التعليمية، الاجتماعية، التربوية) • الأدلة (التنظيمية، الإجرائية، المبادرات) • الخطط (الدولة، الوزارة، الإدارة).</p>
+                  <p><strong>الأنواع:</strong> <strong>تطويرية</strong> (تعمل على تطوير محاور العمل) أو <strong>علاجية</strong> (تعمل على معالجة وتحسين الفجوات).</p>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${state.guideTab === "stages" ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${GUIDE_STAGES.map(st => `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                  <div class="${st.color} text-white px-4 py-3 font-bold text-sm flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">${st.num}</span>
+                    <span>${st.name}</span>
+                  </div>
+                  <ul class="p-4 space-y-2 text-xs text-slate-700 list-disc list-inside leading-relaxed">
+                    ${st.items.map(it => `<li>${it}</li>`).join("")}
+                  </ul>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${state.guideTab === "tools" ? `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+                <h3 class="font-bold text-moe-dark text-sm">خطوات تحديد الاحتياج الست</h3>
+                <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">${GUIDE_NEEDS_STEPS.map(s => `<li class="p-2 rounded-lg bg-slate-50">${s}</li>`).join("")}</ul>
+              </div>
+              <div class="space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+                  <h3 class="font-bold text-moe-dark text-sm">نموذج الألماسة المزدوجة</h3>
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-100"><strong>١. اكتشف:</strong> طبيعة القضية وأسبابها.</div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-100"><strong>٢. حدد:</strong> نطاق القضية وأهميتها.</div>
+                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-100"><strong>٣. طور:</strong> ترتيب الأفكار واقتراح الحلول.</div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100"><strong>٤. نفذ:</strong> تطبيق الحلول الناجحة.</div>
+                  </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+                  <h3 class="font-bold text-moe-dark text-sm">الأهداف الذكية (SMART) وعوامل النجاح</h3>
+                  <p class="text-xs text-slate-700"><strong>S</strong> محدد • <strong>M</strong> قابل للقياس • <strong>A</strong> يمكن تحقيقه • <strong>R</strong> ذو صلة بالغاية • <strong>T</strong> محدد بزمن.</p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">${GUIDE_SUCCESS_FACTORS.map(f => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-medium">${f}</span>`).join("")}</div>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${state.guideTab === "risks" ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+              <h3 class="font-bold text-moe-dark text-sm mb-3">مصفوفة مستويات وقيم المخاطر المعتمدة في الدليل</h3>
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="bg-moe-light text-moe-dark">
+                    <th class="border border-slate-200 p-2.5">التصنيف</th>
+                    <th class="border border-slate-200 p-2.5">مستوى الخطر (١–٥)</th>
+                    <th class="border border-slate-200 p-2.5">قيمة الخطر (١–٢٥)</th>
+                    <th class="border border-slate-200 p-2.5">الإجراء المطلوب حسب الدليل</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${RISK_MATRIX_REF.map(r => `
+                    <tr>
+                      <td class="border border-slate-200 p-2.5 font-bold"><span class="px-2.5 py-1 rounded-full ${r.cls}">${r.name}</span></td>
+                      <td class="border border-slate-200 p-2.5 text-center font-bold">${r.level}</td>
+                      <td class="border border-slate-200 p-2.5 text-center font-bold" dir="ltr">${r.value}</td>
+                      <td class="border border-slate-200 p-2.5 text-slate-700">${r.action}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderBuilderTab() {
+      const init = getActive();
+      const steps = [
+        "١. الغلاف والفريق والغايات (١–٤)",
+        "٢. الملامح والفجوات والنتائج (٥)",
+        "٣. الوصف و SWOT والأهداف والنطاق (٦–١٤)",
+        "٤. خطة التنفيذ والمتابعة والمخاطر والمخرجات (١٥–١٨)"
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-moe-dark">📝 منشئ وثيقة المبادرة (الملحق ١ – ١٨ بندًا)</h2>
+                <p class="text-xs text-slate-500">جميع التعديلات تُحفظ تلقائيًا وتنعكس فورًا في التقارير الرسمية</p>
+              </div>
+              <button onclick="aiEnhanceSection(${state.builderStep})" ${state.isAiBusy ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary disabled:opacity-50 transition flex items-center gap-1.5">
+                <span>✨</span><span>${state.isAiBusy ? "جارٍ التوليد..." : "تحسين وصياغة هذه المرحلة بالوكيل الذكي"}</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${steps.map((lbl, idx) => `
+                <button onclick="state.builderStep=${idx}; render();" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right transition border ${state.builderStep === idx ? "bg-moe-dark text-white border-moe-dark shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-moe-light/50"}">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${state.builderStep === 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+              <h3 class="font-bold text-moe-dark border-b border-slate-100 pb-2">البند (١): بيانات الغلاف الأساسية</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">عنوان المبادرة</label>
+                  <input type="text" value="${escapeHtml(init.title)}" oninput="updateField('title', this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">اسم المدرسة</label>
+                  <input type="text" value="${escapeHtml(init.school)}" oninput="updateField('school', this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">العام الدراسي والنظام</label>
+                  <input type="text" value="${escapeHtml(init.year)} – ${escapeHtml(init.semesterScope)}" oninput="updateField('year', this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">صاحب المبادرة</label>
+                  <input type="text" value="${escapeHtml(init.owner)}" oninput="updateField('owner', this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">مدير المدرسة</label>
+                  <input type="text" value="${escapeHtml(init.principal)}" oninput="updateField('principal', this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 class="font-bold text-moe-dark">البند (٣): فريق عمل المبادرة</h3>
+                  <button onclick="addArrayItem('team', {name:'', org:getActive().school, role:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">＋ إضافة عضو</button>
+                </div>
+                <div class="space-y-2">
+                  ${(init.team || []).map((t, i) => `
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl">
+                      <input placeholder="الاسم" value="${escapeHtml(t.name)}" oninput="updateArrayItem('team', ${i}, 'name', this.value)" class="md:col-span-4 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                      <input placeholder="جهة العمل" value="${escapeHtml(t.org)}" oninput="updateArrayItem('team', ${i}, 'org', this.value)" class="md:col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                      <input placeholder="المهمة والمسؤولية" value="${escapeHtml(t.role)}" oninput="updateArrayItem('team', ${i}, 'role', this.value)" class="md:col-span-4 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                      <button onclick="removeArrayItem('team', ${i})" class="md:col-span-1 text-red-500 text-xs font-bold hover:underline">حذف</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="font-bold text-moe-dark border-b border-slate-100 pb-2">البند (٤): الغايات والمبررات ونموذج الألماسة المزدوجة</h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">القضية الأساسية (المشكلة أو الفرصة وشواهدها)</label>
+                  <textarea rows="3" oninput="updateField('issue', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed">${escapeHtml(init.issue)}</textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-red-700 mb-1">١. اكتشف (طبيعة القضية وأسبابها)</label>
+                    <textarea rows="2" oninput="updateField('diamondDiscover', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.diamondDiscover)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-amber-700 mb-1">٢. حدد (نطاقها وأهميتها)</label>
+                    <textarea rows="2" oninput="updateField('diamondDefine', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.diamondDefine)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-sky-700 mb-1">٣. طور (ترتيب الأفكار والحلول المقترحة)</label>
+                    <textarea rows="2" oninput="updateField('diamondDevelop', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.diamondDevelop)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-emerald-700 mb-1">٤. نفذ (الحلول التي ستتبناها المبادرة)</label>
+                    <textarea rows="2" oninput="updateField('diamondDeliver', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.diamondDeliver)}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${state.builderStep === 1 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+              <h3 class="font-bold text-moe-dark border-b border-slate-100 pb-2">البند (٥): العوامل التي رسمت ملامح المبادرة</h3>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">أ/ المعلومات الأولية وأدوات جمع البيانات (بحوث، تقارير، إحصائيات، استبانات...)</label>
+                <textarea rows="3" oninput="updateField('primaryInfo', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed">${escapeHtml(init.primaryInfo)}</textarea>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-moe-dark">ب/ الاحتياجات مقابل الخدمات المقدمة حاليًا</label>
+                  <button onclick="addArrayItem('needsVsServices', {need:'', service:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">＋ إضافة صف</button>
+                </div>
+                ${(init.needsVsServices || []).map((x, i) => `
+                  <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center bg-slate-50 p-2.5 rounded-xl">
+                    <input placeholder="احتياج الفئة المستهدفة" value="${escapeHtml(x.need)}" oninput="updateArrayItem('needsVsServices', ${i}, 'need', this.value)" class="md:col-span-5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                    <input placeholder="الخدمات المقدمة حاليًا" value="${escapeHtml(x.service)}" oninput="updateArrayItem('needsVsServices', ${i}, 'service', this.value)" class="md:col-span-5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                    <button onclick="removeArrayItem('needsVsServices', ${i})" class="md:col-span-1 text-red-500 text-xs font-bold">حذف</button>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-moe-dark">ج/ الفجوات وآلية سد الفجوة</label>
+                  <button onclick="addArrayItem('gapsSolutions', {gap:'', solution:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">＋ إضافة فجوة</button>
+                </div>
+                ${(init.gapsSolutions || []).map((x, i) => `
+                  <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center bg-slate-50 p-2.5 rounded-xl">
+                    <input placeholder="الفجوة المرصودة" value="${escapeHtml(x.gap)}" oninput="updateArrayItem('gapsSolutions', ${i}, 'gap', this.value)" class="md:col-span-5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                    <input placeholder="آلية سد الفجوة عبر المبادرة" value="${escapeHtml(x.solution)}" oninput="updateArrayItem('gapsSolutions', ${i}, 'solution', this.value)" class="md:col-span-5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                    <button onclick="removeArrayItem('gapsSolutions', ${i})" class="md:col-span-1 text-red-500 text-xs font-bold">حذف</button>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">نوع دليل التغيير</label>
+                  <select onchange="updateField('evidenceType', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                    <option value="جديدة" ${init.evidenceType === "جديدة" ? "selected" : ""}>جديدة</option>
+                    <option value="سابقة" ${init.evidenceType === "سابقة" ? "selected" : ""}>سابقة (مجرّبة)</option>
+                    <option value="منقولة" ${init.evidenceType === "منقولة" ? "selected" : ""}>منقولة ومكيّفة</option>
+                  </select>
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">د/ التغيير النوعي (القيمة المضافة)</label>
+                  <textarea rows="2" oninput="updateField('addedValue', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.addedValue)}</textarea>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">هـ/ النتائج المتوقعة على المستهدفين</label>
+                  <textarea rows="2" oninput="updateField('expectedBeneficiaries', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.expectedBeneficiaries)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">النتائج المتوقعة على المدرسة</label>
+                  <textarea rows="2" oninput="updateField('expectedSchool', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.expectedSchool)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">النتائج المتوقعة على الإدارة العامة للتعليم</label>
+                  <textarea rows="2" oninput="updateField('expectedDirectorate', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.expectedDirectorate)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">النتائج المتوقعة على الوزارة</label>
+                  <textarea rows="2" oninput="updateField('expectedMinistry', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.expectedMinistry)}</textarea>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${state.builderStep === 2 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+              <div>
+                <h3 class="font-bold text-moe-dark mb-1.5">البند (٦): وصف المبادرة التفصيلي</h3>
+                <textarea rows="3" oninput="updateField('description', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed">${escapeHtml(init.description)}</textarea>
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="font-bold text-moe-dark">البند (٧): تشخيص الواقع (أداة SWOT)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-emerald-700 mb-1">نقاط القوة (داخلي)</label>
+                    <textarea rows="3" oninput="updateField('swotStrengths', this.value)" class="w-full rounded-xl border border-emerald-200 bg-emerald-50/30 p-2.5 text-xs">${escapeHtml(init.swotStrengths)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-amber-700 mb-1">نقاط الضعف (داخلي)</label>
+                    <textarea rows="3" oninput="updateField('swotWeaknesses', this.value)" class="w-full rounded-xl border border-amber-200 bg-amber-50/30 p-2.5 text-xs">${escapeHtml(init.swotWeaknesses)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-teal-700 mb-1">الفرص (خارجي)</label>
+                    <textarea rows="3" oninput="updateField('swotOpportunities', this.value)" class="w-full rounded-xl border border-teal-200 bg-teal-50/30 p-2.5 text-xs">${escapeHtml(init.swotOpportunities)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-red-700 mb-1">التحديات (خارجي)</label>
+                    <textarea rows="3" oninput="updateField('swotThreats', this.value)" class="w-full rounded-xl border border-red-200 bg-red-50/30 p-2.5 text-xs">${escapeHtml(init.swotThreats)}</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="font-bold text-moe-dark">البند (٨): أهداف المبادرة (SMART)</h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">الهدف العام</label>
+                  <textarea rows="2" oninput="updateField('generalGoal', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.generalGoal)}</textarea>
+                </div>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-slate-600">الأهداف التفصيلية الذكية (SMART)</label>
+                    <button onclick="addSmartGoal()" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">＋ هدف ذكي</button>
+                  </div>
+                  ${(init.smartGoals || []).map((g, i) => `
+                    <div class="flex gap-2 items-center">
+                      <span class="text-xs font-bold text-moe-dark w-5">${i + 1}.</span>
+                      <input value="${escapeHtml(g)}" oninput="updateSmartGoal(${i}, this.value)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                      <button onclick="removeSmartGoal(${i})" class="text-red-500 text-xs font-bold px-2">حذف</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">البند (٩): الفئة المستهدفة (المسمى، العدد، النطاق)</label>
+                  <textarea rows="2" oninput="updateField('targetGroup', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.targetGroup)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">البند (١٠): منطلقات المبادرة (القيم، الأدلة، الخطط)</label>
+                  <textarea rows="2" oninput="updateField('foundations', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.foundations)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">البند (١١): نوع المبادرة</label>
+                  <select onchange="updateField('type', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                    <option value="تطويرية" ${init.type === "تطويرية" ? "selected" : ""}>تطويرية</option>
+                    <option value="علاجية" ${init.type === "علاجية" ? "selected" : ""}>علاجية</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">البند (١٣): مجال المبادرة</label>
+                  <select onchange="updateField('domain', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                    ${OFFICIAL_DOMAINS.map(d => `<option value="${d}" ${init.domain === d ? "selected" : ""}>${d}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">البند (١٢): نطاق عمل المبادرة</label>
+                  <input value="${escapeHtml(init.scope)}" oninput="updateField('scope', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">البند (١٤): زمن البداية</label>
+                  <input value="${escapeHtml(init.startDate)}" oninput="updateField('startDate', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">زمن النهاية والمدة</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input value="${escapeHtml(init.endDate)}" oninput="updateField('endDate', this.value)" placeholder="النهاية" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                    <input value="${escapeHtml(init.duration)}" oninput="updateField('duration', this.value)" placeholder="المدة" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${state.builderStep === 3 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 class="font-bold text-moe-dark">البند (١٥): خطة المبادرة التنفيذية</h3>
+                  <button onclick="addArrayItem('plan', {action:'', target:'', from:'', to:'', exec:'', support:'', cost:'بدون تكلفة', kpi:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">＋ إجراء جديد</button>
+                </div>
+                <div class="space-y-3">
+                  ${(init.plan || []).map((p, i) => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div class="flex justify-between items-center text-xs font-bold text-moe-dark">
+                        <span>الإجراء (${i + 1})</span>
+                        <button onclick="removeArrayItem('plan', ${i})" class="text-red-500">حذف</button>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                        <input placeholder="الإجراء / النشاط" value="${escapeHtml(p.action)}" oninput="updateArrayItem('plan', ${i}, 'action', this.value)" class="md:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="الفئة المستهدفة" value="${escapeHtml(p.target)}" oninput="updateArrayItem('plan', ${i}, 'target', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="التكلفة ومصدرها" value="${escapeHtml(p.cost)}" oninput="updateArrayItem('plan', ${i}, 'cost', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="من (تاريخ/أسبوع)" value="${escapeHtml(p.from)}" oninput="updateArrayItem('plan', ${i}, 'from', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="إلى (تاريخ/أسبوع)" value="${escapeHtml(p.to)}" oninput="updateArrayItem('plan', ${i}, 'to', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="الجهة المنفذة" value="${escapeHtml(p.exec)}" oninput="updateArrayItem('plan', ${i}, 'exec', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="الجهة المساندة" value="${escapeHtml(p.support)}" oninput="updateArrayItem('plan', ${i}, 'support', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        <input placeholder="مؤشر قياس الأداء وخط الأساس" value="${escapeHtml(p.kpi)}" oninput="updateArrayItem('plan', ${i}, 'kpi', this.value)" class="md:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-bold text-moe-dark mb-1.5">البند (١٦): آلية المتابعة والتقويم وقياس الأثر (قبلي – أثناء – بعدي)</h3>
+                <textarea rows="3" oninput="updateField('monitoring', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed">${escapeHtml(init.monitoring)}</textarea>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 class="font-bold text-moe-dark">البند (١٧): خطة إدارة المخاطر (المستوى ١–٥ | القيمة ١–٢٥)</h3>
+                  <button onclick="addArrayItem('risks', {desc:'', type:'بشري', prob:'متوسط', time:'', impact:'', level:3, value:6, controls:'', strategy:'', owner:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark">＋ إضافة خطر</button>
+                </div>
+                <div class="space-y-3">
+                  ${(init.risks || []).map((r, i) => {
+                    const rb = getRiskBadge(r.value);
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                          <div class="flex items-center gap-2">
+                            <span class="font-bold text-moe-dark">الخطر (${i + 1})</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${rb.cls}">${rb.label} (قيمة: ${escapeHtml(r.value)})</span>
+                          </div>
+                          <button onclick="removeArrayItem('risks', ${i})" class="text-red-500 font-bold">حذف</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                          <input placeholder="وصف الخطر" value="${escapeHtml(r.desc)}" oninput="updateArrayItem('risks', ${i}, 'desc', this.value)" class="md:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="نوع الخطر (بشري/تقني/مالي)" value="${escapeHtml(r.type)}" oninput="updateArrayItem('risks', ${i}, 'type', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="احتمالية الوقوع" value="${escapeHtml(r.prob)}" oninput="updateArrayItem('risks', ${i}, 'prob', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="الوقت المتوقع" value="${escapeHtml(r.time)}" oninput="updateArrayItem('risks', ${i}, 'time', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="تأثير الخطر" value="${escapeHtml(r.impact)}" oninput="updateArrayItem('risks', ${i}, 'impact', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input type="number" min="1" max="5" placeholder="المستوى (1-5)" value="${escapeHtml(r.level)}" oninput="updateArrayItem('risks', ${i}, 'level', Number(this.value)); render();" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input type="number" min="1" max="25" placeholder="القيمة (1-25)" value="${escapeHtml(r.value)}" oninput="updateArrayItem('risks', ${i}, 'value', Number(this.value)); render();" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="الضوابط والحلول الحالية" value="${escapeHtml(r.controls)}" oninput="updateArrayItem('risks', ${i}, 'controls', this.value)" class="md:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="استراتيجية معالجة الخطر" value="${escapeHtml(r.strategy)}" oninput="updateArrayItem('risks', ${i}, 'strategy', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                          <input placeholder="المسؤول عن الخطر" value="${escapeHtml(r.owner)}" oninput="updateArrayItem('risks', ${i}, 'owner', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-xs font-bold text-moe-dark mb-1">البند (١٨): المخرجات والنتائج الموثقة</label>
+                  <textarea rows="3" oninput="updateField('outputs', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.outputs)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-moe-dark mb-1">فرص التحسين المرصودة</label>
+                  <textarea rows="3" oninput="updateField('improvements', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.improvements)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-moe-dark mb-1">خطة التطوير والاستدامة</label>
+                  <textarea rows="3" oninput="updateField('devPlan', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.devPlan)}</textarea>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="flex justify-between">
+            <button onclick="if(state.builderStep>0){state.builderStep--;render();}" ${state.builderStep === 0 ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 disabled:opacity-40">→ المرحلة السابقة</button>
+            <button onclick="if(state.builderStep<3){state.builderStep++;render();}else{switchTab('form1');}" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">${state.builderStep < 3 ? "المرحلة التالية ←" : "الانتقال للنموذج (١) ←"}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setForm1Answer(idx, val) {
+      const init = getActive();
+      init.form1.answers[idx] = val;
+      saveState();
+      render();
+    }
+
+    function setForm1Note(idx, val) {
+      const init = getActive();
+      if (!init.form1.notesPerQ) init.form1.notesPerQ = Array(11).fill("");
+      init.form1.notesPerQ[idx] = val;
+      saveState();
+    }
+
+    function renderForm1Tab() {
+      const init = getActive();
+      const yesCount = (init.form1.answers || []).filter(Boolean).length;
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-moe-dark">✅ النموذج (١): التحقق من جاهزية المبادرة، وقرار المدرسة</h2>
+              <p class="text-xs text-slate-500 mt-0.5">أسئلة التحقق الـ ١١ المعتمدة للجنة الإدارية ولجنة التميز قبل الرفع لإدارة التعليم</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="aiAuditForm1()" ${state.isAiBusy ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary disabled:opacity-50">
+                ✨ ${state.isAiBusy ? "جارٍ الفحص..." : "فحص الجاهزية تلقائيًا بالوكيل الذكي"}
+              </button>
+              <button onclick="openReportAndPrint('form1')" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">🖨️ طباعة النموذج (١)</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">المدرسة</label>
+                <input value="${escapeHtml(init.school)}" oninput="updateField('school', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">عنوان المبادرة</label>
+                <input value="${escapeHtml(init.title)}" oninput="updateField('title', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">تاريخ المراجعة</label>
+                <input value="${escapeHtml(init.form1.reviewDate)}" oninput="getActive().form1.reviewDate=this.value; saveState();" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-moe-light/40 px-4 py-2.5 rounded-xl text-xs font-bold text-moe-dark">
+              <span>أولًا: أسئلة التحقق من جاهزية المبادرة</span>
+              <span>المستوفى: ${yesCount} من ١١</span>
+            </div>
+
+            <div class="space-y-2">
+              ${FORM1_QUESTIONS.map((q, i) => `
+                <div class="p-3 rounded-xl border ${init.form1.answers[i] ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200 bg-white"} grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                  <div class="md:col-span-6 text-xs font-semibold text-slate-800">${i + 1}. ${q}</div>
+                  <div class="md:col-span-2 flex items-center gap-2">
+                    <button onclick="setForm1Answer(${i}, true)" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${init.form1.answers[i] ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}">نعم</button>
+                    <button onclick="setForm1Answer(${i}, false)" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${!init.form1.answers[i] ? "bg-red-600 text-white" : "bg-slate-100 text-slate-600"}">لا</button>
+                  </div>
+                  <div class="md:col-span-4">
+                    <input placeholder="ملاحظة اللجنة (اختياري)..." value="${escapeHtml(init.form1.notesPerQ?.[i] || "")}" oninput="setForm1Note(${i}, this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <h3 class="font-bold text-moe-dark text-sm">ثانيًا: قرار المدرسة بعد المراجعة</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                ${[
+                  { id: "approve", label: "المبادرة مستوفية، ويوصى برفعها إلى اللجنة.", cls: "border-emerald-500 bg-emerald-50 text-emerald-900" },
+                  { id: "return", label: "تعاد لصاحب المبادرة لاستكمال الملاحظات قبل الرفع.", cls: "border-amber-500 bg-amber-50 text-amber-900" },
+                  { id: "reject", label: "لا يوصى برفعها لأنها ليست مبادرة مدرسية بصورتها الحالية.", cls: "border-red-500 bg-red-50 text-red-900" }
+                ].map(opt => `
+                  <button onclick="getActive().form1.decision='${opt.id}'; saveState(); render();" class="p-3 rounded-xl border-2 text-right font-bold transition ${init.form1.decision === opt.id ? opt.cls : "border-slate-200 bg-white text-slate-600"}">
+                    ${init.form1.decision === opt.id ? "◉" : "○"} ${opt.label}
+                  </button>
+                `).join("")}
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">الملاحظات العامة للجنة</label>
+                <textarea rows="2" oninput="getActive().form1.generalNotes=this.value; saveState();" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs">${escapeHtml(init.form1.generalNotes)}</textarea>
+              </div>
+
+              <div class="space-y-2">
+                <h4 class="text-xs font-bold text-moe-dark">المسؤولون عن المراجعة والاعتماد</h4>
+                ${(init.form1.reviewers || []).map((r, i) => `
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <input placeholder="الاسم" value="${escapeHtml(r.name)}" oninput="getActive().form1.reviewers[${i}].name=this.value; saveState();" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                    <input placeholder="الصفة / اللجنة" value="${escapeHtml(r.role)}" oninput="getActive().form1.reviewers[${i}].role=this.value; saveState();" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setRubricScore(id, val) {
+      const init = getActive();
+      init.rubric[id] = val;
+      saveState();
+      render();
+    }
+
+    function renderRubricTab() {
+      const init = getActive();
+      const m = calcMetrics(init);
+      const passedGate = m.ideaScore >= 13;
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-moe-dark">⚖️ لوحة التحكيم الرقمي (وفق الملحق ٢ – ٧٢ درجة)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">٢٤ معيارًا رسميًا عبر المراحل الأربع مع تطبيق شرط بوابة الفكرة (١٣ من ١٥ فأكثر)</p>
+            </div>
+            <button onclick="aiAuditRubric()" ${state.isAiBusy ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary disabled:opacity-50">
+              ✨ ${state.isAiBusy ? "جارٍ التحكيم..." : "تحكيم المبادرة آليًا عبر الوكيل التربوي"}
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border-2 ${passedGate ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-amber-50 border-amber-300 text-amber-900"} flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm font-bold">
+              ${passedGate
+                ? `✔ اجتازت المبادرة بوابة مجال الفكرة بنجاح (${m.ideaScore} من ١٥ نقطة) — يمكنك استكمال البناء والرفع الرسمي.`
+                : `⚠️ تنبيه بوابة الفكرة: حصل مجال الفكرة على (${m.ideaScore} من ١٥ نقطة)، ويشترط الدليل ١٣ نقطة فأكثر قبل الانتقال لمرحلة الإعداد.`}
+            </div>
+            <div class="text-sm font-bold px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-moe-dark">
+              الدرجة الكلية: ${m.totalScore} / ٧٢ (${Math.round((m.totalScore / 72) * 100)}%)
+            </div>
+          </div>
+
+          ${RUBRIC_SECTIONS.map(sec => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-3.5 bg-moe-light/60 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-moe-dark text-sm">${sec.title}</h3>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-moe-dark border border-moe-primary/20">${m.sectionScores[sec.id]} / ${sec.max}</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${sec.criteria.map(c => {
+                  const current = Number(init.rubric?.[c.id] || 0);
+                  return `
+                    <div class="p-4 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-800">${c.name}</span>
+                        <div class="flex gap-1.5">
+                          ${[0, 1, 2, 3].map(score => `
+                            <button onclick="setRubricScore('${c.id}', ${score})" class="w-8 h-8 rounded-lg text-xs font-bold transition ${current === score ? "bg-moe-dark text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">${score}</button>
+                          `).join("")}
+                        </div>
+                      </div>
+                      <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                        <strong>وصف المؤشر للدرجة (${current}):</strong> ${c.desc[current]}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `).join("")}
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <label class="block text-xs font-bold text-moe-dark">توصيات التحكيم وملاحظات التطوير</label>
+            <textarea rows="3" oninput="updateField('rubricNotes', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs">${escapeHtml(init.rubricNotes)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAgentTab() {
+      const conn = getActiveConnectionInfo();
+      const quickPrompts = [
+        "قيّم مبادرتي النشطة مقابل ضوابط تعليم الشرقية وبوابة الفكرة (١٣/١٥) واذكر النواقص بوضوح.",
+        "صغ لي ٣ أهداف تفصيلية ذكية SMART ومؤشرات أداء دقيقة ومصفوفة مخاطر متكاملة لهذه المبادرة.",
+        "اقترح خطة متابعة وقياس أثر قبلي وبعدي مع أدوات عملية لمبادرة تقييم الأداء الوظيفي للمعلمين.",
+        "أعد مسودة التقرير الختامي الرسمي لهذه المبادرة جاهزة للرفع لإدارة التعليم بالمنطقة الشرقية."
+      ];
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-moe-dark">✨ الوكيل التربوي الذكي المدمج</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(conn.label)}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openAiSettingsModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">⚙️ إعدادات وكيل Vercel</button>
+              <button onclick="clearChatHistory()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">مسح المحادثة</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${quickPrompts.map((qp, idx) => `
+              <button onclick="sendChatMessage(this.dataset.p)" data-p="${escapeHtml(qp)}" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-moe-primary/30 text-moe-dark hover:bg-moe-light transition text-right">${qp}</button>
+            `).join("")}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[520px] overflow-hidden">
+            <div id="chat-messages-box" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50">
+              ${state.chatHistory.length === 0 ? `
+                <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 space-y-2">
+                  <div class="text-3xl">🎓</div>
+                  <h3 class="font-bold text-moe-dark text-sm">مرحبًا بك! أنا المشرف التربوي الذكي لمبادرات تعليم الشرقية</h3>
+                  <p class="text-xs max-w-md leading-relaxed">أقرأ تلقائيًا بيانات المبادرة النشطة حاليًا، ويمكنني مساعدتك في صياغة الأهداف والمخاطر، وتدقيق الجاهزية، وتطوير أي فكرة مبادرة جديدة.</p>
+                </div>
+              ` : state.chatHistory.map((m, idx) => `
+                <div class="flex ${m.role === "user" ? "justify-start" : "justify-end"}">
+                  <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap shadow-xs ${m.role === "user" ? "bg-moe-dark text-white" : "bg-white border border-slate-200 text-slate-800"}">
+                    ${escapeHtml(m.text)}
+                    ${m.role === "model" ? `<div class="mt-2 pt-1.5 border-t border-slate-100 flex justify-end"><button onclick="copyTextToClipboard(${idx})" class="text-[11px] font-semibold text-moe-primary hover:underline">📋 نسخ الرد</button></div>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+              ${state.isAiBusy ? `<div class="text-xs text-moe-dark font-semibold animate-pulse">✨ الوكيل التربوي يكتب الرد...</div>` : ""}
+            </div>
+
+            <div class="p-3 bg-white border-t border-slate-200 flex gap-2">
+              <input id="agent-chat-input" type="text" onkeydown="if(event.key==='Enter'){sendChatMessage();}" placeholder="اكتب سؤالك أو اطلب صياغة بند محدد لمبادرتك..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-moe-primary" />
+              <button onclick="sendChatMessage()" ${state.isAiBusy ? "disabled" : ""} class="px-5 py-2.5 rounded-xl text-sm font-bold bg-moe-dark text-white hover:bg-moe-primary disabled:opacity-50 transition">إرسال</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReportsTab() {
+      const init = getActive();
+      const previewHtml = generateReportHtml(init, state.reportType);
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${[
+                { id: "full", label: "١. وثيقة المبادرة الكاملة (١٨ بندًا)" },
+                { id: "form1", label: "٢. النموذج (١) الجاهزية والقرار" },
+                { id: "final", label: "٣. التقرير الدوري / الختامي" }
+              ].map(r => `
+                <button onclick="state.reportType='${r.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.reportType === r.id ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${r.label}</button>
+              `).join("")}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="printCurrentReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">🖨️ طباعة / حفظ PDF رسمي</button>
+              <button onclick="exportWordReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95 shadow-sm">📄 تصدير Word (.doc)</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-300 shadow-md p-6 sm:p-10 official-doc max-w-4xl mx-auto">
+            ${previewHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateInitiativeSwitcher();
+      updateNavStyles();
+      const container = document.getElementById("app-content");
+      if (!container) return;
+      switch (state.activeTab) {
+        case "govern": container.innerHTML = renderGovernTab(); break;
+        case "dashboard": container.innerHTML = renderDashboardTab(); break;
+        case "guide": container.innerHTML = renderGuideTab(); break;
+        case "builder": container.innerHTML = renderBuilderTab(); break;
+        case "form1": container.innerHTML = renderForm1Tab(); break;
+        case "rubric": container.innerHTML = renderRubricTab(); break;
+        case "agent": container.innerHTML = renderAgentTab(); break;
+        case "reports": container.innerHTML = renderReportsTab(); break;
+        default: container.innerHTML = renderGovernTab();
+      }
+    }
+
+    function initApp() {
+      loadState();
+      render();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
