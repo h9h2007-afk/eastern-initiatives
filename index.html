@@ -92,6 +92,14 @@
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
+    /* لوحة التوقيع الإلكتروني (لمنع تمرير الشاشة أثناء التوقيع باللمس) */
+    .sig-pad-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
     /* تنسيق الطباعة الرسمية A4 */
     #print-area { display: none; }
     @media print {
@@ -479,7 +487,430 @@
     const STORAGE_KEY = "eastern_moe_initiatives_v2";
     const AI_SETTINGS_KEY = "eastern_moe_ai_settings_v2";
     const MOE_LOGO_KEY = "eastern_moe_custom_logo_v1";
+    const SIG_VAULT_KEY = "eastern_moe_signatures_vault_v1";
     let _svgUidCounter = 0;
+
+    /*************************************************************************
+     * 3-ب) نظام التوقيعات والختم الإلكتروني (رسم باليد/اللمس أو رفع صورة)
+     *************************************************************************/
+    let _sigPadState = {
+      slot: "",
+      label: "",
+      isStamp: false,
+      color: "#0F3B82",
+      lineWidth: 2.8,
+      hasDrawn: false,
+      uploadedDataUrl: "",
+      removeWhiteBg: true,
+      tab: "draw",
+      returnToManager: true
+    };
+
+    function loadSigVault() {
+      try {
+        const raw = localStorage.getItem(SIG_VAULT_KEY);
+        return raw ? JSON.parse(raw) : { owner: "", principal: "", stamp: "" };
+      } catch (e) {
+        return { owner: "", principal: "", stamp: "" };
+      }
+    }
+
+    function saveSigVault(vault) {
+      try { localStorage.setItem(SIG_VAULT_KEY, JSON.stringify(vault)); } catch (e) {}
+    }
+
+    function getInitiativeSignature(init, slot) {
+      if (!init) return "";
+      const vault = loadSigVault();
+      if (slot === "owner") return init.ownerSignature || vault.owner || "";
+      if (slot === "principal") return init.principalSignature || vault.principal || "";
+      if (slot === "stamp") return init.schoolStamp || vault.stamp || "";
+      if (slot.startsWith("approver_")) {
+        const idx = Number(slot.split("_")[1]);
+        return init.form1Approvers?.[idx]?.signature || "";
+      }
+      return "";
+    }
+
+    function setInitiativeSignature(slot, dataUrl, saveToVaultToo = true) {
+      const init = getActive();
+      if (!init) return;
+      const vault = loadSigVault();
+      if (slot === "owner") {
+        init.ownerSignature = dataUrl;
+        if (saveToVaultToo) vault.owner = dataUrl;
+      } else if (slot === "principal") {
+        init.principalSignature = dataUrl;
+        if (saveToVaultToo) vault.principal = dataUrl;
+      } else if (slot === "stamp") {
+        init.schoolStamp = dataUrl;
+        if (saveToVaultToo) vault.stamp = dataUrl;
+      } else if (slot.startsWith("approver_")) {
+        const idx = Number(slot.split("_")[1]);
+        if (init.form1Approvers?.[idx]) {
+          init.form1Approvers[idx].signature = dataUrl;
+        }
+      }
+      if (saveToVaultToo) saveSigVault(vault);
+      saveState();
+      render();
+    }
+
+    function clearInitiativeSignature(slot, reopenManager = false) {
+      setInitiativeSignature(slot, "", slot === "owner" || slot === "principal" || slot === "stamp");
+      showToast("تم مسح التوقيع بنجاح", "info");
+      if (reopenManager) openSignaturesManagerModal();
+    }
+
+    function copyVaultSignatureToApprover(idx, vaultKey) {
+      const init = getActive();
+      const sig = getInitiativeSignature(init, vaultKey);
+      if (!sig) {
+        showToast("لا يوجد توقيع محفوظ لهذه الصفة بعد؛ يرجى إنشاؤه أولًا.", "error");
+        return;
+      }
+      setInitiativeSignature(`approver_${idx}`, sig, false);
+      showToast("تم تطبيق التوقيع المحفوظ على عضو اللجنة بنجاح");
+      openSignaturesManagerModal();
+    }
+
+    function countAttachedSignatures(init) {
+      let count = 0;
+      if (getInitiativeSignature(init, "owner")) count++;
+      if (getInitiativeSignature(init, "principal")) count++;
+      if (getInitiativeSignature(init, "stamp")) count++;
+      (init.form1Approvers || []).forEach((_, i) => {
+        if (getInitiativeSignature(init, `approver_${i}`)) count++;
+      });
+      return count;
+    }
+
+    // نافذة إدارة التوقيعات والختم الإلكتروني الشاملة
+    function openSignaturesManagerModal() {
+      const init = getActive();
+      const ownerSig = getInitiativeSignature(init, "owner");
+      const principalSig = getInitiativeSignature(init, "principal");
+      const stampSig = getInitiativeSignature(init, "stamp");
+
+      const renderCard = (slot, title, subtitle, imgData, isStamp = false, extraBtn = "") => `
+        <div class="p-3.5 rounded-xl border ${imgData ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200 bg-slate-50/70"} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-moe-dark">${escapeHtml(title)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(subtitle)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            ${imgData ? `
+              <div class="bg-white border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-center h-12 min-w-[96px]">
+                <img src="${imgData}" alt="${escapeHtml(title)}" class="max-h-10 max-w-[110px] object-contain" />
+              </div>
+            ` : `<span class="text-[11px] text-slate-400 px-2">غير موقّع</span>`}
+            <button onclick="openSignaturePadModal('${slot}', ${JSON.stringify(title).replace(/"/g, '&quot;')}, ${isStamp}, true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary transition">${imgData ? "تعديل" : (isStamp ? "🖼️ رفع الختم" : "✍️ توقيع")}</button>
+            ${extraBtn}
+            ${imgData ? `<button onclick="clearInitiativeSignature('${slot}', true)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">مسح</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      openModal(`
+        <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base">✍️ التوقيعات والختم الإلكتروني (دون طباعة ورقية)</h3>
+            <p class="text-[11px] text-emerald-100 mt-0.5">وقّع بالماوس أو اللمس أو ارفع صورة توقيعك وختم المدرسة؛ لتُدرج تلقائيًا في PDF وWord</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            <strong>ميزة الحفظ التلقائي:</strong> تُحفظ التوقيعات والختم محليًا على جهازك فقط، وتُدرج تلقائيًا في <strong>النموذج (١)</strong> و<strong>التقرير الختامي</strong> و<strong>الوثيقة الكاملة</strong> لتصديرها كـ PDF أو Word جاهزة للرفع الفوري لإدارة التعليم دون طباعة.
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold text-slate-700">أولًا: توقيعات الاعتماد والختم الرسمي للمدرسة</h4>
+            ${renderCard("owner", "توقيع صاحب المبادرة", init.owner || "صاحب المبادرة", ownerSig, false)}
+            ${renderCard("principal", "توقيع مدير المدرسة", init.principal || "مدير المدرسة", principalSig, false)}
+            ${renderCard("stamp", "الختم الرسمي للمدرسة (اختياري)", init.school || "مدرسة كعب بن عمرو الثانوية", stampSig, true)}
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700">ثانيًا: توقيعات المسؤولين عن المراجعة والاعتماد – النموذج (١)</h4>
+            ${(init.form1Approvers || []).map((a, idx) => {
+              const sig = getInitiativeSignature(init, `approver_${idx}`);
+              let quickCopy = "";
+              if (!sig && idx === 0 && principalSig) {
+                quickCopy = `<button onclick="copyVaultSignatureToApprover(${idx}, 'principal')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">نسخ توقيع المدير</button>`;
+              } else if (!sig && idx === 1 && ownerSig) {
+                quickCopy = `<button onclick="copyVaultSignatureToApprover(${idx}, 'owner')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">نسخ توقيع صاحب المبادرة</button>`;
+              }
+              return renderCard(`approver_${idx}`, `${toArabicDigits(idx + 1)}. ${a.name || "عضو اللجنة"}`, a.role || "عضو لجنة المراجعة", sig, false, quickCopy);
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="closeModal(); switchTab('reports');" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">👁️ معاينة التوقيعات في التقرير</button>
+          <button onclick="closeModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">تم وإغلاق</button>
+        </div>
+      `, "max-w-2xl");
+    }
+
+    // نافذة رسم أو رفع التوقيع/الختم
+    function openSignaturePadModal(slot, label, isStamp = false, returnToManager = false) {
+      const existing = getInitiativeSignature(getActive(), slot);
+      _sigPadState = {
+        slot,
+        label,
+        isStamp,
+        color: isStamp ? "#005A4E" : "#0F3B82",
+        lineWidth: 2.8,
+        hasDrawn: false,
+        uploadedDataUrl: existing || "",
+        removeWhiteBg: true,
+        tab: isStamp ? "upload" : "draw",
+        returnToManager
+      };
+      renderSignaturePadModal();
+    }
+
+    function renderSignaturePadModal() {
+      const st = _sigPadState;
+      openModal(`
+        <div class="p-4 bg-moe-dark text-white flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">${st.isStamp ? "🖼️ إدراج الختم الرسمي" : "✍️ إضافة توقيع إلكتروني"}</h3>
+            <p class="text-[11px] text-emerald-100">${escapeHtml(st.label)}</p>
+          </div>
+          <button onclick="${st.returnToManager ? "openSignaturesManagerModal()" : "closeModal()"}" class="p-1.5 rounded-lg hover:bg-white/10">✕</button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+          <div class="flex gap-2">
+            <button onclick="_sigPadState.tab='draw'; renderSignaturePadModal();" class="flex-1 py-2 rounded-xl text-xs font-bold transition ${st.tab === "draw" ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">✍️ رسم بالماوس أو اللمس</button>
+            <button onclick="_sigPadState.tab='upload'; renderSignaturePadModal();" class="flex-1 py-2 rounded-xl text-xs font-bold transition ${st.tab === "upload" ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">📤 رفع صورة توقيع / ختم</button>
+          </div>
+
+          ${st.tab === "draw" ? `
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-600">لون القلم:</span>
+                  ${[
+                    { c: "#0F3B82", n: "أزرق رسمي" },
+                    { c: "#111827", n: "أسود" },
+                    { c: "#005A4E", n: "أخضر تعليمي" }
+                  ].map(p => `
+                    <button onclick="_sigPadState.color='${p.c}'; renderSignaturePadModal();" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${st.color === p.c ? "border-moe-dark bg-moe-light text-moe-dark" : "border-slate-200 bg-white text-slate-600"}">
+                      <span class="w-3 h-3 rounded-full inline-block" style="background:${p.c}"></span>${p.n}
+                    </button>
+                  `).join("")}
+                </div>
+                <button onclick="clearSignatureCanvas()" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">🧹 مسح اللوحة</button>
+              </div>
+
+              <div class="border-2 border-dashed border-slate-300 rounded-2xl bg-white overflow-hidden relative">
+                <canvas id="sig-draw-canvas" class="sig-pad-canvas w-full h-52 block"></canvas>
+                <div class="pointer-events-none absolute bottom-2 left-3 text-[10px] text-slate-400">وقّع هنا بالماوس أو بالإصبع/القلم على الشاشة</div>
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center space-y-3">
+                <input type="file" id="sig-upload-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleSignatureFileSelect(event)" />
+                <button onclick="document.getElementById('sig-upload-file').click()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">📂 اختيار صورة التوقيع أو الختم من جهازك</button>
+                <p class="text-[11px] text-slate-500">يدعم صيغ PNG وJPG (يفضّل التصوير على ورقة بيضاء أو خلفية شفافة).</p>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" ${st.removeWhiteBg ? "checked" : ""} onchange="_sigPadState.removeWhiteBg=this.checked" class="rounded text-moe-dark" />
+                  <span>إزالة الخلفية البيضاء تلقائيًا ليظهر التوقيع/الختم شفافًا ونظيفًا</span>
+                </label>
+              </div>
+
+              ${st.uploadedDataUrl ? `
+                <div class="p-4 rounded-xl bg-white border border-emerald-200 text-center space-y-2">
+                  <div class="text-[11px] font-bold text-moe-dark">معاينة الصورة الجاهزة للإدراج:</div>
+                  <img src="${st.uploadedDataUrl}" alt="معاينة التوقيع" class="max-h-32 mx-auto object-contain" />
+                </div>
+              ` : ""}
+            </div>
+          `}
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <button onclick="${st.returnToManager ? "openSignaturesManagerModal()" : "closeModal()"}" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">رجوع</button>
+          <button onclick="saveActiveSignaturePad()" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">✅ اعتماد وحفظ ${st.isStamp ? "الختم" : "التوقيع"}</button>
+        </div>
+      `, "max-w-xl");
+
+      if (st.tab === "draw") {
+        setTimeout(initSignatureCanvas, 30);
+      }
+    }
+
+    function initSignatureCanvas() {
+      const canvas = document.getElementById("sig-draw-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.round(rect.width * dpr));
+      canvas.height = Math.max(180, Math.round(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      let drawing = false;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const touch = e.touches?.[0] || e.changedTouches?.[0];
+        const clientX = touch ? touch.clientX : e.clientX;
+        const clientY = touch ? touch.clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const start = (e) => {
+        if (e.cancelable) e.preventDefault();
+        drawing = true;
+        _sigPadState.hasDrawn = true;
+        const p = getPos(e);
+        ctx.strokeStyle = _sigPadState.color;
+        ctx.lineWidth = _sigPadState.lineWidth;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = (e) => {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const stop = () => {
+        if (!drawing) return;
+        drawing = false;
+        ctx.closePath();
+      };
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", stop);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", stop);
+    }
+
+    function clearSignatureCanvas() {
+      const canvas = document.getElementById("sig-draw-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      _sigPadState.hasDrawn = false;
+    }
+
+    // معالجة الصورة المرفوعة وتصغير حجمها وإزالة الخلفية البيضاء اختياريًا
+    function handleSignatureFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = _sigPadState.isStamp ? 260 : 420;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          if (_sigPadState.removeWhiteBg) {
+            try {
+              const imgData = ctx.getImageData(0, 0, w, h);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                // تحويل البكسلات البيضاء أو الفاتحة جدًا إلى شفافة
+                if (r > 225 && g > 225 && b > 225) {
+                  d[i + 3] = 0;
+                }
+              }
+              ctx.putImageData(imgData, 0, 0);
+            } catch (err) {}
+          }
+
+          _sigPadState.uploadedDataUrl = c.toDataURL("image/png");
+          renderSignaturePadModal();
+        };
+        img.src = String(e.target.result || "");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function cropCanvasToPng(canvas) {
+      const w = canvas.width, h = canvas.height;
+      const ctx = canvas.getContext("2d");
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      let found = false;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 10) {
+            found = true;
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (!found) return "";
+      const pad = 12;
+      const sx = Math.max(0, minX - pad);
+      const sy = Math.max(0, minY - pad);
+      const sw = Math.min(w - sx, maxX - minX + pad * 2);
+      const sh = Math.min(h - sy, maxY - minY + pad * 2);
+      const out = document.createElement("canvas");
+      const scale = Math.min(1, 380 / Math.max(sw, 1));
+      out.width = Math.max(1, Math.round(sw * scale));
+      out.height = Math.max(1, Math.round(sh * scale));
+      out.getContext("2d").drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      return out.toDataURL("image/png");
+    }
+
+    function saveActiveSignaturePad() {
+      const st = _sigPadState;
+      let finalPng = "";
+      if (st.tab === "draw") {
+        const canvas = document.getElementById("sig-draw-canvas");
+        if (!canvas || !st.hasDrawn) {
+          showToast("يرجى رسم التوقيع أولًا داخل اللوحة أو الانتقال لتبويب رفع صورة.", "error");
+          return;
+        }
+        finalPng = cropCanvasToPng(canvas);
+      } else {
+        if (!st.uploadedDataUrl) {
+          showToast("يرجى اختيار صورة التوقيع أو الختم أولًا.", "error");
+          return;
+        }
+        finalPng = st.uploadedDataUrl;
+      }
+
+      if (!finalPng) {
+        showToast("تعذر حفظ التوقيع، حاول مرة أخرى.", "error");
+        return;
+      }
+
+      setInitiativeSignature(st.slot, finalPng, st.slot === "owner" || st.slot === "principal" || st.slot === "stamp");
+      showToast(`تم حفظ ${st.isStamp ? "الختم الرسمي" : "التوقيع الإلكتروني"} وإدراجه في التقارير بنجاح`);
+      if (st.returnToManager) {
+        openSignaturesManagerModal();
+      } else {
+        closeModal();
+      }
+    }
 
     function getCustomMoeLogo() {
       try { return localStorage.getItem(MOE_LOGO_KEY) || ""; } catch (e) { return ""; }
@@ -1584,6 +2015,39 @@ module.exports = async function handler(req, res) {
     function generateReportHtml(init, type, logoPngOverride = null) {
       const m = calcMetrics(init);
       const schoolTitle = (init.school || "مدرسة كعب بن عمرو الثانوية").trim();
+      const ownerSig = getInitiativeSignature(init, "owner");
+      const principalSig = getInitiativeSignature(init, "principal");
+      const schoolStamp = getInitiativeSignature(init, "stamp");
+
+      const sigImgHtml = (src, alt = "توقيع إلكتروني", maxH = 54) => src
+        ? `<img src="${src}" alt="${alt}" style="max-height:${maxH}px; max-width:170px; object-fit:contain; display:inline-block; vertical-align:middle;" />`
+        : `<span style="color:#94A3B8; font-size:11.5px;">.................................</span>`;
+
+      const approvalFooterBlock = `
+        <table style="margin-top:22px;">
+          <tr>
+            <th style="width:50%;text-align:center">مُعدّ المبادرة والتقرير (صاحب المبادرة)</th>
+            <th style="width:50%;text-align:center">اعتماد مدير المدرسة والختم الرسمي</th>
+          </tr>
+          <tr>
+            <td style="text-align:center;padding:12px 10px;vertical-align:middle;">
+              <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(init.owner)}</div>
+              <div style="min-height:56px;display:flex;align-items:center;justify-content:center;">
+                ${sigImgHtml(ownerSig, "توقيع صاحب المبادرة", 54)}
+              </div>
+              <div style="font-size:10.5px;color:#64748B;margin-top:4px;">${ownerSig ? "توقيع إلكتروني معتمد" : "التوقيع"}</div>
+            </td>
+            <td style="text-align:center;padding:12px 10px;vertical-align:middle;">
+              <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(init.principal)}</div>
+              <div style="min-height:56px;display:flex;align-items:center;justify-content:center;gap:14px;">
+                ${sigImgHtml(principalSig, "توقيع مدير المدرسة", 54)}
+                ${schoolStamp ? `<img src="${schoolStamp}" alt="الختم الرسمي للمدرسة" style="max-height:76px; max-width:90px; object-fit:contain; display:inline-block; vertical-align:middle;" />` : ""}
+              </div>
+              <div style="font-size:10.5px;color:#64748B;margin-top:4px;">${principalSig || schoolStamp ? "توقيع وختم إلكتروني معتمد" : "التوقيع والختم"}</div>
+            </td>
+          </tr>
+        </table>
+      `;
 
       if (type === "form1") {
         const decLabels = {
@@ -1637,13 +2101,19 @@ module.exports = async function handler(req, res) {
 
           <h2>المسؤولون عن المراجعة والاعتماد</h2>
           <table>
-            <thead><tr><th style="width:35%">الاسم</th><th style="width:35%">الصفة / اللجنة</th><th style="width:30%">التوقيع</th></tr></thead>
+            <thead><tr><th style="width:32%">الاسم</th><th style="width:34%">الصفة / اللجنة</th><th style="width:34%;text-align:center">التوقيع</th></tr></thead>
             <tbody>
-              ${(init.form1Approvers || []).map(a => `
-                <tr><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.role)}</td><td style="height:34px"></td></tr>
-              `).join("")}
+              ${(init.form1Approvers || []).map((a, idx) => {
+                const sig = getInitiativeSignature(init, `approver_${idx}`);
+                return `<tr>
+                  <td style="vertical-align:middle">${escapeHtml(a.name)}</td>
+                  <td style="vertical-align:middle">${escapeHtml(a.role)}</td>
+                  <td style="height:52px;text-align:center;vertical-align:middle">${sig ? sigImgHtml(sig, "توقيع " + a.name, 46) : ""}</td>
+                </tr>`;
+              }).join("")}
             </tbody>
           </table>
+          ${schoolStamp ? `<div style="text-align:left; margin-top:10px; padding-left:18px;"><img src="${schoolStamp}" alt="الختم الرسمي للمدرسة" style="max-height:84px; max-width:110px; object-fit:contain; display:inline-block;" /></div>` : ""}
         `;
       }
 
@@ -1680,16 +2150,7 @@ module.exports = async function handler(req, res) {
             <tr><th>خطة التطوير للمرحلة القادمة</th><td>${formatMultiline(init.developmentPlan)}</td></tr>
           </table>
 
-          <table style="margin-top:22px;">
-            <tr>
-              <th style="width:50%;text-align:center">مُعدّ التقرير (صاحب المبادرة)</th>
-              <th style="width:50%;text-align:center">اعتماد مدير المدرسة</th>
-            </tr>
-            <tr>
-              <td style="text-align:center;padding:14px">${escapeHtml(init.owner)}<br/><br/>التوقيع: ..........................</td>
-              <td style="text-align:center;padding:14px">${escapeHtml(init.principal)}<br/><br/>التوقيع والختم: ..........................</td>
-            </tr>
-          </table>
+          ${approvalFooterBlock}
         `;
       }
 
@@ -1819,6 +2280,8 @@ module.exports = async function handler(req, res) {
 
         <h2>١٨. المخرجات والنتائج الموثّقة</h2>
         <p>${formatMultiline(init.outputs)}</p>
+
+        ${approvalFooterBlock}
       `;
     }
 
@@ -2059,9 +2522,6 @@ module.exports = async function handler(req, res) {
                       </div>
                       <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(item.title)}</div>
                       <div class="text-[11px] text-slate-500">${escapeHtml(item.school)} • الاكتمال: ${toArabicDigits(im.completionPct)}٪ • التحكيم: ${toArabicDigits(im.totalRubric)}/٧٢ • النموذج (١): ${toArabicDigits(im.form1Yes)}/١١</div>
-                    </div>
-                      <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(item.title)}</div>
-                      <div class="text-[11px] text-slate-500">${escapeHtml(item.school)} • الاكتمال: ${im.completionPct}% • التحكيم: ${im.totalRubric}/٧٢ • النموذج (١): ${im.form1Yes}/١١</div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                       ${!isAct ? `<button onclick="selectInitiative('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">فتح</button>` : ""}
@@ -2551,8 +3011,9 @@ module.exports = async function handler(req, res) {
               <p class="text-xs text-slate-500">عدد البنود المستوفاة حاليًا: <strong class="text-moe-dark">${toArabicDigits(m.form1Yes)} من ١١</strong></p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="openSignaturesManagerModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-moe-dark hover:bg-emerald-100 border border-emerald-300">✍️ التوقيعات والختم (${toArabicDigits(countAttachedSignatures(init))})</button>
               <button onclick="aiAutoCheckForm1()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30">✨ فحص الجاهزية تلقائيًا بالوكيل</button>
-              <button onclick="printCurrentReport('form1')" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">🖨️ طباعة النموذج (١)</button>
+              <button onclick="printCurrentReport('form1')" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">🖨️ طباعة / PDF</button>
               <button onclick="exportWordReport('form1')" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95">📄 Word</button>
             </div>
           </div>
@@ -2595,18 +3056,29 @@ module.exports = async function handler(req, res) {
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">الملاحظات والتوصيات</label>
-                <textarea rows="3" oninput="updateField('form1Notes', this.value)" class="w-full p-3 rounded-xl border border-slate-300 text-xs">${escapeHtml(init.form1Notes)}</textarea>
+                <textarea rows="2" oninput="updateField('form1Notes', this.value)" placeholder="أضف ملاحظات لجنة المراجعة المدرسية..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">${escapeHtml(init.form1Notes)}</textarea>
               </div>
             </div>
 
-            <div class="pt-4 border-t space-y-2">
-              <h3 class="font-bold text-moe-dark text-sm">المسؤولون عن المراجعة والاعتماد</h3>
-              ${(init.form1Approvers || []).map((a, i) => `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input type="text" value="${escapeHtml(a.name)}" oninput="updateRowField('form1Approvers',${i},'name',this.value)" placeholder="الاسم" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                  <input type="text" value="${escapeHtml(a.role)}" oninput="updateRowField('form1Approvers',${i},'role',this.value)" placeholder="الصفة / اللجنة" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                </div>
-              `).join("")}
+            <div class="pt-4 border-t space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold text-moe-dark text-sm">المسؤولون عن المراجعة والاعتماد (مع التوقيع الإلكتروني المباشر)</h3>
+                <button onclick="addRow('form1Approvers', {name:'', role:'', signature:''})" class="px-3 py-1 rounded-lg text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100">+ إضافة مسؤول</button>
+              </div>
+              ${(init.form1Approvers || []).map((a, i) => {
+                const sig = getInitiativeSignature(init, `approver_${i}`);
+                return `
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <input type="text" value="${escapeHtml(a.name)}" oninput="updateRowField('form1Approvers',${i},'name',this.value)" placeholder="الاسم" class="lg:col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                    <input type="text" value="${escapeHtml(a.role)}" oninput="updateRowField('form1Approvers',${i},'role',this.value)" placeholder="الصفة / اللجنة" class="lg:col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                    <div class="lg:col-span-4 flex items-center justify-end gap-2 flex-wrap">
+                      ${sig ? `<div class="bg-white border border-emerald-200 rounded-lg px-2 py-0.5 h-9 flex items-center"><img src="${sig}" alt="توقيع" class="max-h-8 max-w-[90px] object-contain" /></div>` : ""}
+                      <button onclick="openSignaturePadModal('approver_${i}', ${JSON.stringify(a.name || "عضو اللجنة").replace(/"/g, '&quot;')}, false, false)" class="px-3 py-1.5 rounded-lg text-xs font-bold ${sig ? "bg-emerald-50 text-moe-dark border border-emerald-300" : "bg-moe-dark text-white"} hover:opacity-90">✍️ ${sig ? "تعديل التوقيع" : "توقيع إلكتروني"}</button>
+                      ${sig ? `<button onclick="clearInitiativeSignature('approver_${i}', false)" class="px-2 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">مسح</button>` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
             </div>
           </div>
         </div>
@@ -2759,24 +3231,31 @@ module.exports = async function handler(req, res) {
       const init = getActive();
       const previewHtml = generateReportHtml(init, state.reportType);
       const hasCustomLogo = Boolean(getCustomMoeLogo());
+      const sigCount = countAttachedSignatures(init);
 
       return `
         <div class="space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap gap-2">
-              ${[
-                { id: "full", label: "١. وثيقة المبادرة الكاملة (١٨ بندًا)" },
-                { id: "form1", label: "٢. النموذج (١) الجاهزية والقرار" },
-                { id: "final", label: "٣. التقرير الدوري / الختامي" }
-              ].map(r => `
-                <button onclick="state.reportType='${r.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.reportType === r.id ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${r.label}</button>
-              `).join("")}
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                ${[
+                  { id: "full", label: "١. وثيقة المبادرة الكاملة (١٨ بندًا)" },
+                  { id: "form1", label: "٢. النموذج (١) الجاهزية والقرار" },
+                  { id: "final", label: "٣. التقرير الدوري / الختامي" }
+                ].map(r => `
+                  <button onclick="state.reportType='${r.id}'; render();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.reportType === r.id ? "bg-moe-dark text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${r.label}</button>
+                `).join("")}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openSignaturesManagerModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-moe-dark hover:bg-emerald-100 border border-emerald-300 transition shadow-xs">✍️ التوقيعات والختم الإلكتروني (${toArabicDigits(sigCount)})</button>
+                <button onclick="document.getElementById('logo-upload-input').click()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30 transition">🖼️ ${hasCustomLogo ? "تغيير الشعار" : "رفع شعار PNG"}</button>
+                ${hasCustomLogo ? `<button onclick="resetDefaultLogo()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">استعادة الشعار</button>` : ""}
+                <button onclick="printCurrentReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">🖨️ حفظ PDF / طباعة</button>
+                <button onclick="exportWordReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95 shadow-sm">📄 تصدير Word (.doc)</button>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="document.getElementById('logo-upload-input').click()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30 transition">🖼️ ${hasCustomLogo ? "تغيير ملف الشعار" : "رفع شعار PNG مخصص"}</button>
-              ${hasCustomLogo ? `<button onclick="resetDefaultLogo()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">استعادة الشعار المدمج</button>` : ""}
-              <button onclick="printCurrentReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">🖨️ طباعة / حفظ PDF رسمي</button>
-              <button onclick="exportWordReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95 shadow-sm">📄 تصدير Word (.doc)</button>
+            <div class="text-[11px] text-slate-500 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <span>💡 <strong>للاعتماد الرقمي دون طباعة:</strong> اضغط على «✍️ التوقيعات والختم الإلكتروني» لإضافة التوقيع بالماوس/اللمس أو رفع صورة، ثم اختر <strong>«حفظ كـ PDF»</strong> من نافذة الطباعة أو <strong>«تصدير Word»</strong>.</span>
             </div>
           </div>
 
