@@ -1260,7 +1260,6 @@
       const model = options.model || getEffectiveModel(settings);
       const systemInstruction = options.systemInstruction || EASTERN_MOE_SYSTEM_PROMPT;
       const payload = {
-        model,
         contents: options.contents || [{ role: "user", parts: [{ text: prompt }] }],
         systemInstruction: { parts: [{ text: systemInstruction }] }
       };
@@ -1272,6 +1271,7 @@
       if (settings.apiKey && settings.apiKey.trim()) {
         endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
       } else {
+        payload.model = model;
         const base = (settings.vercelUrl || "").trim() || "/api/agent";
         endpoint = base.includes("?") ? `${base}&model=${encodeURIComponent(model)}` : `${base}?model=${encodeURIComponent(model)}`;
       }
