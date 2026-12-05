@@ -1389,35 +1389,6 @@
       throw lastError || new Error("تعذر الاتصال بوكيل الذكاء الاصطناعي.");
     }
 
-      let endpoint = "";
-      if (settings.apiKey && settings.apiKey.trim()) {
-        endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
-      } else {
-        payload.model = model;
-        const base = (settings.vercelUrl || "").trim() || "/api/agent";
-        endpoint = base.includes("?") ? `${base}&model=${encodeURIComponent(model)}` : `${base}?model=${encodeURIComponent(model)}`;
-      }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      const rawText = await res.text();
-      let json = null;
-      try { json = JSON.parse(rawText); } catch (e) {}
-
-      if (!res.ok) {
-        const errMsg = json?.error?.message || json?.error || `خطأ في الاتصال بالوكيل (رمز ${res.status})`;
-        throw new Error(errMsg);
-      }
-
-      const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-      if (!text) throw new Error("لم يُرجع الوكيل نصًا. تأكد من إعدادات النموذج أو مفتاح API.");
-      return text;
-    }
-
     function extractJsonObject(text) {
       const cleaned = String(text || "").replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
       try { return JSON.parse(cleaned); } catch (e) {}
@@ -3899,8 +3870,16 @@ module.exports = async function handler(req, res) {
     }
 
     function initApp() {
-      loadState();
-      render();
+      try {
+        loadState();
+        render();
+      } catch (err) {
+        console.error("App init error:", err);
+        const container = document.getElementById("app-content");
+        if (container) {
+          container.innerHTML = `<div class="p-6 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-sm font-bold">حدث خطأ أثناء تشغيل المنصة: ${escapeHtml(err?.message || err)}</div>`;
+        }
+      }
     }
 
     if (document.readyState === "loading") {
