@@ -147,9 +147,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">نموذج الذكاء الاصطناعي</label>
-              <select id="gemini-model-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
-                <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ومستقر للنشر على Vercel)</option>
+              <select id="gemini-model-select" onchange="onModelSelectChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الافتراضي المعتمد – سريع ومستقر)</option>
                 <option value="gemini-3-flash-preview">gemini-3-flash-preview (الإصدار التجريبي الأحدث)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (إصدار سابق للحسابات القديمة)</option>
+                <option value="__custom__">نموذج مخصص (Custom Model)...</option>
               </select>
             </div>
             <div class="flex items-end">
@@ -157,6 +159,12 @@
                 🔌 اختبار اتصال الوكيل الآن
               </button>
             </div>
+          </div>
+
+          <div id="custom-model-wrap" class="hidden p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+            <label for="custom-gemini-model-input" class="block text-xs font-bold text-moe-dark">اسم النموذج المخصص (Custom Model)</label>
+            <input id="custom-gemini-model-input" type="text" dir="ltr" placeholder="مثال: gemini-3.5-flash-lite أو gemini-3.5-pro" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-moe-primary" />
+            <p class="text-[11px] text-slate-500">أدخل معرف النموذج كما يظهر في Google AI Studio مباشرة (يدعم الإدخال مع أو بدون البادئة <code dir="ltr" class="bg-white px-1 rounded border">models/</code>).</p>
           </div>
 
           <div id="ai-test-result" class="hidden p-3 rounded-xl text-xs font-medium leading-relaxed"></div>
@@ -834,7 +842,18 @@
      * 5) تكامل وكيل الذكاء الاصطناعي (Vercel Proxy + Gemini API)
      *************************************************************************/
     const DEFAULT_VERCEL_PROXY_URL = "";
-    const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+    const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const PRESET_GEMINI_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash"
+    ];
+
+    function normalizeModelName(raw) {
+      let cleaned = String(raw || "").trim();
+      if (cleaned.toLowerCase().startsWith("models/")) cleaned = cleaned.slice(7);
+      return /^[a-zA-Z0-9._-]+$/.test(cleaned) ? cleaned : DEFAULT_GEMINI_MODEL;
+    }
 
     const SYSTEM_PROMPT = `أنت مشرف تربوي خبير ومتخصص في حوكمة وبناء المبادرات المدرسية وفق منهجية الإدارة العامة للتعليم بالمنطقة الشرقية (الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي).
 قواعد عملك الصارمة:
@@ -845,7 +864,9 @@
 5. لا تختلق أرقامًا أو شواهد ميدانية أبدًا؛ وعند نقص بيانات واقعية ضع علامة تنبيه واضحة مثل [أدخل الرقم/الشاهد الميداني هنا].
 6. اكتب بلغة عربية إدارية وتربوية رصينة ومباشرة صالحة للرفع الرسمي.`;
 
-    const VERCEL_AGENT_TEMPLATE = `const EASTERN_MOE_SYSTEM_PROMPT = \`أنت مشرف تربوي خبير ومتخصص في حوكمة وبناء المبادرات المدرسية وفق منهجية الإدارة العامة للتعليم بالمنطقة الشرقية (الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي).
+    const VERCEL_AGENT_TEMPLATE = `const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+const EASTERN_MOE_SYSTEM_PROMPT = \`أنت مشرف تربوي خبير ومتخصص في حوكمة وبناء المبادرات المدرسية وفق منهجية الإدارة العامة للتعليم بالمنطقة الشرقية (الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي).
 قواعد عملك الصارمة:
 1. التزم بالمصطلحات والمنهجية الرسمية في دليل مبادرات تعليم الشرقية (المراحل الأربع، البنود الـ 18، نموذج الألماسة المزدوجة، تحليل SWOT، أهداف SMART، ومصفوفة المخاطر مستوى 1–5 وقيمة 1–25).
 2. تأكد دائمًا أن المبادرة ليست مهمة وظيفية اعتيادية ولا برنامجًا وزاريًا، وأنها تنطلق من فجوة حقيقية مدعومة بشواهد وخط أساس واضح.
@@ -867,9 +888,9 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const allowedModels = ["gemini-2.5-flash", "gemini-3-flash-preview"];
-    const requestedModel = (req.query?.model || body.model || "gemini-2.5-flash").trim();
-    const model = allowedModels.includes(requestedModel) ? requestedModel : "gemini-2.5-flash";
+    let rawModel = String(req.query?.model || body.model || DEFAULT_MODEL).trim();
+    if (rawModel.toLowerCase().startsWith("models/")) rawModel = rawModel.slice(7);
+    const model = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
 
     const payload = {
       contents: body.contents || [{ parts: [{ text: body.prompt || "" }] }],
@@ -894,26 +915,37 @@ module.exports = async function handler(req, res) {
     function getAiSettings() {
       try {
         const raw = localStorage.getItem(AI_SETTINGS_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            proxyUrl: parsed.proxyUrl || "",
+            apiKey: parsed.apiKey || "",
+            model: normalizeModelName(parsed.model)
+          };
+        }
       } catch (e) {}
       return { proxyUrl: "", apiKey: "", model: DEFAULT_GEMINI_MODEL };
     }
 
     function saveAiSettings(settings) {
       try {
-        localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(settings));
+        localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify({
+          proxyUrl: (settings.proxyUrl || "").trim(),
+          apiKey: (settings.apiKey || "").trim(),
+          model: normalizeModelName(settings.model)
+        }));
       } catch (e) {}
     }
 
     function getActiveConnectionInfo() {
       const cfg = getAiSettings();
-      const model = cfg.model || DEFAULT_GEMINI_MODEL;
+      const model = normalizeModelName(cfg.model);
       const proxy = (cfg.proxyUrl || "").trim() || DEFAULT_VERCEL_PROXY_URL.trim();
       const host = (window.location && window.location.hostname) || "";
-      if (proxy) return { mode: "proxy", endpoint: proxy, model, label: "متصل عبر وسيط Vercel (" + proxy + ")" };
-      if (host.endsWith(".vercel.app")) return { mode: "proxy", endpoint: "/api/agent", model, label: "متصل تلقائيًا عبر وكيل Vercel (/api/agent)" };
-      if ((cfg.apiKey || "").trim()) return { mode: "direct", apiKey: cfg.apiKey.trim(), model, label: "متصل مباشرة بمفتاح Gemini API الشخصي" };
-      return { mode: "none", model, label: "الوكيل غير مربوط بعد — اضغط إعدادات وكيل Vercel للربط" };
+      if (proxy) return { mode: "proxy", endpoint: proxy, model, label: `متصل عبر وسيط Vercel (${proxy}) • النموذج: ${model}` };
+      if (host.endsWith(".vercel.app")) return { mode: "proxy", endpoint: "/api/agent", model, label: `متصل تلقائيًا عبر وكيل Vercel (/api/agent) • النموذج: ${model}` };
+      if ((cfg.apiKey || "").trim()) return { mode: "direct", apiKey: cfg.apiKey.trim(), model, label: `متصل مباشرة بمفتاح Gemini API • النموذج: ${model}` };
+      return { mode: "none", model, label: `الوكيل غير مربوط بعد (الافتراضي: ${model}) — اضغط إعدادات وكيل Vercel` };
     }
 
     async function callGemini({ prompt, contents, systemInstruction, jsonMode = false }) {
@@ -923,6 +955,7 @@ module.exports = async function handler(req, res) {
         throw new Error("يرجى ربط وكيل Vercel أو إدخال مفتاح Gemini API من نافذة الإعدادات أولًا.");
       }
 
+      const activeModel = normalizeModelName(conn.model);
       const payload = {
         contents: contents || [{ role: "user", parts: [{ text: prompt || "" }] }],
         systemInstruction: { parts: [{ text: systemInstruction || SYSTEM_PROMPT }] }
@@ -937,9 +970,9 @@ module.exports = async function handler(req, res) {
       let bodyToSend = payload;
       if (conn.mode === "proxy") {
         url = conn.endpoint;
-        bodyToSend = { ...payload, model: conn.model };
+        bodyToSend = { ...payload, model: activeModel };
       } else {
-        url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(conn.model)}:generateContent?key=${encodeURIComponent(conn.apiKey)}`;
+        url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(conn.apiKey)}`;
       }
 
       const res = await fetch(url, {
@@ -994,11 +1027,44 @@ module.exports = async function handler(req, res) {
     }
 
     /* نافذة إعدادات الوكيل وملفات النشر */
+    function onModelSelectChange() {
+      const sel = document.getElementById("gemini-model-select");
+      const wrap = document.getElementById("custom-model-wrap");
+      if (!sel || !wrap) return;
+      const isCustom = sel.value === "__custom__";
+      wrap.classList.toggle("hidden", !isCustom);
+      if (isCustom) {
+        const inp = document.getElementById("custom-gemini-model-input");
+        if (inp) setTimeout(() => inp.focus(), 30);
+      }
+    }
+
+    function getSelectedModelFromModal() {
+      const sel = document.getElementById("gemini-model-select");
+      const customInp = document.getElementById("custom-gemini-model-input");
+      if (!sel) return DEFAULT_GEMINI_MODEL;
+      if (sel.value === "__custom__") {
+        const customVal = (customInp?.value || "").trim();
+        return normalizeModelName(customVal);
+      }
+      return normalizeModelName(sel.value);
+    }
+
     function openAiSettingsModal() {
       const cfg = getAiSettings();
       document.getElementById("proxy-url-input").value = cfg.proxyUrl || DEFAULT_VERCEL_PROXY_URL || "";
       document.getElementById("modal-gemini-key-input").value = cfg.apiKey || "";
-      document.getElementById("gemini-model-select").value = cfg.model || DEFAULT_GEMINI_MODEL;
+      const savedModel = normalizeModelName(cfg.model);
+      const sel = document.getElementById("gemini-model-select");
+      const customInp = document.getElementById("custom-gemini-model-input");
+      if (PRESET_GEMINI_MODELS.includes(savedModel)) {
+        sel.value = savedModel;
+        if (customInp) customInp.value = "";
+      } else {
+        sel.value = "__custom__";
+        if (customInp) customInp.value = savedModel;
+      }
+      onModelSelectChange();
       document.getElementById("vercel-agent-code").value = VERCEL_AGENT_TEMPLATE;
       const resBox = document.getElementById("ai-test-result");
       resBox.classList.add("hidden");
@@ -1027,22 +1093,36 @@ module.exports = async function handler(req, res) {
     }
 
     function saveAiSettingsFromModal() {
+      const sel = document.getElementById("gemini-model-select");
+      const customInp = document.getElementById("custom-gemini-model-input");
+      if (sel?.value === "__custom__" && !(customInp?.value || "").trim()) {
+        showToast("يرجى إدخال اسم النموذج المخصص أو اختيار نموذج من القائمة.", "error");
+        return;
+      }
+      const selectedModel = getSelectedModelFromModal();
       const settings = {
         proxyUrl: document.getElementById("proxy-url-input").value.trim(),
         apiKey: document.getElementById("modal-gemini-key-input").value.trim(),
-        model: document.getElementById("gemini-model-select").value
+        model: selectedModel
       };
       saveAiSettings(settings);
       closeAiSettingsModal();
       render();
-      showToast("تم حفظ إعدادات الوكيل بنجاح");
+      showToast(`تم حفظ الإعدادات واعتماد النموذج: ${selectedModel}`);
     }
 
     async function testAiConnection() {
+      const sel = document.getElementById("gemini-model-select");
+      const customInp = document.getElementById("custom-gemini-model-input");
+      if (sel?.value === "__custom__" && !(customInp?.value || "").trim()) {
+        showToast("يرجى كتابة اسم النموذج المخصص أولًا قبل الاختبار.", "error");
+        return;
+      }
+      const chosenModel = getSelectedModelFromModal();
       saveAiSettings({
         proxyUrl: document.getElementById("proxy-url-input").value.trim(),
         apiKey: document.getElementById("modal-gemini-key-input").value.trim(),
-        model: document.getElementById("gemini-model-select").value
+        model: chosenModel
       });
       const btn = document.getElementById("test-ai-btn");
       const resBox = document.getElementById("ai-test-result");
@@ -1050,14 +1130,14 @@ module.exports = async function handler(req, res) {
       btn.textContent = "⏳ جارٍ اختبار الاتصال...";
       resBox.classList.remove("hidden");
       resBox.className = "p-3 rounded-xl text-xs font-medium bg-slate-100 text-slate-700";
-      resBox.textContent = "جارٍ إرسال رسالة اختبار إلى الوكيل التربوي...";
+      resBox.textContent = `جارٍ إرسال رسالة اختبار إلى الوكيل التربوي باستخدام (${chosenModel})...`;
       try {
         const reply = await callGemini({ prompt: "أجب بجملة ترحيبية قصيرة جدًا (أقل من 12 كلمة) تؤكد جاهزيتك لحوكمة مبادرات تعليم الشرقية." });
         resBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800";
-        resBox.textContent = "✅ نجح الاتصال! رد الوكيل: " + reply;
+        resBox.textContent = `✅ نجح الاتصال (${chosenModel})! رد الوكيل: ${reply}`;
       } catch (err) {
         resBox.className = "p-3 rounded-xl text-xs font-semibold bg-red-50 border border-red-200 text-red-700";
-        resBox.textContent = "❌ فشل الاتصال: " + err.message;
+        resBox.textContent = `❌ فشل الاتصال (${chosenModel}): ${err.message}`;
       } finally {
         btn.disabled = false;
         btn.textContent = "🔌 اختبار اتصال الوكيل الآن";
@@ -1080,6 +1160,7 @@ module.exports = async function handler(req, res) {
       try {
         const cfg = getAiSettings();
         const proxyToEmbed = (document.getElementById("proxy-url-input")?.value || cfg.proxyUrl || "").trim();
+        const modelToEmbed = getSelectedModelFromModal();
         const clone = document.documentElement.cloneNode(true);
 
         const appContent = clone.querySelector("#app-content");
@@ -1095,6 +1176,8 @@ module.exports = async function handler(req, res) {
         if (genModal) { genModal.classList.add("hidden"); genModal.classList.remove("flex"); }
         const keyInput = clone.querySelector("#modal-gemini-key-input");
         if (keyInput) keyInput.setAttribute("value", "");
+        const customInput = clone.querySelector("#custom-gemini-model-input");
+        if (customInput) customInput.setAttribute("value", "");
 
         clone.querySelectorAll("head style").forEach(st => {
           if (st.id !== "app-custom-styles") st.remove();
@@ -1106,6 +1189,13 @@ module.exports = async function handler(req, res) {
           htmlOut = htmlOut.replace(
             /const DEFAULT_VERCEL_PROXY_URL = "[^"]*";/,
             `const DEFAULT_VERCEL_PROXY_URL = "${safeProxy}";`
+          );
+        }
+        if (modelToEmbed) {
+          const safeModel = modelToEmbed.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+          htmlOut = htmlOut.replace(
+            /const DEFAULT_GEMINI_MODEL = "[^"]*";/,
+            `const DEFAULT_GEMINI_MODEL = "${safeModel}";`
           );
         }
 
