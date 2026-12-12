@@ -34,56 +34,263 @@
     * { font-family: 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; }
     body { background-color: #F8FAFC; color: #0F172A; overflow-x: hidden; }
 
-    /* تنسيق الوثائق الرسمية والتقارير */
+    /* =====================================================================
+       تنسيق الوثائق الرسمية والتقارير التنفيذية (للمعاينة والطباعة A4)
+       ===================================================================== */
     .official-doc {
-      color: #0F172A;
-      line-height: 1.75;
-      font-size: 13.5px;
-    }
-    .official-doc h2 {
-      color: #005A4E;
-      font-weight: 700;
-      font-size: 16px;
-      border-right: 4px solid #00897B;
-      background: #F0FDF9;
-      padding: 6px 12px;
-      border-radius: 6px;
-      margin: 18px 0 10px;
-    }
-    .official-doc h3 {
-      color: #005A4E;
-      font-weight: 700;
-      font-size: 14px;
-      margin: 12px 0 6px;
-    }
-    .official-doc table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0 16px;
-      font-size: 12.5px;
-    }
-    .official-doc th, .official-doc td {
-      border: 1px solid #CBD5E1;
-      padding: 7px 9px;
+      color: #1E293B;
+      line-height: 1.8;
+      font-size: 13px;
+      direction: rtl;
       text-align: right;
-      vertical-align: top;
     }
-    .official-doc th {
-      background-color: #E0F2F1;
-      color: #005A4E;
-      font-weight: 700;
-    }
+
+    /* الترويسة الرسمية ثلاثية الأعمدة */
     .official-doc table.letterhead-table {
+      width: 100%;
       border: none !important;
       border-bottom: 3px solid #005A4E !important;
-      margin-top: 0 !important;
-      margin-bottom: 18px !important;
+      margin: 0 0 4px 0 !important;
+      border-collapse: collapse;
     }
     .official-doc table.letterhead-table td {
       border: none !important;
       background: transparent !important;
       padding: 4px 6px 12px 6px !important;
       vertical-align: middle !important;
+    }
+    .official-doc .letterhead-gold-rule {
+      height: 2px;
+      background: linear-gradient(to left, #005A4E, #C59D5F, #00897B);
+      margin-bottom: 16px;
+      border-radius: 2px;
+    }
+
+    /* شريط عنوان الوثيقة التنفيذي */
+    .official-doc .doc-title-banner {
+      background: #F0FAF8;
+      border: 1px solid #B2DFDB;
+      border-right: 5px solid #005A4E;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 0 0 14px 0;
+    }
+    .official-doc .doc-title-banner .doc-title-main {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #005A4E;
+      line-height: 1.5;
+      margin: 0 0 4px 0;
+    }
+    .official-doc .doc-title-banner .doc-title-sub {
+      font-size: 11.5px;
+      color: #475569;
+      margin: 0;
+    }
+
+    /* عناوين الأقسام المرقّمة (تبقى ملتصقة بالمحتوى الذي يليها عند الطباعة) */
+    .official-doc .sec-heading,
+    .official-doc h2 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #005A4E;
+      font-weight: 700;
+      font-size: 14.5px;
+      background: #F0FAF8;
+      border: 1px solid #CBEAE5;
+      border-right: 4px solid #005A4E;
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin: 16px 0 9px 0;
+      break-after: avoid !important;
+      page-break-after: avoid !important;
+    }
+    .official-doc .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #005A4E;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .official-doc h3 {
+      color: #005A4E;
+      font-weight: 700;
+      font-size: 13px;
+      margin: 10px 0 6px 0;
+      padding-right: 8px;
+      border-right: 3px solid #C59D5F;
+      break-after: avoid !important;
+      page-break-after: avoid !important;
+    }
+
+    /* الجداول الرسمية الاحترافية */
+    .official-doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 14px 0;
+      font-size: 12px;
+      table-layout: auto;
+    }
+    .official-doc thead { display: table-header-group; }
+    .official-doc tr {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .official-doc th, .official-doc td {
+      border: 1px solid #CBD5E1;
+      padding: 7px 10px;
+      text-align: right;
+      vertical-align: top;
+      line-height: 1.7;
+    }
+    .official-doc th {
+      background-color: #E6F4F1;
+      color: #005A4E;
+      font-weight: 700;
+    }
+    .official-doc tbody tr:nth-child(even) td {
+      background-color: #FAFCFC;
+    }
+
+    /* جدول البطاقة التعريفية */
+    .official-doc table.meta-table th {
+      background-color: #EAF6F4;
+      color: #005A4E;
+      width: 19%;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .official-doc table.meta-table td {
+      background-color: #FFFFFF !important;
+      color: #0F172A;
+      vertical-align: middle;
+    }
+
+    /* شريط المؤشرات التنفيذية (ببنية جدول لضمان ثباتها في PDF و Word) */
+    .official-doc table.kpi-strip {
+      border: none !important;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 14px -8px !important;
+      width: calc(100% + 16px);
+    }
+    .official-doc table.kpi-strip td {
+      width: 25%;
+      border: 1px solid #CBEAE5 !important;
+      border-top: 3px solid #00897B !important;
+      border-radius: 8px;
+      background: #F8FCFB !important;
+      padding: 8px 10px !important;
+      text-align: center !important;
+      vertical-align: middle !important;
+    }
+    .official-doc .kpi-label {
+      font-size: 10.5px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .official-doc .kpi-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #005A4E;
+    }
+
+    /* صناديق المحتوى والقوائم المرتبة */
+    .official-doc .doc-box {
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 10px 14px;
+      margin: 6px 0 12px 0;
+    }
+    .official-doc .doc-box-accent {
+      background: #F8FCFB;
+      border: 1px solid #CBEAE5;
+      border-right: 4px solid #00897B;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 6px 0 10px 0;
+    }
+    .official-doc ul.doc-list {
+      margin: 4px 0 4px 0;
+      padding: 0 18px 0 0;
+      list-style-type: disc;
+    }
+    .official-doc ul.doc-list li {
+      margin-bottom: 5px;
+      line-height: 1.75;
+      color: #1E293B;
+    }
+    .official-doc ul.doc-list li:last-child { margin-bottom: 0; }
+
+    /* كتل محمية من الانقسام بين الصفحات */
+    .official-doc .keep-together {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .official-doc .report-block {
+      margin-bottom: 12px;
+    }
+    .official-doc .placeholder-tag {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px dashed #D97706;
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* صندوق الاعتماد والتوقيعات الرسمي */
+    .official-doc table.approval-table {
+      margin-top: 16px;
+      margin-bottom: 6px !important;
+      border: 1px solid #94A3B8;
+    }
+    .official-doc table.approval-table th {
+      background-color: #005A4E !important;
+      color: #FFFFFF !important;
+      text-align: center !important;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .official-doc table.approval-table td {
+      background-color: #FFFFFF !important;
+      text-align: center !important;
+      vertical-align: middle !important;
+      padding: 12px 12px 10px 12px !important;
+    }
+
+    /* تذييل رسمي أنيق دون التسبب بصفحة إضافية */
+    .official-doc .doc-footer-strip {
+      margin-top: 12px;
+      padding-top: 7px;
+      border-top: 1.5px solid #CBEAE5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #64748B;
+    }
+
+    /* صفحة الغلاف للوثيقة الكاملة */
+    .official-doc .cover-card {
+      border: 2px solid #005A4E;
+      border-radius: 14px;
+      padding: 28px 22px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FBF9 100%);
+      text-align: center;
+      position: relative;
     }
 
     /* شريط التمرير المخصص */
@@ -100,12 +307,29 @@
       background-size: 16px 16px;
     }
 
-    /* تنسيق الطباعة الرسمية A4 */
+    /* تنسيق الطباعة الرسمية A4 (منع الصفحة الفارغة وحفظ الألوان ومنع العناوين اليتيمة) */
     #print-area { display: none; }
     @media print {
-      @page { size: A4; margin: 14mm 12mm; }
-      body { background: #FFFFFF !important; color: #000000 !important; }
-      .no-print { display: none !important; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 12mm 13mm 12mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        overflow: visible !important;
+      }
+      .no-print, #app-shell, #toast-container, #modal-overlay {
+        display: none !important;
+      }
       #print-area {
         display: block !important;
         position: static !important;
@@ -115,12 +339,55 @@
         box-shadow: none !important;
         border: none !important;
       }
-      .page-break { page-break-before: always; }
-      .official-doc table { page-break-inside: auto; border-collapse: collapse; width: 100%; }
-      .official-doc tr { page-break-inside: avoid; page-break-after: auto; }
-      .official-doc th, .official-doc td { border: 1px solid #334155 !important; padding: 6px 8px !important; color: #000 !important; }
-      .official-doc table.letterhead-table, .official-doc table.letterhead-table td { border: none !important; }
-      .official-doc table.letterhead-table { border-bottom: 3px solid #005A4E !important; }
+      .page-break {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+      .official-doc {
+        font-size: 12px !important;
+        line-height: 1.65 !important;
+      }
+      .official-doc .sec-heading,
+      .official-doc h2,
+      .official-doc h3 {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .official-doc .keep-together {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .official-doc table {
+        page-break-inside: auto;
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .official-doc tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .official-doc th, .official-doc td {
+        border: 1px solid #94A3B8 !important;
+        padding: 6px 8px !important;
+      }
+      .official-doc table.letterhead-table,
+      .official-doc table.letterhead-table td {
+        border: none !important;
+      }
+      .official-doc table.letterhead-table {
+        border-bottom: 3px solid #005A4E !important;
+      }
+      .official-doc table.kpi-strip {
+        border: none !important;
+      }
+      .official-doc table.kpi-strip td {
+        border: 1px solid #99D5C9 !important;
+        border-top: 3px solid #00897B !important;
+      }
+      .official-doc .doc-footer-strip {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+      }
     }
   </style>
 </head>
@@ -2125,6 +2392,7 @@ ${buildInitiativeContextSummary(init)}
           : cfg.fieldKey === "risks"
             ? (init.risks || []).map(r => r.desc).filter(Boolean).join("\n")
             : String(init[cfg.fieldKey] || "");
+      const preferReplace = isFieldEmpty(currentVal) || currentVal.includes("[أدخل") || currentVal.includes("صياغة قياسية");
 
       openModal(`
         <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
@@ -2151,8 +2419,8 @@ ${buildInitiativeContextSummary(init)}
             <div>
               <label class="block font-bold text-slate-700 mb-1">طريقة الإدراج</label>
               <select id="fix-insert-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
-                <option value="append" ${isFieldEmpty(currentVal) ? "" : "selected"}>إضافة إلى المحتوى الحالي للبند</option>
-                <option value="replace" ${isFieldEmpty(currentVal) ? "selected" : ""}>استبدال المحتوى الحالي للبند</option>
+                <option value="replace" ${preferReplace ? "selected" : ""}>استبدال المحتوى الحالي للبند (موصى به لمنع التكرار)</option>
+                <option value="append" ${preferReplace ? "" : "selected"}>إضافة إلى المحتوى الحالي للبند</option>
               </select>
             </div>
           </div>
@@ -2389,832 +2657,173 @@ ${buildInitiativeContextSummary(init)}
     }
 
     /*************************************************************************
-     * 7) إجراءات الذكاء الاصطناعي المساندة (تحسين قسم، فحص نموذج ١، تحكيم، محادثة)
+     * 10) التقارير الرسمية والطباعة وتصدير Word (.doc) – تصميم تنفيذي متقدم
      *************************************************************************/
-    async function aiEnhanceField(fieldKey, fieldLabel) {
-      const init = getActive();
-      showToast(`جارٍ صياغة وتجويد «${fieldLabel}» عبر الوكيل التربوي...`, "info");
-      try {
-        const prompt = `بناءً على سياق المبادرة التالية:
-${buildInitiativeContextSummary(init)}
-
-اكتب صياغة تربوية وإدارية متميزة وجاهزة للاعتماد لحقل: "${fieldLabel}".
-النص الحالي في الحقل (إن وجد): "${init[fieldKey] || "فارغ"}"
-القواعد: أعد النص المحسّن مباشرة دون مقدمات، وبأسلوب رسمي يناسب تعليم الشرقية، واربط وصف المبادرة بالماسة المزدوجة (اكتشف، حدد، طور، نفذ) إن كان الحقل هو الوصف.`;
-        const result = await callGemini(prompt);
-        init[fieldKey] = result.trim();
-        saveState();
-        render();
-        showToast(`تم تجويد «${fieldLabel}» بنجاح`);
-      } catch (err) {
-        showToast("فشل الاتصال بالوكيل: " + err.message, "error");
-      }
+    // توحيد الأرقام وعلامة النسبة المئوية وتنقيح علامات الترقيم وإزالة الفقرات المسودة المكررة
+    function normalizeArabicForCompare(s) {
+      return String(s || "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
-    function isFieldEmpty(val) {
-      const s = String(val || "").trim();
-      return s.length < 2 || s === "[أدخل خط الأساس الرقمي قبل التنفيذ]" || s === "[أدخل العدد الفعلي]";
-    }
+    function dedupeDraftParagraphs(rawText) {
+      const lines = String(rawText || "")
+        .split(/\n+/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      if (lines.length <= 1) return lines.join("\n");
 
-    function isRowsEmpty(arr, keys) {
-      if (!Array.isArray(arr) || !arr.length) return true;
-      return arr.every(item => {
-        if (typeof item === "string") return item.trim().length < 2;
-        return keys.every(k => String(item?.[k] || "").trim().length < 2);
-      });
-    }
+      // إذا وُجدت فقرات محدثة بلا عبارة مسودة، نحذف فقرات المسودة القديمة التي تحتوي على "صياغة قياسية احترافية" أو "[أدخل الرقم"
+      const hasRealUpdated = lines.some(l => !l.includes("[أدخل") && !l.includes("صياغة قياسية احترافية"));
+      let filtered = hasRealUpdated
+        ? lines.filter(l => !(l.includes("صياغة قياسية احترافية") || (l.includes("[أدخل") && lines.length > 1)))
+        : lines;
 
-    function applyAiFieldsToInitiative(init, d, overwriteFilled = false) {
-      const stringFields = [
-        "baseline", "coreIssue", "diamondDiscover", "diamondDefine", "diamondDevelop", "diamondDeliver",
-        "initialInfo", "evidenceType", "addedValue", "expectedBeneficiaries", "expectedSchool",
-        "expectedDepartment", "expectedMinistry", "description", "swotS", "swotW", "swotO", "swotT",
-        "generalGoal", "targetTitle", "targetCount", "targetGeography", "foundationsValues",
-        "foundationsGuides", "foundationsPlans", "type", "scope", "startDate", "endDate", "duration",
-        "monitoringMechanism", "outputs", "improvementOpportunities", "developmentPlan"
-      ];
-
-      stringFields.forEach(k => {
-        if (d[k] && String(d[k]).trim() && (overwriteFilled || isFieldEmpty(init[k]))) {
-          init[k] = String(d[k]).trim();
-        }
-      });
-
-      if (d.domain && GUIDE_DOMAINS.includes(d.domain) && (overwriteFilled || isFieldEmpty(init.domain))) {
-        init.domain = d.domain;
-      }
-
-      if (Array.isArray(d.needsServices) && d.needsServices.length && (overwriteFilled || isRowsEmpty(init.needsServices, ["need", "service"]))) {
-        init.needsServices = d.needsServices.map(r => ({ need: r.need || "", service: r.service || "" }));
-      }
-
-      if (Array.isArray(d.gapsSolutions) && d.gapsSolutions.length && (overwriteFilled || isRowsEmpty(init.gapsSolutions, ["gap", "solution"]))) {
-        init.gapsSolutions = d.gapsSolutions.map(r => ({ gap: r.gap || "", solution: r.solution || "" }));
-      }
-
-      if (Array.isArray(d.smartGoals) && d.smartGoals.length && (overwriteFilled || isRowsEmpty(init.smartGoals, []))) {
-        init.smartGoals = d.smartGoals.map(g => String(g || "").trim()).filter(Boolean);
-      }
-
-      if (Array.isArray(d.planRows) && d.planRows.length && (overwriteFilled || isRowsEmpty(init.planRows, ["action", "kpi"]))) {
-        init.planRows = d.planRows.map(r => normalizePlanRowObject(r, init));
-      }
-
-      if (Array.isArray(d.risks) && d.risks.length && (overwriteFilled || isRowsEmpty(init.risks, ["desc", "strategy"]))) {
-        init.risks = d.risks.map(r => normalizeRiskObject(r));
-      }
-    }
-
-    async function aiCompleteMissingAll() {
-      const init = getActive();
-      if (!init || !String(init.title || "").trim()) {
-        showToast("يرجى كتابة عنوان المبادرة أولًا ليتمكن الوكيل من إكمال النواقص.", "error");
-        return;
-      }
-      if (state.builderAiLoading) return;
-
-      state.builderAiLoading = true;
-      state.builderAiStatus = `جارٍ تحليل «${init.title}» وإكمال جميع النواقص في البنود الـ ١٨ وفق دليل تعليم الشرقية...`;
-      render();
-
-      try {
-        const prompt = `أكمل جميع البنود الناقصة لوثيقة المبادرة المدرسية التالية وفق دليل المبادرات – الإدارة العامة للتعليم بالمنطقة الشرقية (العام الدراسي ١٤٤٨هـ، نظام الفصلين الدراسيين).
-البيانات الحالية المتوفرة من المستخدم:
-${buildInitiativeContextSummary(init)}
-
-القواعد الصارمة:
-- اربط وصف المبادرة (description) صراحة بمراحل الألماسة المزدوجة الأربع (اكتشف، حدد، طور، نفذ).
-- أكمل تحليل SWOT الرباعي، و٤ أهداف ذكية SMART، وخطة التنفيذ، ومصفوفة المخاطر بالكامل.
-- أعد كائن JSON فقط بالمفاتيح التالية كاملة:
-{
-  "type": "تطويرية أو علاجية",
-  "domain": "أحد المجالات الستة الرسمية",
-  "scope": "نطاق عمل المبادرة",
-  "startDate": "١٤٤٨/٠٢/٠١هـ",
-  "endDate": "١٤٤٨/١١/٢٠هـ",
-  "duration": "فصلان دراسيان",
-  "baseline": "خط الأساس قبل تنفيذ المبادرة",
-  "coreIssue": "القضية الأساسية وشواهدها بوضوح",
-  "diamondDiscover": "اكتشف: طبيعة القضية وأسبابها",
-  "diamondDefine": "حدد: نطاق القضية وأهميتها",
-  "diamondDevelop": "طور: الأفكار والحلول المقترحة",
-  "diamondDeliver": "نفذ: الحلول المعتمدة",
-  "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
-  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
-  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
-  "evidenceType": "جديدة",
-  "addedValue": "التغيير النوعي والقيمة المضافة",
-  "expectedBeneficiaries": "النتائج المتوقعة على مستوى المستهدفين",
-  "expectedSchool": "النتائج المتوقعة على مستوى المدرسة",
-  "expectedDepartment": "النتائج المتوقعة على مستوى الإدارة العامة للتعليم بالمنطقة الشرقية",
-  "expectedMinistry": "النتائج المتوقعة على مستوى الوزارة",
-  "description": "وصف شامل للمبادرة يحدد الأهداف والفجوات وآلية سدها ويربطها بنموذج الألماسة المزدوجة (اكتشف، حدد، طور، نفذ)",
-  "swotS": "نقاط القوة (٣ نقاط مرتبة)",
-  "swotW": "نقاط الضعف (٣ نقاط مرتبة)",
-  "swotO": "الفرص (٣ نقاط مرتبة)",
-  "swotT": "التحديات (٣ نقاط مرتبة)",
-  "generalGoal": "الهدف العام للمبادرة",
-  "smartGoals": ["هدف تفصيلي SMART ١", "هدف تفصيلي SMART ٢", "هدف تفصيلي SMART ٣", "هدف تفصيلي SMART ٤"],
-  "targetTitle": "مسمى الفئة المستهدفة بدقة",
-  "targetCount": "[أدخل العدد الفعلي للمستهدفين]",
-  "targetGeography": "${init.school} – الإدارة العامة للتعليم بالمنطقة الشرقية",
-  "foundationsValues": "القيم المنطلقة منها المبادرة",
-  "foundationsGuides": "الأدلة التنظيمية والإجرائية المعتمدة",
-  "foundationsPlans": "رؤية المملكة ٢٠٣٠ والخطة الاستراتيجية لوزارة التعليم",
-  "planRows": [
-    {"action": "", "target": "", "from": "١٤٤٨/٠٢/٠١هـ", "to": "١٤٤٨/٠٢/٢٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٣/٠١هـ", "to": "١٤٤٨/٠٤/١٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٥/٠١هـ", "to": "١٤٤٨/٠٦/١٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٩/٠١هـ", "to": "١٤٤٨/١١/٢٠هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
-  ],
-  "monitoringMechanism": "آلية المتابعة والتقويم وقياس الأثر (قبل – أثناء – بعد)",
-  "risks": [
-    {"desc": "", "type": "بشري/تقني/إداري", "prob": "متوسط", "time": "أثناء التنفيذ", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": "قائد المبادرة"},
-    {"desc": "", "type": "تقني/إداري", "prob": "منخفض", "time": "طوال العام", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": "مدير المدرسة"},
-    {"desc": "", "type": "تشغيلي", "prob": "متوسط", "time": "أثناء القياس", "impact": "", "level": 2, "controls": "", "strategy": "", "owner": "فريق المبادرة"}
-  ],
-  "outputs": "المخرجات والنتائج المتوقعة الموثقة",
-  "improvementOpportunities": "فرص التحسين المقترحة",
-  "developmentPlan": "خطة التطوير والاستدامة للمرحلة القادمة"
-}`;
-
-        const raw = await callGemini(prompt, { jsonMode: true });
-        const data = extractJsonObject(raw);
-        applyAiFieldsToInitiative(init, data, false);
-        sanitizeInitiativeStructuredData(init);
-        saveState();
-        showToast("✅ تم إكمال جميع نواقص الوثيقة (١٨ بندًا) بالذكاء الاصطناعي!");
-      } catch (err) {
-        showToast("تعذر إكمال النواقص: " + err.message, "error");
-      } finally {
-        state.builderAiLoading = false;
-        state.builderAiStatus = "";
-        render();
-      }
-    }
-
-    async function aiCompleteSection(sectionKey, sectionTitle, overwrite = false) {
-      const init = getActive();
-      if (!init || !String(init.title || "").trim()) {
-        showToast("يرجى كتابة عنوان المبادرة أولًا.", "error");
-        return;
-      }
-      if (state.builderAiLoading) return;
-
-      const schemas = {
-        step1: `{
-  "coreIssue": "القضية الأساسية وشواهدها",
-  "baseline": "خط الأساس قبل التنفيذ",
-  "diamondDiscover": "اكتشف: طبيعة القضية وأسبابها",
-  "diamondDefine": "حدد: النطاق والأهمية",
-  "diamondDevelop": "طور: الأفكار والحلول المقترحة",
-  "diamondDeliver": "نفذ: الحلول المعتمدة"
-}`,
-        step2_factors: `{
-  "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
-  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
-  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
-  "evidenceType": "جديدة",
-  "addedValue": "التغيير النوعي والقيمة المضافة",
-  "expectedBeneficiaries": "النتائج على مستوى المستهدفين",
-  "expectedSchool": "النتائج المتوقعة على مستوى المدرسة",
-  "expectedDepartment": "النتائج المتوقعة على مستوى الإدارة العامة للتعليم بالمنطقة الشرقية",
-  "expectedMinistry": "النتائج المتوقعة على مستوى الوزارة"
-}`,
-        step2_swot: `{
-  "swotS": "نقاط القوة (٣ نقاط)",
-  "swotW": "نقاط الضعف (٣ نقاط)",
-  "swotO": "الفرص (٣ نقاط)",
-  "swotT": "التحديات (٣ نقاط)"
-}`,
-        step2_all: `{
-  "initialInfo": "المعلومات الأولية وأدوات جمع البيانات",
-  "needsServices": [{"need": "", "service": ""}, {"need": "", "service": ""}, {"need": "", "service": ""}],
-  "gapsSolutions": [{"gap": "", "solution": ""}, {"gap": "", "solution": ""}],
-  "evidenceType": "جديدة",
-  "addedValue": "التغيير النوعي والقيمة المضافة",
-  "expectedBeneficiaries": "النتائج على مستوى المستهدفين",
-  "expectedSchool": "النتائج على مستوى المدرسة",
-  "expectedDepartment": "النتائج على مستوى الإدارة العامة للتعليم",
-  "expectedMinistry": "النتائج على مستوى الوزارة",
-  "description": "وصف المبادرة الشامل مع ربطه الصريح بمراحل الألماسة المزدوجة الأربع (اكتشف، حدد، طور، نفذ)",
-  "swotS": "نقاط القوة",
-  "swotW": "نقاط الضعف",
-  "swotO": "الفرص",
-  "swotT": "التحديات"
-}`,
-        step3_goals: `{
-  "generalGoal": "الهدف العام للمبادرة",
-  "smartGoals": ["هدف تفصيلي SMART ١", "هدف تفصيلي SMART ٢", "هدف تفصيلي SMART ٣", "هدف تفصيلي SMART ٤"]
-}`,
-        step3_all: `{
-  "generalGoal": "الهدف العام للمبادرة",
-  "smartGoals": ["هدف تفصيلي SMART ١", "هدف تفصيلي SMART ٢", "هدف تفصيلي SMART ٣", "هدف تفصيلي SMART ٤"],
-  "targetTitle": "مسمى الفئة المستهدفة",
-  "targetCount": "[أدخل العدد الفعلي]",
-  "targetGeography": "${init.school} – الإدارة العامة للتعليم بالمنطقة الشرقية",
-  "foundationsValues": "القيم",
-  "foundationsGuides": "الأدلة",
-  "foundationsPlans": "الخطط",
-  "type": "تطويرية أو علاجية",
-  "domain": "أحد المجالات الستة الرسمية",
-  "scope": "نطاق عمل المبادرة",
-  "startDate": "١٤٤٨/٠٢/٠١هـ",
-  "endDate": "١٤٤٨/١١/٢٠هـ",
-  "duration": "فصلان دراسيان"
-}`,
-        step4_plan: `{
-  "planRows": [
-    {"action": "", "target": "", "from": "١٤٤٨/٠٢/٠١هـ", "to": "١٤٤٨/٠٢/٢٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٣/٠١هـ", "to": "١٤٤٨/٠٤/١٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٥/٠١هـ", "to": "١٤٤٨/٠٦/١٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٩/٠١هـ", "to": "١٤٤٨/١١/٢٠هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
-  ],
-  "monitoringMechanism": "آلية المتابعة والتقويم وقياس الأثر (قبل – أثناء – بعد)"
-}`,
-        step4_risks: `{
-  "risks": [
-    {"desc": "", "type": "تقني/بشري/إداري", "prob": "متوسط", "time": "أثناء التنفيذ", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": "قائد المبادرة"},
-    {"desc": "", "type": "بشري/تعليمي", "prob": "متوسط", "time": "طوال العام", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": "مدير المدرسة"},
-    {"desc": "", "type": "إداري", "prob": "منخفض", "time": "أثناء القياس", "impact": "", "level": 2, "controls": "", "strategy": "", "owner": "فريق المبادرة"}
-  ]
-}`,
-        step4_outputs: `{
-  "outputs": "المخرجات الموثقة المرتبطة بالأهداف",
-  "improvementOpportunities": "فرص التحسين المرصودة",
-  "developmentPlan": "خطة التطوير والاستدامة"
-}`,
-        step4_all: `{
-  "planRows": [
-    {"action": "", "target": "", "from": "١٤٤٨/٠٢/٠١هـ", "to": "١٤٤٨/٠٢/٢٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٣/٠١هـ", "to": "١٤٤٨/٠٤/١٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٥/٠١هـ", "to": "١٤٤٨/٠٦/١٥هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""},
-    {"action": "", "target": "", "from": "١٤٤٨/٠٩/٠١هـ", "to": "١٤٤٨/١١/٢٠هـ", "execOrg": "${init.school}", "supportOrg": "", "cost": "بدون تكلفة مالية", "kpi": ""}
-  ],
-  "monitoringMechanism": "آلية المتابعة والتقويم وقياس الأثر (قبل – أثناء – بعد)",
-  "risks": [
-    {"desc": "", "type": "بشري/تقني/إداري", "prob": "متوسط", "time": "أثناء التنفيذ", "impact": "", "level": 3, "controls": "", "strategy": "", "owner": "قائد المبادرة"},
-    {"desc": "", "type": "تعليمي/إداري", "prob": "متوسط", "time": "طوال العام", "impact": "", "level": 4, "controls": "", "strategy": "", "owner": "مدير المدرسة"},
-    {"desc": "", "type": "تشغيلي", "prob": "منخفض", "time": "أثناء القياس", "impact": "", "level": 2, "controls": "", "strategy": "", "owner": "فريق المبادرة"}
-  ],
-  "outputs": "المخرجات الموثقة",
-  "improvementOpportunities": "فرص التحسين المرصودة",
-  "developmentPlan": "خطة التطوير والاستدامة"
-}`
-      };
-
-      const schemaStr = schemas[sectionKey];
-      if (!schemaStr) return;
-
-      state.builderAiLoading = true;
-      state.builderAiStatus = `جارٍ توليد وإكمال «${sectionTitle}» عبر الوكيل التربوي الذكي...`;
-      render();
-
-      try {
-        const prompt = `بناءً على بيانات المبادرة التالية:
-${buildInitiativeContextSummary(init)}
-
-صغ وأكمل قسم «${sectionTitle}» بأسلوب تربوي وإداري رصين ومخصص بدقة لعنوان المبادرة ومجالها وفق دليل مبادرات إدارة تعليم الشرقية (العام ١٤٤٨هـ – فصلان دراسيان).
-أعد كائن JSON فقط بالمفاتيح التالية بالضبط:
-${schemaStr}`;
-
-        const raw = await callGemini(prompt, { jsonMode: true });
-        const data = extractJsonObject(raw);
-        applyAiFieldsToInitiative(init, data, overwrite);
-        sanitizeInitiativeStructuredData(init);
-        saveState();
-        showToast(`✅ تم إكمال «${sectionTitle}» بالذكاء الاصطناعي بنجاح`);
-      } catch (err) {
-        showToast("تعذر توليد القسم: " + err.message, "error");
-      } finally {
-        state.builderAiLoading = false;
-        state.builderAiStatus = "";
-        render();
-      }
-    }
-
-    function aiCompleteCurrentStep() {
-      const map = {
-        1: ["step1", "المرحلة ١: الغايات والمبررات وخط الأساس والألماسة"],
-        2: ["step2_all", "المرحلة ٢: العوامل والاحتياجات والفجوات والوصف وSWOT"],
-        3: ["step3_all", "المرحلة ٣: الأهداف الذكية SMART والفئة والمنطلقات والبطاقة"],
-        4: ["step4_all", "المرحلة ٤: خطة التنفيذ والمتابعة والمخاطر والمخرجات"]
-      };
-      const entry = map[state.builderStep] || map[1];
-      aiCompleteSection(entry[0], entry[1], false);
-    }
-
-    async function aiAutoCheckForm1() {
-      const init = getActive();
-      showToast("جارٍ فحص جاهزية المبادرة مقابل أسئلة النموذج (١) الـ ١١...", "info");
-      try {
-        const prompt = `افحص المبادرة التالية مقابل أسئلة النموذج (١) التحقق من جاهزية المبادرة (١١ سؤالًا) بدقة وموضوعية:
-${buildInitiativeContextSummary(init)}
-خطط التنفيذ: ${JSON.stringify(init.planRows)}
-المخاطر: ${JSON.stringify(init.risks)}
-
-أعد JSON فقط بالشكل التالي:
-{
-  "checks": [{"answer": "نعم أو لا", "note": "ملاحظة دقيقة ومقترح استكمال عند النقص"}],
-  "decision": "approve أو return أو reject",
-  "notes": "ملخص ملاحظات لجنة المراجعة المدرسية"
-}
-يجب أن يكون عدد عناصر checks بالضبط 11 عنصرًا.`;
-        const res = await callGemini(prompt, { jsonMode: true });
-        const parsed = extractJsonObject(res);
-        if (Array.isArray(parsed.checks)) {
-          init.form1Checks = FORM1_QUESTIONS.map((_, idx) => ({
-            answer: parsed.checks[idx]?.answer === "لا" ? "لا" : "نعم",
-            note: parsed.checks[idx]?.note || ""
-          }));
-        }
-        if (["approve", "return", "reject"].includes(parsed.decision)) init.form1Decision = parsed.decision;
-        if (parsed.notes) init.form1Notes = parsed.notes;
-        saveState();
-        render();
-        showToast("تم فحص النموذج (١) وتحديث الملاحظات والقرار المقترح بنجاح");
-      } catch (err) {
-        showToast("تعذر الفحص الآلي: " + err.message, "error");
-      }
-    }
-
-    async function aiAutoScoreRubric() {
-      const init = getActive();
-      showToast("جارٍ إجراء التحكيم الرقمي (٢٤ معيارًا – الملحق ٢)...", "info");
-      try {
-        const prompt = `حكّم المبادرة التالية وفق معايير الملحق (٢) من دليل مبادرات تعليم الشرقية (٢٤ معيارًا، الدرجة من 0 إلى 3 لكل معيار) بموضوعية تامة:
-${buildInitiativeContextSummary(init)}
-خطط التنفيذ: ${JSON.stringify(init.planRows)}
-المخاطر: ${JSON.stringify(init.risks)}
-المتابعة: ${init.monitoringMechanism}
-النتائج الفعلية: ${init.actualResults}
-
-أعد JSON فقط:
-{
-  "scores": {"i1":0,"i2":0,"i3":0,"i4":0,"i5":0,"p1":0,"p2":0,"p3":0,"p4":0,"p5":0,"p6":0,"p7":0,"p8":0,"p9":0,"p10":0,"p11":0,"p12":0,"e1":0,"e2":0,"e3":0,"e4":0,"e5":0,"v1":0,"v2":0},
-  "notes": {"i1":"تبرير مختصر لأهم النقاط التي تحتاج تطوير"}
-}`;
-        const res = await callGemini(prompt, { jsonMode: true });
-        const parsed = extractJsonObject(res);
-        if (parsed.scores) {
-          RUBRIC_CRITERIA.forEach(c => {
-            const v = Number(parsed.scores[c.id]);
-            if (Number.isFinite(v)) init.rubricScores[c.id] = Math.min(3, Math.max(0, Math.round(v)));
-          });
-        }
-        if (parsed.notes && typeof parsed.notes === "object") {
-          init.rubricNotes = parsed.notes;
-        }
-        saveState();
-        render();
-        showToast("اكتمل التحكيم الرقمي وتحديث درجات المعايير الـ ٢٤");
-      } catch (err) {
-        showToast("تعذر التحكيم الآلي: " + err.message, "error");
-      }
-    }
-
-    async function sendAgentChat(customPrompt = null) {
-      const inputEl = document.getElementById("agent-chat-input");
-      const text = (customPrompt || inputEl?.value || "").trim();
-      if (!text || state.aiLoading) return;
-      const init = getActive();
-      if (!Array.isArray(init.chatHistory)) init.chatHistory = [];
-
-      init.chatHistory.push({ role: "user", text });
-      if (inputEl && !customPrompt) inputEl.value = "";
-      state.aiLoading = true;
-      saveState();
-      render();
-
-      try {
-        const contextPrompt = `سياق المبادرة المفتوحة حاليًا في المنصة:
-${buildInitiativeContextSummary(init)}
-
-طلب المستخدم:
-${text}
-
-أجب بوضوح وتنظيم تربوي عملي (نقاط وجداول مختصرة عند الحاجة) وفق دليل مبادرات إدارة تعليم الشرقية.`;
-
-        const reply = await callGemini(contextPrompt);
-        init.chatHistory.push({ role: "model", text: reply });
-        saveState();
-      } catch (err) {
-        init.chatHistory.push({ role: "model", text: `⚠️ تعذر الاتصال بالوكيل: ${err.message}\n\nتأكد من إعدادات «⚙️ وكيل Vercel» أو من إضافة متغير GEMINI_API_KEY في Vercel.` });
-        saveState();
-      } finally {
-        state.aiLoading = false;
-        render();
-        const chatBox = document.getElementById("agent-chat-messages");
-        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-      }
-    }
-
-    /*************************************************************************
-     * 8) إدارة المبادرات (تبديل، جديد، نسخ، حذف، تصدير/استيراد JSON)
-     *************************************************************************/
-    function selectInitiative(id) {
-      state.activeId = id;
-      saveState();
-      render();
-    }
-
-    function openNewInitiativeModal() {
-      openModal(`
-        <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
-          <h3 class="font-bold text-base">إنشاء مبادرة مدرسية جديدة</h3>
-          <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-white/10">✕</button>
-        </div>
-        <div class="p-5 space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المبادرة</label>
-            <input id="new-init-title" type="text" placeholder="مثال: مبادرة تحسين النتائج في اختبار التحصيلي" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-moe-primary focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المدرسة</label>
-            <input id="new-init-school" type="text" value="مدرسة كعب بن عمرو الثانوية" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-moe-primary focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">نبذة مختصرة عن فكرة المبادرة (اختياري – تساعد الذكاء الاصطناعي في التخصيص)</label>
-            <textarea id="new-init-brief" rows="3" placeholder="مثال: تدريب طلاب الصف الثالث الثانوي على مهارات الاختبار التحصيلي عبر اختبارات تجريبية أسبوعية وحقائب إثرائية..." class="w-full p-3 rounded-xl border border-slate-300 text-xs focus:border-moe-primary focus:outline-none"></textarea>
-          </div>
-          <div class="flex flex-wrap justify-end gap-2 pt-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">إلغاء</button>
-            <button onclick="confirmCreateInitiative(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark border border-moe-primary/30 hover:bg-emerald-100">إنشاء فارغة</button>
-            <button onclick="confirmCreateInitiative(true)" class="px-5 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">✨ إنشاء وإكمال البنود بالذكاء الاصطناعي</button>
-          </div>
-        </div>
-      `, "max-w-lg");
-    }
-
-    function confirmCreateInitiative(autoFillWithAi = false) {
-      const title = document.getElementById("new-init-title")?.value.trim();
-      const school = document.getElementById("new-init-school")?.value.trim() || "مدرسة كعب بن عمرو الثانوية";
-      const brief = document.getElementById("new-init-brief")?.value.trim() || "";
-      if (!title) {
-        showToast("يرجى كتابة عنوان للمبادرة.", "error");
-        return;
-      }
-      const created = createEmptyInitiative(title, school);
-      if (brief) created.description = brief;
-      state.initiatives.unshift(created);
-      state.activeId = created.id;
-      saveState();
-      closeModal();
-      state.activeTab = "builder";
-      state.builderStep = 1;
-      render();
-      if (autoFillWithAi) {
-        aiCompleteMissingAll();
-      } else {
-        showToast("تم إنشاء المبادرة الجديدة وحفظها تلقائيًا");
-      }
-    }
-
-    function duplicateInitiative(id) {
-      const src = state.initiatives.find(i => i.id === id);
-      if (!src) return;
-      const copy = JSON.parse(JSON.stringify(src));
-      copy.id = "init_" + Date.now();
-      copy.title = src.title + " (نسخة)";
-      state.initiatives.unshift(copy);
-      state.activeId = copy.id;
-      saveState();
-      render();
-      showToast("تم نسخ المبادرة بنجاح");
-    }
-
-    function askDeleteInitiative(id) {
-      if (state.initiatives.length <= 1) {
-        showToast("لا يمكن حذف المبادرة الوحيدة المتبقية.", "error");
-        return;
-      }
-      const target = state.initiatives.find(i => i.id === id);
-      openModal(`
-        <div class="p-5 bg-rose-700 text-white flex items-center justify-between">
-          <h3 class="font-bold text-base">تأكيد حذف المبادرة</h3>
-          <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-white/10">✕</button>
-        </div>
-        <div class="p-5 space-y-4">
-          <p class="text-sm text-slate-700">هل أنت متأكد من حذف المبادرة: <strong>${escapeHtml(target?.title || "")}</strong>؟ لا يمكن التراجع عن الحذف إلا باستيراد نسخة JSON احتياطية.</p>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">إلغاء</button>
-            <button onclick="confirmDeleteInitiative('${id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-700 text-white hover:bg-rose-800">نعم، احذف المبادرة</button>
-          </div>
-        </div>
-      `, "max-w-md");
-    }
-
-    function confirmDeleteInitiative(id) {
-      state.initiatives = state.initiatives.filter(i => i.id !== id);
-      if (state.activeId === id) state.activeId = state.initiatives[0]?.id || "";
-      saveState();
-      closeModal();
-      render();
-      showToast("تم حذف المبادرة", "info");
-    }
-
-    function exportJSONBackup() {
-      const blob = new Blob([JSON.stringify(state.initiatives, null, 2)], { type: "application/json;charset=utf-8" });
-      triggerDownload(blob, `مبادرات_تعليم_الشرقية_${new Date().toISOString().slice(0, 10)}.json`);
-      showToast("تم تحميل النسخة الاحتياطية (JSON)");
-    }
-
-    function handleImportJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(String(e.target.result || "[]"));
-          const arr = Array.isArray(parsed) ? parsed : [parsed];
-          if (!arr.length || !arr[0].title) throw new Error("ملف JSON غير مطابق.");
-          arr.forEach(item => sanitizeInitiativeStructuredData(item));
-          state.initiatives = [...arr, ...state.initiatives];
-          state.activeId = arr[0].id || state.initiatives[0].id;
-          saveState();
-          render();
-          showToast(`تم استيراد ${toArabicDigits(arr.length)} مبادرة بنجاح`);
-        } catch (err) {
-          showToast("تعذر قراءة ملف JSON: " + err.message, "error");
-        }
-      };
-      reader.readAsText(file, "UTF-8");
-      event.target.value = "";
-    }
-
-    /*************************************************************************
-     * 9) نافذة إعدادات Vercel و GitHub + تحميل index.html و agent.js
-     *************************************************************************/
-    function getVercelAgentJsCode() {
-      return `const DEFAULT_MODEL = "${DEFAULT_VERCEL_MODEL}";
-const FALLBACK_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-3-flash-preview",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash"
-];
-
-const EASTERN_MOE_SYSTEM_PROMPT = \`${EASTERN_MOE_SYSTEM_PROMPT}\`;
-
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-function isRetryable(status, text) {
-  const t = String(text || "").toLowerCase();
-  return (
-    status === 429 ||
-    status === 500 ||
-    status === 502 ||
-    status === 503 ||
-    status === 504 ||
-    t.includes("high demand") ||
-    t.includes("overloaded") ||
-    t.includes("unavailable") ||
-    t.includes("resource exhausted") ||
-    t.includes("try again later")
-  );
-}
-
-function isUnavailableModel(status, text) {
-  const t = String(text || "").toLowerCase();
-  return status === 404 || t.includes("no longer available") || t.includes("not found");
-}
-
-module.exports = async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
-
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return res.status(500).json({ error: "المتغير GEMINI_API_KEY غير مضاف في Vercel" });
-
-  try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    let rawModel = String(req.query?.model || body.model || DEFAULT_MODEL).trim();
-    if (rawModel.toLowerCase().startsWith("models/")) rawModel = rawModel.slice(7);
-    const primaryModel = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
-
-    const payload = {
-      contents: body.contents || [{ parts: [{ text: body.prompt || "" }] }],
-      systemInstruction: body.systemInstruction || { parts: [{ text: EASTERN_MOE_SYSTEM_PROMPT }] }
-    };
-    if (body.generationConfig) payload.generationConfig = body.generationConfig;
-
-    const modelsToTry = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
-    let lastStatus = 503;
-    let lastData = JSON.stringify({ error: "الخادم مشغول حاليًا، يرجى المحاولة بعد قليل." });
-
-    for (let i = 0; i < modelsToTry.length; i++) {
-      const model = modelsToTry[i];
-      const attempts = i === 0 ? 2 : 1;
-
-      for (let a = 1; a <= attempts; a++) {
-        const endpoint = \`https://generativelanguage.googleapis.com/v1beta/models/\${encodeURIComponent(model)}:generateContent?key=\${encodeURIComponent(apiKey)}\`;
-        const upstream = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+      // إزالة الفقرات المكررة أو المختصرة التي تلتها نسخة أكثر تفصيلًا بنفس البداية (مثل تكرار خط الأساس)
+      const result = [];
+      for (let i = 0; i < filtered.length; i++) {
+        const curNorm = normalizeArabicForCompare(filtered[i]);
+        const prefix = curNorm.slice(0, 32);
+        const hasMoreDetailedLater = prefix.length >= 20 && filtered.slice(i + 1).some(next => {
+          const nextNorm = normalizeArabicForCompare(next);
+          return nextNorm.startsWith(prefix) && nextNorm.length >= curNorm.length;
         });
-        const data = await upstream.text();
-
-        if (upstream.ok) {
-          res.setHeader("X-Used-Model", model);
-          return res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8").send(data);
+        if (!hasMoreDetailedLater && !result.some(prev => normalizeArabicForCompare(prev) === curNorm)) {
+          result.push(filtered[i]);
         }
-
-        lastStatus = upstream.status;
-        lastData = data;
-
-        if (isUnavailableModel(upstream.status, data)) break;
-        if (isRetryable(upstream.status, data)) {
-          if (a < attempts) {
-            await wait(700);
-            continue;
-          }
-          break;
-        }
-        return res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8").send(data);
       }
+      return result.join("\n");
     }
 
-    return res.status(lastStatus).setHeader("Content-Type", "application/json; charset=utf-8").send(lastData);
-  } catch (err) {
-    return res.status(500).json({ error: err?.message || "خطأ داخلي في وسيط Vercel" });
-  }
-};
-`;
+    function polishOfficialText(rawText) {
+      let txt = dedupeDraftParagraphs(rawText);
+      txt = toArabicDigits(txt)
+        .replace(/%/g, "٪")
+        .replace(/(\d|[٠-٩])٪/g, "$1٪")
+        .replace(/\.\s*[،,]/g, "،")
+        .replace(/[،,]\s*\./g, ".")
+        .replace(/\.\.+/g, ".")
+        .replace(/\s+([،؛:.!؟])/g, "$1");
+      return txt.trim();
     }
 
-    function openAiSettingsModal() {
-      const s = loadAiSettings();
-      const presetModels = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
-      const isCustom = !presetModels.includes(s.model) || s.model === "__custom__";
-      const selectVal = isCustom ? "__custom__" : s.model;
-      const customVal = s.model === "__custom__" ? s.customModel : (isCustom ? s.model : (s.customModel || ""));
-
-      openModal(`
-        <div class="p-5 bg-moe-dark text-white flex items-center justify-between">
-          <div>
-            <h3 class="font-bold text-base">⚙️ إعدادات وكيل الذكاء الاصطناعي (Vercel + GitHub)</h3>
-            <p class="text-[11px] text-emerald-100 mt-0.5">اربط المنصة بوكيل Vercel الآمن أو جرّبها بمفتاحك الشخصي مع تحميل الملفات الجاهزة للنشر</p>
-          </div>
-          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10">✕</button>
-        </div>
-
-        <div class="p-5 overflow-y-auto space-y-4 text-sm">
-          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-            <strong>كيف يعمل الربط الآمن؟</strong> عند نشر الموقع عبر <strong>GitHub + Vercel</strong>، يعمل الوكيل تلقائيًا عبر المسار <code class="bg-white px-1.5 py-0.5 rounded border">/api/agent</code> ويقرأ <code class="bg-white px-1.5 py-0.5 rounded border">GEMINI_API_KEY</code> من متغيرات البيئة السرية في Vercel دون كشف المفتاح أبدًا.
-          </div>
-
-          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-moe-dark">الخيار (أ) المعتمد: رابط وكيل الذكاء الاصطناعي على Vercel</label>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-moe-dark text-white">Vercel Agent</span>
-            </div>
-            <input id="set-vercel-url" type="text" dir="ltr" value="${escapeHtml(s.vercelUrl)}" placeholder="/api/agent أو https://your-project.vercel.app/api/agent" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:border-moe-primary focus:outline-none" />
-            <p class="text-[11px] text-slate-600">• إذا استضفت الموقع والوكيل معًا على Vercel: اتركه فارغًا أو اكتب <code class="bg-white px-1 rounded border">/api/agent</code>.</p>
-          </div>
-
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-slate-800">الخيار (ب) للتجربة المباشرة على جهازك: مفتاح Gemini API</label>
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-moe-primary hover:underline">الحصول على مفتاح ↗</a>
-            </div>
-            <input id="set-api-key" type="password" dir="ltr" value="${escapeHtml(s.apiKey)}" placeholder="AIzaSy... (يُحفظ في متصفحك فقط للتجربة الفورية)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:border-moe-primary focus:outline-none" />
-            <p class="text-[11px] text-slate-500">يُحفظ داخل المتصفح فقط (localStorage) ولا يُضمَّن أبدًا داخل ملف <code>index.html</code> عند التحميل.</p>
-          </div>
-
-          <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-700">نموذج الذكاء الاصطناعي</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <select id="set-model" onchange="toggleCustomModelInput()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:border-moe-primary focus:outline-none">
-                <option value="gemini-3.5-flash-lite" ${selectVal === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite (الأحدث والافتراضي)</option>
-                <option value="gemini-3-flash-preview" ${selectVal === "gemini-3-flash-preview" ? "selected" : ""}>gemini-3-flash-preview (الإصدار التجريبي)</option>
-                <option value="gemini-2.5-flash-lite" ${selectVal === "gemini-2.5-flash-lite" ? "selected" : ""}>gemini-2.5-flash-lite (خفيف وبديل سريع)</option>
-                <option value="gemini-2.5-flash" ${selectVal === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option>
-                <option value="__custom__" ${selectVal === "__custom__" ? "selected" : ""}>نموذج مخصص (Custom Model)...</option>
-              </select>
-              <button onclick="testAgentConnection()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30 transition">🔌 اختبار اتصال الوكيل الآن</button>
-            </div>
-            <p class="text-[11px] text-slate-500">🔄 عند وجود ضغط مؤقت على أحد النماذج، تنتقل المنصة تلقائيًا لنموذج بديل متاح لإتمام الطلب دون توقف.</p>
-            <div id="custom-model-wrap" class="${selectVal === "__custom__" ? "" : "hidden"} pt-1">
-              <input id="set-custom-model" type="text" dir="ltr" value="${escapeHtml(customVal)}" placeholder="أدخل اسم النموذج مثل: gemini-3.5-flash-lite أو gemini-2.5-pro" class="w-full px-3.5 py-2 rounded-xl border border-moe-primary/40 text-xs bg-white focus:outline-none" />
-            </div>
-            <div id="agent-test-result" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
-          </div>
-        </div>
-
-        <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-2">
-            <button onclick="saveAiSettingsFromModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary">حفظ الإعدادات</button>
-            <button onclick="closeModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">إغلاق</button>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="downloadAgentJsFile()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-moe-dark border border-moe-dark hover:bg-moe-light">🤖 تحميل agent.js</button>
-            <button onclick="downloadCleanIndexHtml()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95">⬇️ تحميل index.html</button>
-          </div>
-        </div>
-      `, "max-w-2xl");
-    }
-
-    function toggleCustomModelInput() {
-      const sel = document.getElementById("set-model");
-      const wrap = document.getElementById("custom-model-wrap");
-      if (sel && wrap) wrap.classList.toggle("hidden", sel.value !== "__custom__");
-    }
-
-    function readModalSettings() {
-      return {
-        vercelUrl: document.getElementById("set-vercel-url")?.value.trim() || "",
-        apiKey: document.getElementById("set-api-key")?.value.trim() || "",
-        model: document.getElementById("set-model")?.value || DEFAULT_VERCEL_MODEL,
-        customModel: document.getElementById("set-custom-model")?.value.trim() || ""
+    function formatOfficialParagraphs(rawText, fallback = "—") {
+      const cleaned = polishOfficialText(rawText);
+      if (!cleaned) return `<span style="color:#94A3B8;">${fallback}</span>`;
+      const parts = cleaned.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const renderLine = (line) => {
+        const safe = escapeHtml(line).replace(/\[([^\]]+)\]/g, '<span class="placeholder-tag">[$1]</span>');
+        return safe;
       };
+      if (parts.length === 1) return renderLine(parts[0]);
+      return parts.map(p => `<p style="margin:0 0 6px 0;">${renderLine(p)}</p>`).join("");
     }
 
-    function saveAiSettingsFromModal() {
-      const s = readModalSettings();
-      saveAiSettings(s);
-      closeModal();
+    function formatOfficialBullets(rawInput, fallback = "—") {
+      let items = [];
+      if (Array.isArray(rawInput)) {
+        items = rawInput.map(x => polishOfficialText(x)).filter(Boolean);
+      } else {
+        const cleaned = polishOfficialText(rawInput);
+        if (!cleaned) return `<span style="color:#94A3B8;">${fallback}</span>`;
+        if (cleaned.includes("\n") || cleaned.includes("•")) {
+          items = cleaned
+            .split(/\n+|•/)
+            .map(s => s.replace(/^[-*–—]+\s*/, "").trim())
+            .filter(Boolean);
+        } else if ((cleaned.match(/\.\s+/g) || []).length >= 2) {
+          items = cleaned
+            .split(/\.\s+/)
+            .map(s => s.replace(/\.$/, "").trim())
+            .filter(Boolean)
+            .map(s => s + ".");
+        } else {
+          return formatOfficialParagraphs(cleaned, fallback);
+        }
+      }
+      if (!items.length) return `<span style="color:#94A3B8;">${fallback}</span>`;
+      return `<ul class="doc-list">${items.map(item => {
+        const safe = escapeHtml(item).replace(/\[([^\]]+)\]/g, '<span class="placeholder-tag">[$1]</span>');
+        return `<li>${safe}</li>`;
+      }).join("")}</ul>`;
+    }
+
+    // زر تنظيف وتنقيح نصوص المبادرة النشطة قبل الطباعة بضغطة زر
+    function cleanActiveInitiativeText() {
+      const init = getActive();
+      if (!init) return;
+      const fields = [
+        "baseline", "coreIssue", "diamondDiscover", "diamondDefine", "diamondDevelop", "diamondDeliver",
+        "initialInfo", "addedValue", "expectedBeneficiaries", "expectedSchool", "expectedDepartment",
+        "expectedMinistry", "description", "swotS", "swotW", "swotO", "swotT", "generalGoal",
+        "monitoringMechanism", "outputs", "actualResults", "improvementOpportunities", "developmentPlan", "form1Notes"
+      ];
+      let updatedCount = 0;
+      fields.forEach(k => {
+        if (typeof init[k] === "string" && init[k].trim()) {
+          const polished = polishOfficialText(init[k]);
+          if (polished !== init[k]) {
+            init[k] = polished;
+            updatedCount++;
+          }
+        }
+      });
+      if (Array.isArray(init.smartGoals)) {
+        init.smartGoals = init.smartGoals.map(g => {
+          const p = polishOfficialText(g);
+          if (p !== g) updatedCount++;
+          return p;
+        }).filter(Boolean);
+      }
+      sanitizeInitiativeStructuredData(init);
+      saveState();
       render();
-      showToast("تم حفظ إعدادات الوكيل والنموذج بنجاح");
+      showToast(updatedCount > 0
+        ? `🧹 تم تنقيح ${toArabicDigits(updatedCount)} حقلًا وإزالة التكرارات وتوحيد الأرقام العربية بنجاح!`
+        : "✅ نصوص التقرير نظيفة ومنسقة بالفعل!");
     }
 
-    async function testAgentConnection() {
-      const s = readModalSettings();
-      saveAiSettings(s);
-      const box = document.getElementById("agent-test-result");
-      if (!box) return;
-      box.className = "p-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200";
-      box.textContent = "⏳ جارٍ اختبار الاتصال بوكيل الذكاء الاصطناعي...";
-      try {
-        const reply = await callGemini("رد بجملة واحدة فقط تبدأ بـ: أهلاً بكم، مستعد لحوكمة مبادرات تعليم الشرقية.");
-        box.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300";
-        box.textContent = "✅ نجح الاتصال! رد الوكيل: " + reply.trim();
-      } catch (err) {
-        box.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-300";
-        box.textContent = "❌ فشل الاتصال: " + err.message;
-      }
+    function countRemainingPlaceholders(init) {
+      const blob = JSON.stringify({
+        baseline: init.baseline,
+        smartGoals: init.smartGoals,
+        targetCount: init.targetCount,
+        actualResults: init.actualResults,
+        coreIssue: init.coreIssue
+      });
+      const matches = blob.match(/\[أدخل[^\]]*\]|\[تُستكمل[^\]]*\]/g);
+      return matches ? matches.length : 0;
     }
 
-    function downloadAgentJsFile() {
-      const blob = new Blob([getVercelAgentJsCode()], { type: "application/javascript;charset=utf-8" });
-      triggerDownload(blob, "agent.js");
-      showToast("تم تحميل agent.js — ضعه داخل مجلد api في GitHub");
+    function renderSectionHeading(numStr, titleStr) {
+      return `<div class="sec-heading"><span class="sec-num">${toArabicDigits(numStr)}</span><span>${escapeHtml(titleStr)}</span></div>`;
     }
 
-    function downloadCleanIndexHtml() {
-      const s = readModalSettings();
-      saveAiSettings(s);
-      const clone = document.documentElement.cloneNode(true);
-      const modal = clone.querySelector("#modal-overlay");
-      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
-      const modalBox = clone.querySelector("#modal-box");
-      if (modalBox) modalBox.innerHTML = "";
-      const toasts = clone.querySelector("#toast-container");
-      if (toasts) toasts.innerHTML = "";
-      const appContent = clone.querySelector("#app-content");
-      if (appContent) appContent.innerHTML = "";
-      const printArea = clone.querySelector("#print-area");
-      if (printArea) printArea.innerHTML = "";
-
-      let htmlText = "<!DOCTYPE html>\n" + clone.outerHTML;
-      if (s.vercelUrl) {
-        htmlText = htmlText.replace(/const EMBEDDED_VERCEL_URL = ".*?";/, `const EMBEDDED_VERCEL_URL = ${JSON.stringify(s.vercelUrl)};`);
-      }
-      const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
-      triggerDownload(blob, "index.html");
-      showToast("تم تحميل ملف index.html النظيف والجاهز للرفع المباشر إلى GitHub");
-    }
-
-    /*************************************************************************
-     * 10) التقارير الرسمية والطباعة وتصدير Word (.doc)
-     *************************************************************************/
     function generateOfficialHeader(subtitle, schoolName = "مدرسة كعب بن عمرو الثانوية", logoPngOverride = null) {
       return `
-        <table class="letterhead-table" style="width:100%; border:none; border-bottom:3px solid #005A4E; margin-bottom:18px; border-collapse:collapse;">
+        <table class="letterhead-table" style="width:100%; border:none; border-bottom:3px solid #005A4E; margin:0 0 4px 0; border-collapse:collapse;">
           <tr>
-            <td style="width:36%; border:none; text-align:right; vertical-align:middle; font-size:12px; line-height:1.75; font-weight:700; color:#005A4E;">
+            <td style="width:37%; border:none; text-align:right; vertical-align:middle; font-size:11.5px; line-height:1.7; font-weight:700; color:#005A4E;">
               <div>المملكة العربية السعودية</div>
               <div>وزارة التعليم</div>
               <div>الإدارة العامة للتعليم بالمنطقة الشرقية</div>
-              <div style="font-weight:600; font-size:11px; color:#334155;">الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي</div>
-              <div style="margin-top:4px; display:inline-block; background:#E0F2F1; color:#005A4E; padding:2px 10px; border-radius:6px; border-right:3px solid #00897B; font-size:12.5px; font-weight:700;">${escapeHtml(schoolName)}</div>
+              <div style="font-weight:600; font-size:10.5px; color:#475569;">الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي</div>
+              <div style="margin-top:5px; display:inline-block; background:#E6F4F1; color:#005A4E; padding:2px 10px; border-radius:6px; border-right:3px solid #00897B; font-size:12px; font-weight:700;">${escapeHtml(schoolName)}</div>
             </td>
-            <td style="width:28%; border:none; text-align:center; vertical-align:middle;">
-              ${getMoeLogoHtml(132, logoPngOverride)}
+            <td style="width:26%; border:none; text-align:center; vertical-align:middle;">
+              ${getMoeLogoHtml(124, logoPngOverride)}
             </td>
-            <td style="width:36%; border:none; text-align:left; vertical-align:middle; font-size:12px; line-height:1.8; color:#334155;">
-              <div style="font-weight:700; color:#005A4E; font-size:13.5px;">${escapeHtml(subtitle)}</div>
-              <div>العام الدراسي: ١٤٤٨هـ (فصلان دراسيان)</div>
-              <div style="font-size:11px; color:#64748B;">نموذج معتمد وفق دليل المبادرات</div>
+            <td style="width:37%; border:none; text-align:left; vertical-align:middle; font-size:11.5px; line-height:1.75; color:#334155;">
+              <div style="font-weight:700; color:#005A4E; font-size:13px;">${escapeHtml(subtitle)}</div>
+              <div style="font-weight:600;">العام الدراسي: ١٤٤٨هـ (فصلان دراسيان)</div>
+              <div style="font-size:10.5px; color:#64748B;">وثيقة معتمدة وفق دليل مبادرات تعليم الشرقية</div>
             </td>
           </tr>
         </table>
+        <div class="letterhead-gold-rule"></div>
       `;
     }
 
@@ -3228,34 +2837,47 @@ module.exports = async function handler(req, res) {
 
       const sigImgHtml = (src, alt = "توقيع إلكتروني", maxH = 54) => src
         ? `<img src="${src}" alt="${alt}" style="max-height:${maxH}px; max-width:170px; object-fit:contain; display:inline-block; vertical-align:middle;" />`
-        : `<span style="color:#94A3B8; font-size:11.5px;">.................................</span>`;
+        : `<span style="color:#94A3B8; font-size:11px; letter-spacing:1px;">....................................</span>`;
 
       const approvalFooterBlock = `
-        <table style="margin-top:22px;">
-          <tr>
-            <th style="width:50%;text-align:center">مُعدّ المبادرة والتقرير (صاحب المبادرة)</th>
-            <th style="width:50%;text-align:center">اعتماد مدير المدرسة والختم الرسمي</th>
-          </tr>
-          <tr>
-            <td style="text-align:center;padding:12px 10px;vertical-align:middle;">
-              <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(init.owner)}</div>
-              <div style="min-height:56px;display:flex;align-items:center;justify-content:center;">
-                ${sigImgHtml(ownerSig, "توقيع صاحب المبادرة", 54)}
-              </div>
-              <div style="font-size:10.5px;color:#64748B;margin-top:4px;">${ownerSig ? "توقيع إلكتروني معتمد" : "التوقيع"}</div>
-            </td>
-            <td style="text-align:center;padding:12px 10px;vertical-align:middle;">
-              <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(init.principal)}</div>
-              <div style="min-height:56px;display:flex;align-items:center;justify-content:center;gap:14px;">
-                ${sigImgHtml(principalSig, "توقيع مدير المدرسة", 54)}
-                ${schoolStamp ? `<img src="${schoolStamp}" alt="الختم الرسمي للمدرسة" style="max-height:76px; max-width:90px; object-fit:contain; display:inline-block; vertical-align:middle;" />` : ""}
-              </div>
-              <div style="font-size:10.5px;color:#64748B;margin-top:4px;">${principalSig || schoolStamp ? "توقيع وختم إلكتروني معتمد" : "التوقيع والختم"}</div>
-            </td>
-          </tr>
-        </table>
+        <div class="keep-together">
+          <table class="approval-table">
+            <thead>
+              <tr>
+                <th style="width:50%;">مُعدّ المبادرة والتقرير (صاحب المبادرة)</th>
+                <th style="width:50%;">اعتماد مدير المدرسة والختم الرسمي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="font-weight:700; color:#0F172A; font-size:12.5px; margin-bottom:6px;">${escapeHtml(polishOfficialText(init.owner))}</div>
+                  <div style="min-height:58px; display:flex; align-items:center; justify-content:center;">
+                    ${sigImgHtml(ownerSig, "توقيع صاحب المبادرة", 54)}
+                  </div>
+                  <div style="font-size:10.5px; color:#005A4E; font-weight:600; margin-top:4px; border-top:1px dashed #CBD5E1; padding-top:4px;">${ownerSig ? "✓ توقيع إلكتروني معتمد" : "التوقيع"}</div>
+                </td>
+                <td>
+                  <div style="font-weight:700; color:#0F172A; font-size:12.5px; margin-bottom:6px;">${escapeHtml(polishOfficialText(init.principal))}</div>
+                  <div style="min-height:58px; display:flex; align-items:center; justify-content:center; gap:14px;">
+                    ${sigImgHtml(principalSig, "توقيع مدير المدرسة", 54)}
+                    ${schoolStamp ? `<img src="${schoolStamp}" alt="الختم الرسمي للمدرسة" style="max-height:76px; max-width:92px; object-fit:contain; display:inline-block; vertical-align:middle;" />` : ""}
+                  </div>
+                  <div style="font-size:10.5px; color:#005A4E; font-weight:600; margin-top:4px; border-top:1px dashed #CBD5E1; padding-top:4px;">${principalSig || schoolStamp ? "✓ توقيع وختم إلكتروني معتمد" : "التوقيع والختم الرسمي"}</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="doc-footer-strip">
+            <span><strong>${escapeHtml(schoolTitle)}</strong> — الإدارة العامة للتعليم بالمنطقة الشرقية</span>
+            <span>المنصة الذكية لحوكمة المبادرات المدرسية • العام الدراسي ١٤٤٨هـ</span>
+          </div>
+        </div>
       `;
 
+      // ============================
+      // ٢) النموذج (١) الجاهزية والقرار
+      // ============================
       if (type === "form1") {
         const decLabels = {
           approve: "المبادرة مستوفية، ويوصى برفعها إلى اللجنة.",
@@ -3263,229 +2885,415 @@ module.exports = async function handler(req, res) {
           reject: "لا يوصى برفعها لأنها ليست مبادرة مدرسية بصورتها الحالية."
         };
         return `
-          ${generateOfficialHeader("النموذج (١) التحقق من جاهزية المبادرة، وقرار المدرسة", schoolTitle, logoPngOverride)}
-          <p style="font-size:12.5px; color:#334155; margin-bottom:12px;">يهدف النموذج إلى مساعدة المدرسة على التحقق من جاهزية المبادرة وجودتها قبل رفعها إلى فريق المبادرات المدرسية النوعية.</p>
-          <table>
+          ${generateOfficialHeader("النموذج (١) التحقق من جاهزية المبادرة وقرار المدرسة", schoolTitle, logoPngOverride)}
+          <div class="doc-title-banner">
+            <div class="doc-title-main">${escapeHtml(polishOfficialText(init.title))}</div>
+            <p class="doc-title-sub">يهدف هذا النموذج إلى مساعدة المدرسة على التحقق من جاهزية المبادرة وجودتها قبل رفعها إلى فريق المبادرات المدرسية النوعية.</p>
+          </div>
+
+          <table class="meta-table">
             <tr>
-              <th style="width:20%">المدرسة</th><td style="width:35%">${escapeHtml(schoolTitle)}</td>
-              <th style="width:20%">تاريخ المراجعة</th><td style="width:25%">${escapeHtml(init.form1Date || "١٤٤٨/  /  هـ")}</td>
+              <th>المدرسة</th><td style="width:36%"><strong>${escapeHtml(schoolTitle)}</strong></td>
+              <th>تاريخ المراجعة</th><td style="width:26%">${escapeHtml(toArabicDigits(init.form1Date || "١٤٤٨/  /  هـ"))}</td>
             </tr>
             <tr>
-              <th>عنوان المبادرة</th><td colspan="3"><strong>${escapeHtml(init.title)}</strong></td>
+              <th>صاحب المبادرة</th><td>${escapeHtml(polishOfficialText(init.owner))}</td>
+              <th>بنود الجاهزية المستوفاة</th><td><strong style="color:#005A4E;">${toArabicDigits(m.form1Yes)} من ١١ بندًا</strong></td>
             </tr>
           </table>
 
-          <h2>أولًا: التحقق من جاهزية المبادرة (اللجنة الإدارية / لجنة التميز)</h2>
-          <table>
-            <thead>
-              <tr><th style="width:6%">م</th><th style="width:52%">سؤال التحقق</th><th style="width:10%;text-align:center">نعم</th><th style="width:10%;text-align:center">لا</th><th style="width:22%">الملاحظات</th></tr>
-            </thead>
-            <tbody>
-              ${FORM1_QUESTIONS.map((q, idx) => {
-                const c = init.form1Checks?.[idx] || { answer: "نعم", note: "" };
-                return `<tr>
-                  <td style="text-align:center">${toArabicDigits(idx + 1)}</td>
-                  <td>${escapeHtml(q)}</td>
-                  <td style="text-align:center;font-weight:bold;color:#005A4E">${c.answer === "نعم" ? "☑" : "☐"}</td>
-                  <td style="text-align:center;font-weight:bold;color:#BE123C">${c.answer === "لا" ? "☑" : "☐"}</td>
-                  <td>${escapeHtml(c.note || "")}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
+          <div class="report-block">
+            ${renderSectionHeading("١", "أولًا: التحقق من جاهزية المبادرة (اللجنة الإدارية / لجنة التميز)")}
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:6%;text-align:center">م</th>
+                  <th style="width:52%">سؤال التحقق</th>
+                  <th style="width:9%;text-align:center">نعم</th>
+                  <th style="width:9%;text-align:center">لا</th>
+                  <th style="width:24%">الملاحظات</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${FORM1_QUESTIONS.map((q, idx) => {
+                  const c = init.form1Checks?.[idx] || { answer: "نعم", note: "" };
+                  return `<tr>
+                    <td style="text-align:center;font-weight:700;color:#005A4E">${toArabicDigits(idx + 1)}</td>
+                    <td>${escapeHtml(q)}</td>
+                    <td style="text-align:center;font-weight:700;font-size:14px;color:#005A4E">${c.answer === "نعم" ? "☑" : "☐"}</td>
+                    <td style="text-align:center;font-weight:700;font-size:14px;color:#BE123C">${c.answer === "لا" ? "☑" : "☐"}</td>
+                    <td style="font-size:11.5px;color:#334155">${escapeHtml(polishOfficialText(c.note || ""))}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
 
-          <h2>ثانيًا: قرار المدرسة بعد المراجعة</h2>
-          <div style="border:1px solid #CBD5E1; border-radius:8px; padding:12px; margin-bottom:14px; background:#F8FAFC;">
-            ${Object.entries(decLabels).map(([k, lbl]) => `
-              <div style="margin:5px 0; font-weight:${init.form1Decision === k ? "700" : "400"}; color:${init.form1Decision === k ? "#005A4E" : "#475569"};">
-                ${init.form1Decision === k ? "☑" : "☐"} ${lbl}
+          <div class="report-block keep-together">
+            ${renderSectionHeading("٢", "ثانيًا: قرار المدرسة بعد المراجعة")}
+            <div class="doc-box" style="background:#F8FCFB; border-color:#CBEAE5;">
+              ${Object.entries(decLabels).map(([k, lbl]) => `
+                <div style="margin:5px 0; padding:4px 8px; border-radius:6px; background:${init.form1Decision === k ? "#E6F4F1" : "transparent"}; font-weight:${init.form1Decision === k ? "700" : "400"}; color:${init.form1Decision === k ? "#005A4E" : "#475569"};">
+                  ${init.form1Decision === k ? "☑" : "☐"} &nbsp;${lbl}
+                </div>
+              `).join("")}
+              <div style="margin-top:10px; border-top:1px dashed #94A3B8; padding-top:8px;">
+                <strong style="color:#005A4E;">الملاحظات والتوصيات:</strong>
+                <div style="margin-top:4px;">${formatOfficialParagraphs(init.form1Notes, "لا توجد ملاحظات إضافية.")}</div>
               </div>
-            `).join("")}
-            <div style="margin-top:10px; border-top:1px dashed #CBD5E1; padding-top:8px;">
-              <strong>الملاحظات والتوصيات:</strong> ${formatMultiline(init.form1Notes || "لا توجد ملاحظات إضافية.")}
             </div>
           </div>
 
-          <h2>المسؤولون عن المراجعة والاعتماد</h2>
-          <table>
-            <thead><tr><th style="width:32%">الاسم</th><th style="width:34%">الصفة / اللجنة</th><th style="width:34%;text-align:center">التوقيع</th></tr></thead>
-            <tbody>
-              ${(init.form1Approvers || []).map((a, idx) => {
-                const sig = getInitiativeSignature(init, `approver_${idx}`);
-                return `<tr>
-                  <td style="vertical-align:middle">${escapeHtml(a.name)}</td>
-                  <td style="vertical-align:middle">${escapeHtml(a.role)}</td>
-                  <td style="height:52px;text-align:center;vertical-align:middle">${sig ? sigImgHtml(sig, "توقيع " + a.name, 46) : ""}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-          ${schoolStamp ? `<div style="text-align:left; margin-top:10px; padding-left:18px;"><img src="${schoolStamp}" alt="الختم الرسمي للمدرسة" style="max-height:84px; max-width:110px; object-fit:contain; display:inline-block;" /></div>` : ""}
+          <div class="keep-together">
+            ${renderSectionHeading("٣", "المسؤولون عن المراجعة والاعتماد")}
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:32%">الاسم</th>
+                  <th style="width:34%">الصفة / اللجنة</th>
+                  <th style="width:34%;text-align:center">التوقيع</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(init.form1Approvers || []).map((a, idx) => {
+                  const sig = getInitiativeSignature(init, `approver_${idx}`);
+                  return `<tr>
+                    <td style="vertical-align:middle;font-weight:600">${escapeHtml(polishOfficialText(a.name))}</td>
+                    <td style="vertical-align:middle">${escapeHtml(polishOfficialText(a.role))}</td>
+                    <td style="height:52px;text-align:center;vertical-align:middle">${sig ? sigImgHtml(sig, "توقيع " + a.name, 46) : '<span style="color:#94A3B8;">.....................</span>'}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+            ${schoolStamp ? `<div style="text-align:left; margin-top:8px; padding-left:18px;"><img src="${schoolStamp}" alt="الختم الرسمي للمدرسة" style="max-height:82px; max-width:105px; object-fit:contain; display:inline-block;" /></div>` : ""}
+            <div class="doc-footer-strip">
+              <span><strong>${escapeHtml(schoolTitle)}</strong> — الإدارة العامة للتعليم بالمنطقة الشرقية</span>
+              <span>النموذج (١) المعتمد • العام الدراسي ١٤٤٨هـ</span>
+            </div>
+          </div>
         `;
       }
 
+      // ============================
+      // ٣) التقرير الدوري / الختامي للمبادرة (تصميم تنفيذي احترافي)
+      // ============================
       if (type === "final") {
         return `
           ${generateOfficialHeader("التقرير الدوري / الختامي للمبادرة المدرسية", schoolTitle, logoPngOverride)}
-          <table>
-            <tr><th style="width:22%">عنوان المبادرة</th><td colspan="3"><strong>${escapeHtml(init.title)}</strong></td></tr>
-            <tr><th>المدرسة</th><td>${escapeHtml(schoolTitle)}</td><th>العام الدراسي</th><td>${escapeHtml(init.year)} (${escapeHtml(init.semesterScope)})</td></tr>
-            <tr><th>صاحب المبادرة</th><td>${escapeHtml(init.owner)}</td><th>مدير المدرسة</th><td>${escapeHtml(init.principal)}</td></tr>
-            <tr><th>النوع / المجال</th><td>${escapeHtml(init.type)} – ${escapeHtml(init.domain)}</td><th>درجة التحكيم الرقمي</th><td>${toArabicDigits(m.totalRubric)} / ٧٢ (بوابة الفكرة: ${toArabicDigits(m.ideaScore)} / ١٥)</td></tr>
+
+          <div class="doc-title-banner">
+            <div class="doc-title-main">${escapeHtml(polishOfficialText(init.title))}</div>
+            <p class="doc-title-sub">
+              <strong>النوع:</strong> ${escapeHtml(init.type)} &nbsp;|&nbsp;
+              <strong>المجال:</strong> ${escapeHtml(init.domain)} &nbsp;|&nbsp;
+              <strong>المدة:</strong> ${escapeHtml(toArabicDigits(init.duration))} (${escapeHtml(toArabicDigits(init.startDate))} – ${escapeHtml(toArabicDigits(init.endDate))})
+            </p>
+          </div>
+
+          <!-- شريط المؤشرات التنفيذية -->
+          <table class="kpi-strip keep-together">
+            <tr>
+              <td>
+                <div class="kpi-label">اكتمال الوثيقة</div>
+                <div class="kpi-value">${toArabicDigits(m.completionPct)}٪</div>
+              </td>
+              <td>
+                <div class="kpi-label">بوابة الفكرة (الحد ١٣)</div>
+                <div class="kpi-value">${toArabicDigits(m.ideaScore)} من ١٥</div>
+              </td>
+              <td>
+                <div class="kpi-label">التحكيم الرقمي (الملحق ٢)</div>
+                <div class="kpi-value">${toArabicDigits(m.totalRubric)} من ٧٢</div>
+              </td>
+              <td>
+                <div class="kpi-label">جاهزية النموذج (١)</div>
+                <div class="kpi-value">${toArabicDigits(m.form1Yes)} من ١١</div>
+              </td>
+            </tr>
           </table>
 
-          <h2>١. الهدف العام والأهداف التفصيلية (SMART)</h2>
-          <p><strong>الهدف العام:</strong> ${formatMultiline(init.generalGoal)}</p>
-          <ul style="padding-right:20px; list-style:disc; margin-top:6px;">
-            ${(init.smartGoals || []).filter(Boolean).map(g => `<li>${escapeHtml(g)}</li>`).join("")}
-          </ul>
-
-          <h2>٢. خط الأساس ومقارنة النتائج المتوقعة بالنتائج الحقيقية</h2>
-          <table>
-            <tr><th style="width:28%">خط الأساس قبل التنفيذ</th><td>${formatMultiline(init.baseline)}</td></tr>
-            <tr><th>النتائج المتوقعة (المستهدفون والمدرسة)</th><td>${formatMultiline(init.expectedBeneficiaries + "\n" + init.expectedSchool)}</td></tr>
-            <tr><th>النتائج الحقيقية الموثّقة</th><td>${formatMultiline(init.actualResults || "[تُستكمل الأرقام الفعلية بعد التنفيذ]")}</td></tr>
+          <!-- البطاقة التعريفية الرسمية -->
+          <table class="meta-table keep-together">
+            <tr>
+              <th>المدرسة</th><td style="width:31%"><strong>${escapeHtml(schoolTitle)}</strong></td>
+              <th>العام الدراسي</th><td style="width:31%">${escapeHtml(toArabicDigits(init.year))} (${escapeHtml(init.semesterScope)})</td>
+            </tr>
+            <tr>
+              <th>صاحب المبادرة</th><td>${escapeHtml(polishOfficialText(init.owner))}</td>
+              <th>مدير المدرسة</th><td>${escapeHtml(polishOfficialText(init.principal))}</td>
+            </tr>
+            <tr>
+              <th>الفئة المستهدفة</th><td>${escapeHtml(polishOfficialText(init.targetTitle || "—"))}</td>
+              <th>العدد المستهدف</th><td>${escapeHtml(polishOfficialText(init.targetCount || "—"))}</td>
+            </tr>
           </table>
 
-          <h2>٣. المخرجات الموثّقة وآلية قياس الأثر</h2>
-          <p><strong>المخرجات:</strong> ${formatMultiline(init.outputs)}</p>
-          <p style="margin-top:6px;"><strong>أدوات المتابعة وقياس الأثر:</strong> ${formatMultiline(init.monitoringMechanism)}</p>
+          <!-- القسم ١: الهدف العام والأهداف التفصيلية -->
+          <div class="report-block keep-together">
+            ${renderSectionHeading("١", "الهدف العام والأهداف التفصيلية (SMART)")}
+            <div class="doc-box-accent">
+              <div style="font-weight:700; color:#005A4E; font-size:12.5px; margin-bottom:4px;">الهدف العام للمبادرة:</div>
+              <div>${formatOfficialParagraphs(init.generalGoal)}</div>
+            </div>
+            <div class="doc-box">
+              <div style="font-weight:700; color:#005A4E; font-size:12.5px; margin-bottom:6px;">الأهداف التفصيلية الذكية (SMART):</div>
+              ${formatOfficialBullets(init.smartGoals)}
+            </div>
+          </div>
 
-          <h2>٤. فرص التحسين المرصودة وخطة التطوير والاستدامة</h2>
-          <table>
-            <tr><th style="width:28%">فرص التحسين المرصودة</th><td>${formatMultiline(init.improvementOpportunities)}</td></tr>
-            <tr><th>خطة التطوير للمرحلة القادمة</th><td>${formatMultiline(init.developmentPlan)}</td></tr>
-          </table>
+          <!-- القسم ٢: خط الأساس ومقارنة النتائج (محمي من فصل العنوان عن الجدول) -->
+          <div class="report-block keep-together">
+            ${renderSectionHeading("٢", "خط الأساس ومقارنة النتائج المتوقعة بالنتائج الحقيقية")}
+            <table>
+              <tbody>
+                <tr>
+                  <th style="width:26%">خط الأساس قبل التنفيذ</th>
+                  <td>${formatOfficialParagraphs(init.baseline)}</td>
+                </tr>
+                <tr>
+                  <th>النتائج المتوقعة<br/><span style="font-weight:400;font-size:10.5px;color:#475569;">(المستهدفون والمدرسة)</span></th>
+                  <td>
+                    <div style="margin-bottom:6px;"><strong style="color:#005A4E;">• على مستوى المستهدفين:</strong> ${formatOfficialParagraphs(init.expectedBeneficiaries)}</div>
+                    <div><strong style="color:#005A4E;">• على مستوى المدرسة:</strong> ${formatOfficialParagraphs(init.expectedSchool)}</div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>النتائج الحقيقية الموثّقة</th>
+                  <td>${formatOfficialParagraphs(init.actualResults, "[تُستكمل الأرقام الفعلية بعد التطبيق ومقارنتها بخط الأساس]")}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- القسم ٣: المخرجات الموثقة وآلية قياس الأثر -->
+          <div class="report-block keep-together">
+            ${renderSectionHeading("٣", "المخرجات الموثّقة وآلية المتابعة وقياس الأثر")}
+            <table>
+              <tbody>
+                <tr>
+                  <th style="width:26%">المخرجات الموثّقة للمبادرة</th>
+                  <td>${formatOfficialBullets(init.outputs)}</td>
+                </tr>
+                <tr>
+                  <th>أدوات المتابعة وقياس الأثر<br/><span style="font-weight:400;font-size:10.5px;color:#475569;">(قبل – أثناء – بعد)</span></th>
+                  <td>${formatOfficialBullets(init.monitoringMechanism)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- القسم ٤: فرص التحسين وخطة التطوير والاستدامة -->
+          <div class="report-block keep-together">
+            ${renderSectionHeading("٤", "فرص التحسين المرصودة وخطة التطوير والاستدامة")}
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:50%">فرص التحسين المرصودة</th>
+                  <th style="width:50%">خطة التطوير والاستدامة للمرحلة القادمة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${formatOfficialBullets(init.improvementOpportunities)}</td>
+                  <td>${formatOfficialBullets(init.developmentPlan)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           ${approvalFooterBlock}
         `;
       }
 
+      // ============================
+      // ١) وثيقة المبادرة الكاملة (١٨ بندًا وفق الملحق ١)
+      // ============================
       return `
-        ${generateOfficialHeader("وثيقة المبادرة المدرسية الكاملة (وفق الملحق ١)", schoolTitle, logoPngOverride)}
-        <div style="text-align:center; border:2px solid #005A4E; border-radius:14px; padding:26px 18px; margin-bottom:22px; background:#F8FAFC;">
-          <div style="margin-bottom:12px;">${getMoeLogoHtml(150, logoPngOverride)}</div>
-          <div style="font-size:12.5px; color:#334155; font-weight:600;">المملكة العربية السعودية • وزارة التعليم • الإدارة العامة للتعليم بالمنطقة الشرقية</div>
-          <div style="margin:10px auto 14px; display:inline-block; background:#005A4E; color:#FFFFFF; padding:6px 22px; border-radius:999px; font-size:15px; font-weight:700; letter-spacing:0.2px;">${escapeHtml(schoolTitle)}</div>
-          <h1 style="font-size:21px; font-weight:700; color:#005A4E; margin:10px 0 14px; line-height:1.5;">${escapeHtml(init.title)}</h1>
-          <div style="font-size:13px; color:#1E293B; font-weight:600;">صاحب المبادرة: ${escapeHtml(init.owner)} &nbsp;|&nbsp; مدير المدرسة: ${escapeHtml(init.principal)}</div>
-          <div style="font-size:12.5px; color:#475569; margin-top:6px;">العام الدراسي: ${escapeHtml(init.year)} (${escapeHtml(init.semesterScope)})</div>
+        <!-- صفحة الغلاف الرسمية -->
+        <div class="cover-card keep-together">
+          <div style="margin-bottom:14px;">${getMoeLogoHtml(152, logoPngOverride)}</div>
+          <div style="font-size:12.5px; color:#334155; font-weight:700; line-height:1.8;">
+            المملكة العربية السعودية • وزارة التعليم<br/>
+            الإدارة العامة للتعليم بالمنطقة الشرقية<br/>
+            <span style="font-weight:600; font-size:11.5px; color:#475569;">الشؤون التعليمية – إدارة أداء التعليم – قسم الإشراف التربوي</span>
+          </div>
+          <div style="margin:14px auto 16px; display:inline-block; background:#005A4E; color:#FFFFFF; padding:6px 24px; border-radius:999px; font-size:14.5px; font-weight:700;">${escapeHtml(schoolTitle)}</div>
+          <div style="height:2px; width:140px; background:#C59D5F; margin:6px auto 16px;"></div>
+          <div style="font-size:12px; font-weight:700; color:#00897B; margin-bottom:6px;">وثيقة مبادرة مدرسية متكاملة (وفق الملحق ١ – ١٨ بندًا)</div>
+          <h1 style="font-size:21px; font-weight:700; color:#005A4E; margin:6px 0 18px; line-height:1.55;">${escapeHtml(polishOfficialText(init.title))}</h1>
+          <table class="meta-table" style="max-width:560px; margin:0 auto;">
+            <tr><th>صاحب المبادرة</th><td>${escapeHtml(polishOfficialText(init.owner))}</td></tr>
+            <tr><th>مدير المدرسة</th><td>${escapeHtml(polishOfficialText(init.principal))}</td></tr>
+            <tr><th>النوع / المجال</th><td>${escapeHtml(init.type)} — ${escapeHtml(init.domain)}</td></tr>
+            <tr><th>العام الدراسي</th><td>${escapeHtml(toArabicDigits(init.year))} (${escapeHtml(init.semesterScope)})</td></tr>
+          </table>
         </div>
 
-        <h2>١-٢. الفهرس التنفيذي لوثيقة المبادرة</h2>
-        <p style="font-size:12px; color:#475569;">(٣) فريق العمل • (٤) الغايات والمبررات ونموذج الألماسة • (٥) العوامل والاحتياجات والفجوات والقيمة المضافة والنتائج • (٦) وصف المبادرة • (٧) تشخيص الواقع SWOT • (٨) الأهداف SMART • (٩-١٤) الفئة والمنطلقات والنوع والنطاق والمجال والزمن • (١٥) خطة المبادرة • (١٦) المتابعة والتقويم • (١٧) خطة إدارة المخاطر • (١٨) المخرجات والنتائج.</p>
+        <div class="page-break"></div>
 
-        <h2>٣. فريق عمل المبادرة</h2>
-        <table>
-          <thead><tr><th style="width:6%">م</th><th style="width:28%">الاسم</th><th style="width:26%">جهة العمل</th><th style="width:40%">المهمة والمسؤولية</th></tr></thead>
-          <tbody>
-            ${(init.team || []).map((t, i) => `<tr><td style="text-align:center">${toArabicDigits(i + 1)}</td><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.org)}</td><td>${escapeHtml(t.role)}</td></tr>`).join("")}
-          </tbody>
-        </table>
+        ${generateOfficialHeader("وثيقة المبادرة المدرسية الكاملة (الملحق ١)", schoolTitle, logoPngOverride)}
 
-        <h2>٤. الغايات والمبررات (القضية الأساسية ونموذج الألماسة المزدوجة)</h2>
-        <p><strong>القضية الأساسية وشواهدها:</strong> ${formatMultiline(init.coreIssue)}</p>
-        <p style="margin-top:6px;"><strong>خط الأساس قبل التنفيذ:</strong> ${formatMultiline(init.baseline)}</p>
-        <table>
-          <tr><th style="width:25%">اكتشف (الطبيعة والأسباب)</th><th style="width:25%">حدد (النطاق والأهمية)</th><th style="width:25%">طور (الحلول المقترحة)</th><th style="width:25%">نفذ (الحل المعتمد)</th></tr>
-          <tr><td>${formatMultiline(init.diamondDiscover)}</td><td>${formatMultiline(init.diamondDefine)}</td><td>${formatMultiline(init.diamondDevelop)}</td><td>${formatMultiline(init.diamondDeliver)}</td></tr>
-        </table>
+        <div class="report-block keep-together">
+          ${renderSectionHeading("١-٢", "الفهرس التنفيذي لوثيقة المبادرة")}
+          <div class="doc-box" style="font-size:11.5px; color:#334155; background:#F8FCFB;">
+            (٣) فريق العمل &nbsp;•&nbsp; (٤) الغايات والمبررات ونموذج الألماسة المزدوجة &nbsp;•&nbsp; (٥) العوامل والاحتياجات والفجوات والقيمة المضافة والنتائج &nbsp;•&nbsp; (٦) وصف المبادرة &nbsp;•&nbsp; (٧) تشخيص الواقع SWOT &nbsp;•&nbsp; (٨) الأهداف الذكية SMART &nbsp;•&nbsp; (٩–١٤) الفئة والمنطلقات والنوع والنطاق والمجال والزمن &nbsp;•&nbsp; (١٥) خطة التنفيذ &nbsp;•&nbsp; (١٦) المتابعة والتقويم &nbsp;•&nbsp; (١٧) خطة إدارة المخاطر &nbsp;•&nbsp; (١٨) المخرجات والنتائج.
+          </div>
+        </div>
 
-        <h2>٥. العوامل التي رسمت ملامح المبادرة</h2>
-        <h3>أ/ المعلومات الأولية وأدوات جمع البيانات</h3>
-        <p>${formatMultiline(init.initialInfo)}</p>
-        <h3>ب/ الاحتياجات مقابل الخدمات المقدمة</h3>
-        <table>
-          <thead><tr><th style="width:50%">احتياجات الفئة المستهدفة</th><th style="width:50%">الخدمات المقدمة حاليًا</th></tr></thead>
-          <tbody>${(init.needsServices || []).map(r => `<tr><td>${formatMultiline(r.need)}</td><td>${formatMultiline(r.service)}</td></tr>`).join("")}</tbody>
-        </table>
-        <h3>ج/ الفجوات وآليات سدها</h3>
-        <table>
-          <thead><tr><th style="width:50%">الفجوة المرصودة</th><th style="width:50%">آلية سد الفجوة عبر المبادرة</th></tr></thead>
-          <tbody>${(init.gapsSolutions || []).map(r => `<tr><td>${formatMultiline(r.gap)}</td><td>${formatMultiline(r.solution)}</td></tr>`).join("")}</tbody>
-        </table>
-        <h3>د/ التغيير النوعي (القيمة المضافة) – نوع الدليل: ${escapeHtml(init.evidenceType)}</h3>
-        <p>${formatMultiline(init.addedValue)}</p>
-        <h3>هـ/ النتائج المتوقع تحقيقها</h3>
-        <table>
-          <tr><th style="width:24%">مستوى المستهدفين</th><td>${formatMultiline(init.expectedBeneficiaries)}</td></tr>
-          <tr><th>مستوى المدرسة</th><td>${formatMultiline(init.expectedSchool)}</td></tr>
-          <tr><th>مستوى إدارة التعليم</th><td>${formatMultiline(init.expectedDepartment)}</td></tr>
-          <tr><th>مستوى الوزارة</th><td>${formatMultiline(init.expectedMinistry)}</td></tr>
-        </table>
+        <div class="report-block keep-together">
+          ${renderSectionHeading("٣", "فريق عمل المبادرة")}
+          <table>
+            <thead><tr><th style="width:6%;text-align:center">م</th><th style="width:28%">الاسم</th><th style="width:26%">جهة العمل</th><th style="width:40%">المهمة والمسؤولية</th></tr></thead>
+            <tbody>
+              ${(init.team || []).map((t, i) => `<tr><td style="text-align:center;font-weight:700">${toArabicDigits(i + 1)}</td><td><strong>${escapeHtml(polishOfficialText(t.name))}</strong></td><td>${escapeHtml(polishOfficialText(t.org))}</td><td>${escapeHtml(polishOfficialText(t.role))}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
 
-        <h2>٦. وصف المبادرة والربط المنهجي بالماسة المزدوجة</h2>
-        <p>${formatMultiline(init.description)}</p>
+        <div class="report-block">
+          ${renderSectionHeading("٤", "الغايات والمبررات (القضية الأساسية ونموذج الألماسة المزدوجة)")}
+          <div class="doc-box">
+            <div style="margin-bottom:8px;"><strong style="color:#005A4E;">القضية الأساسية وشواهدها:</strong><div style="margin-top:3px;">${formatOfficialParagraphs(init.coreIssue)}</div></div>
+            <div style="border-top:1px dashed #CBD5E1; padding-top:8px;"><strong style="color:#005A4E;">خط الأساس قبل التنفيذ:</strong><div style="margin-top:3px;">${formatOfficialParagraphs(init.baseline)}</div></div>
+          </div>
+          <table class="keep-together">
+            <thead><tr><th style="width:25%">١. اكتشف (الطبيعة والأسباب)</th><th style="width:25%">٢. حدد (النطاق والأهمية)</th><th style="width:25%">٣. طور (الحلول المقترحة)</th><th style="width:25%">٤. نفذ (الحل المعتمد)</th></tr></thead>
+            <tbody><tr><td>${formatOfficialParagraphs(init.diamondDiscover)}</td><td>${formatOfficialParagraphs(init.diamondDefine)}</td><td>${formatOfficialParagraphs(init.diamondDevelop)}</td><td>${formatOfficialParagraphs(init.diamondDeliver)}</td></tr></tbody>
+          </table>
+        </div>
 
-        <h2>٧. تشخيص الواقع (أداة SWOT)</h2>
-        <table>
-          <tr><th style="width:50%">نقاط القوة (داخلي)</th><th style="width:50%">نقاط الضعف (داخلي)</th></tr>
-          <tr><td>${formatMultiline(init.swotS)}</td><td>${formatMultiline(init.swotW)}</td></tr>
-          <tr><th>الفرص (خارجي)</th><th>التحديات (خارجي)</th></tr>
-          <tr><td>${formatMultiline(init.swotO)}</td><td>${formatMultiline(init.swotT)}</td></tr>
-        </table>
+        <div class="report-block">
+          ${renderSectionHeading("٥", "العوامل التي رسمت ملامح المبادرة")}
+          <h3>أ/ المعلومات الأولية وأدوات جمع البيانات</h3>
+          <div class="doc-box">${formatOfficialParagraphs(init.initialInfo)}</div>
 
-        <h2>٨. أهداف المبادرة (SMART)</h2>
-        <p><strong>الهدف العام:</strong> ${formatMultiline(init.generalGoal)}</p>
-        <ul style="padding-right:20px; list-style:disc; margin-top:6px;">
-          ${(init.smartGoals || []).filter(Boolean).map(g => `<li>${escapeHtml(g)}</li>`).join("")}
-        </ul>
+          <div class="keep-together">
+            <h3>ب/ الاحتياجات مقابل الخدمات المقدمة</h3>
+            <table>
+              <thead><tr><th style="width:50%">احتياجات الفئة المستهدفة</th><th style="width:50%">الخدمات المقدمة حاليًا</th></tr></thead>
+              <tbody>${(init.needsServices || []).map(r => `<tr><td>${formatOfficialParagraphs(r.need)}</td><td>${formatOfficialParagraphs(r.service)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
 
-        <h2>٩–١٤. البطاقة التعريفية والمنطلقات والنطاق والزمن</h2>
-        <table>
-          <tr><th style="width:22%">٩. الفئة المستهدفة</th><td>${escapeHtml(init.targetTitle)} — <strong>العدد:</strong> ${escapeHtml(init.targetCount)} — <strong>النطاق:</strong> ${escapeHtml(init.targetGeography)}</td></tr>
-          <tr><th>١٠. منطلقات المبادرة</th><td><strong>القيم:</strong> ${escapeHtml(init.foundationsValues)}<br/><strong>الأدلة:</strong> ${escapeHtml(init.foundationsGuides)}<br/><strong>الخطط:</strong> ${escapeHtml(init.foundationsPlans)}</td></tr>
-          <tr><th>١١. نوع المبادرة</th><td>${escapeHtml(init.type)}</td></tr>
-          <tr><th>١٢. نطاق العمل</th><td>${escapeHtml(init.scope)}</td></tr>
-          <tr><th>١٣. مجال المبادرة</th><td>${escapeHtml(init.domain)}</td></tr>
-          <tr><th>١٤. زمن المبادرة</th><td>من ${escapeHtml(init.startDate)} إلى ${escapeHtml(init.endDate)} (${escapeHtml(init.duration)} – ${escapeHtml(init.semesterScope)})</td></tr>
-        </table>
+          <div class="keep-together">
+            <h3>ج/ الفجوات وآليات سدها</h3>
+            <table>
+              <thead><tr><th style="width:50%">الفجوة المرصودة</th><th style="width:50%">آلية سد الفجوة عبر المبادرة</th></tr></thead>
+              <tbody>${(init.gapsSolutions || []).map(r => `<tr><td>${formatOfficialParagraphs(r.gap)}</td><td>${formatOfficialParagraphs(r.solution)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
 
-        <h2>١٥. خطة تنفيذ المبادرة</h2>
-        <table>
-          <thead>
-            <tr><th style="width:5%">م</th><th>الإجراءات والأنشطة</th><th>الفئة</th><th>من / إلى</th><th>الجهة المنفذة والمساندة</th><th>التكلفة</th><th>مؤشر قياس الأداء</th></tr>
-          </thead>
-          <tbody>
-            ${(init.planRows || []).map((r, i) => `
-              <tr>
-                <td style="text-align:center">${toArabicDigits(i + 1)}</td>
-                <td>${formatMultiline(r.action)}</td>
-                <td>${escapeHtml(r.target)}</td>
-                <td>${escapeHtml(r.from)}<br/>إلى ${escapeHtml(r.to)}</td>
-                <td><strong>المنفذة:</strong> ${escapeHtml(r.execOrg)}<br/><strong>المساندة:</strong> ${escapeHtml(r.supportOrg)}</td>
-                <td>${escapeHtml(r.cost)}</td>
-                <td>${formatMultiline(r.kpi)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+          <div class="keep-together">
+            <h3>د/ التغيير النوعي (القيمة المضافة) — نوع الدليل: ${escapeHtml(init.evidenceType)}</h3>
+            <div class="doc-box-accent">${formatOfficialParagraphs(init.addedValue)}</div>
+          </div>
 
-        <h2>١٦. آلية المتابعة والتقويم وقياس الأثر</h2>
-        <p>${formatMultiline(init.monitoringMechanism)}</p>
+          <div class="keep-together">
+            <h3>هـ/ النتائج المتوقع تحقيقها</h3>
+            <table>
+              <tbody>
+                <tr><th style="width:24%">مستوى المستهدفين</th><td>${formatOfficialParagraphs(init.expectedBeneficiaries)}</td></tr>
+                <tr><th>مستوى المدرسة</th><td>${formatOfficialParagraphs(init.expectedSchool)}</td></tr>
+                <tr><th>مستوى إدارة التعليم</th><td>${formatOfficialParagraphs(init.expectedDepartment)}</td></tr>
+                <tr><th>مستوى الوزارة</th><td>${formatOfficialParagraphs(init.expectedMinistry)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-        <h2>١٧. خطة إدارة المخاطر</h2>
-        <table>
-          <thead>
-            <tr><th>م</th><th>وصف الخطر</th><th>النوع والاحتمالية</th><th>الوقت والتأثير</th><th>المستوى / القيمة</th><th>الضوابط الحالية واستراتيجية المعالجة</th><th>المسؤول</th></tr>
-          </thead>
-          <tbody>
-            ${(init.risks || []).map((r, i) => `
-              <tr>
-                <td style="text-align:center">${toArabicDigits(i + 1)}</td>
-                <td>${formatMultiline(r.desc)}</td>
-                <td>${escapeHtml(r.type)} (${escapeHtml(r.prob)})</td>
-                <td>${escapeHtml(r.time)}<br/>${escapeHtml(r.impact)}</td>
-                <td style="text-align:center"><strong>${toArabicDigits(r.level)}</strong> / (${toArabicDigits(r.value || getRiskValueRange(r.level))})</td>
-                <td><strong>الضوابط:</strong> ${escapeHtml(r.controls)}<br/><strong>المعالجة:</strong> ${escapeHtml(r.strategy)}</td>
-                <td>${escapeHtml(r.owner)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+        <div class="report-block keep-together">
+          ${renderSectionHeading("٦", "وصف المبادرة والربط المنهجي بالماسة المزدوجة")}
+          <div class="doc-box">${formatOfficialParagraphs(init.description)}</div>
+        </div>
 
-        <h2>١٨. المخرجات والنتائج الموثّقة</h2>
-        <p>${formatMultiline(init.outputs)}</p>
+        <div class="report-block keep-together">
+          ${renderSectionHeading("٧", "تشخيص الواقع (أداة SWOT)")}
+          <table>
+            <thead><tr><th style="width:50%; background:#ECFDF5; color:#065F46;">نقاط القوة (داخلي)</th><th style="width:50%; background:#FFF1F2; color:#9F1239;">نقاط الضعف (داخلي)</th></tr></thead>
+            <tbody>
+              <tr><td>${formatOfficialBullets(init.swotS)}</td><td>${formatOfficialBullets(init.swotW)}</td></tr>
+              <tr><th style="background:#F0F9FF; color:#075985;">الفرص (خارجي)</th><th style="background:#FFFBEB; color:#92400E;">التحديات (خارجي)</th></tr>
+              <tr><td>${formatOfficialBullets(init.swotO)}</td><td>${formatOfficialBullets(init.swotT)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-block keep-together">
+          ${renderSectionHeading("٨", "أهداف المبادرة (SMART)")}
+          <div class="doc-box-accent"><strong>الهدف العام:</strong> ${formatOfficialParagraphs(init.generalGoal)}</div>
+          <div class="doc-box">
+            <strong style="color:#005A4E; display:block; margin-bottom:5px;">الأهداف التفصيلية الذكية:</strong>
+            ${formatOfficialBullets(init.smartGoals)}
+          </div>
+        </div>
+
+        <div class="report-block keep-together">
+          ${renderSectionHeading("٩–١٤", "البطاقة التعريفية والمنطلقات والنطاق والزمن")}
+          <table>
+            <tbody>
+              <tr><th style="width:22%">٩. الفئة المستهدفة</th><td>${escapeHtml(polishOfficialText(init.targetTitle))} — <strong>العدد:</strong> ${escapeHtml(polishOfficialText(init.targetCount))} — <strong>النطاق:</strong> ${escapeHtml(polishOfficialText(init.targetGeography))}</td></tr>
+              <tr><th>١٠. منطلقات المبادرة</th><td><strong>القيم:</strong> ${escapeHtml(polishOfficialText(init.foundationsValues))}<br/><strong>الأدلة:</strong> ${escapeHtml(polishOfficialText(init.foundationsGuides))}<br/><strong>الخطط:</strong> ${escapeHtml(polishOfficialText(init.foundationsPlans))}</td></tr>
+              <tr><th>١١. نوع المبادرة</th><td>${escapeHtml(init.type)}</td></tr>
+              <tr><th>١٢. نطاق العمل</th><td>${escapeHtml(polishOfficialText(init.scope))}</td></tr>
+              <tr><th>١٣. مجال المبادرة</th><td>${escapeHtml(init.domain)}</td></tr>
+              <tr><th>١٤. زمن المبادرة</th><td>من ${escapeHtml(toArabicDigits(init.startDate))} إلى ${escapeHtml(toArabicDigits(init.endDate))} (${escapeHtml(toArabicDigits(init.duration))} – ${escapeHtml(init.semesterScope)})</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-block">
+          ${renderSectionHeading("١٥", "خطة تنفيذ المبادرة")}
+          <table>
+            <thead>
+              <tr><th style="width:5%;text-align:center">م</th><th>الإجراءات والأنشطة</th><th>الفئة</th><th>الزمن</th><th>الجهة المنفذة والمساندة</th><th>التكلفة</th><th>مؤشر قياس الأداء</th></tr>
+            </thead>
+            <tbody>
+              ${(init.planRows || []).map((r, i) => `
+                <tr>
+                  <td style="text-align:center;font-weight:700">${toArabicDigits(i + 1)}</td>
+                  <td>${formatOfficialParagraphs(r.action)}</td>
+                  <td>${escapeHtml(polishOfficialText(r.target))}</td>
+                  <td style="white-space:nowrap;font-size:11px;">من ${escapeHtml(toArabicDigits(r.from))}<br/>إلى ${escapeHtml(toArabicDigits(r.to))}</td>
+                  <td style="font-size:11.5px;"><strong>المنفذة:</strong> ${escapeHtml(polishOfficialText(r.execOrg))}<br/><strong>المساندة:</strong> ${escapeHtml(polishOfficialText(r.supportOrg))}</td>
+                  <td>${escapeHtml(polishOfficialText(r.cost))}</td>
+                  <td>${formatOfficialParagraphs(r.kpi)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-block keep-together">
+          ${renderSectionHeading("١٦", "آلية المتابعة والتقويم وقياس الأثر")}
+          <div class="doc-box">${formatOfficialBullets(init.monitoringMechanism)}</div>
+        </div>
+
+        <div class="report-block">
+          ${renderSectionHeading("١٧", "خطة إدارة المخاطر")}
+          <table>
+            <thead>
+              <tr><th style="width:5%;text-align:center">م</th><th>وصف الخطر</th><th>النوع والاحتمالية</th><th>الوقت والتأثير</th><th style="text-align:center">المستوى / القيمة</th><th>الضوابط الحالية واستراتيجية المعالجة</th><th>المسؤول</th></tr>
+            </thead>
+            <tbody>
+              ${(init.risks || []).map((r, i) => `
+                <tr>
+                  <td style="text-align:center;font-weight:700">${toArabicDigits(i + 1)}</td>
+                  <td>${formatOfficialParagraphs(r.desc)}</td>
+                  <td>${escapeHtml(polishOfficialText(r.type))}<br/><span style="color:#475569;font-size:11px;">(${escapeHtml(polishOfficialText(r.prob))})</span></td>
+                  <td>${escapeHtml(polishOfficialText(r.time))}<br/>${escapeHtml(polishOfficialText(r.impact))}</td>
+                  <td style="text-align:center;white-space:nowrap;"><strong>${toArabicDigits(r.level)}</strong><br/><span style="font-size:11px;color:#475569;">(${toArabicDigits(r.value || getRiskValueRange(r.level))})</span></td>
+                  <td><strong>الضوابط:</strong> ${escapeHtml(polishOfficialText(r.controls))}<br/><strong>المعالجة:</strong> ${escapeHtml(polishOfficialText(r.strategy))}</td>
+                  <td>${escapeHtml(polishOfficialText(r.owner))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-block keep-together">
+          ${renderSectionHeading("١٨", "المخرجات والنتائج الموثّقة")}
+          <div class="doc-box">${formatOfficialBullets(init.outputs)}</div>
+        </div>
 
         ${approvalFooterBlock}
       `;
@@ -3497,7 +3305,7 @@ module.exports = async function handler(req, res) {
       const printArea = document.getElementById("print-area");
       if (!printArea) return;
       printArea.innerHTML = generateReportHtml(init, t);
-      setTimeout(() => window.print(), 120);
+      setTimeout(() => window.print(), 150);
     }
 
     async function exportWordReport(overrideType = null) {
@@ -3508,18 +3316,31 @@ module.exports = async function handler(req, res) {
       const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="ar" dir="rtl">
       <head><meta charset="utf-8"><title>${escapeHtml(init.title)}</title>
       <style>
-        body { font-family: 'Arial', 'Tahoma', sans-serif; direction: rtl; text-align: right; color: #111; line-height: 1.6; }
-        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-        th, td { border: 1px solid #334155; padding: 6px 8px; text-align: right; font-size: 11.5pt; }
-        th { background-color: #E0F2F1; color: #005A4E; font-weight: bold; }
+        @page { size: A4; margin: 1.5cm; }
+        body { font-family: 'Arial', 'Tahoma', sans-serif; direction: rtl; text-align: right; color: #1E293B; line-height: 1.65; font-size: 11pt; }
+        table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; }
+        th, td { border: 1px solid #94A3B8; padding: 6px 8px; text-align: right; font-size: 10.5pt; vertical-align: top; }
+        th { background-color: #E6F4F1; color: #005A4E; font-weight: bold; }
         table.letterhead-table, table.letterhead-table td { border: none; background: transparent; padding: 4px; }
-        table.letterhead-table { border-bottom: 3px solid #005A4E; margin-bottom: 14px; }
-        h1, h2, h3 { color: #005A4E; }
+        table.letterhead-table { border-bottom: 3px solid #005A4E; margin-bottom: 10px; }
+        table.kpi-strip { border: none; }
+        table.kpi-strip td { border: 1px solid #99D5C9; background: #F8FCFB; text-align: center; padding: 8px; }
+        table.approval-table th { background-color: #005A4E; color: #FFFFFF; text-align: center; }
+        table.approval-table td { text-align: center; }
+        .sec-heading, h2 { background: #F0FAF8; color: #005A4E; font-weight: bold; font-size: 12.5pt; padding: 6px 10px; border-right: 4px solid #005A4E; margin: 14px 0 8px 0; }
+        .sec-num { background: #005A4E; color: #FFFFFF; padding: 1px 6px; margin-left: 6px; }
+        .doc-title-banner { background: #F0FAF8; border: 1px solid #B2DFDB; border-right: 5px solid #005A4E; padding: 10px 14px; margin-bottom: 12px; }
+        .doc-title-main { font-size: 14pt; font-weight: bold; color: #005A4E; }
+        .doc-box, .doc-box-accent { border: 1px solid #CBD5E1; padding: 8px 12px; margin-bottom: 10px; }
+        .doc-box-accent { background: #F8FCFB; border-right: 4px solid #00897B; }
+        ul.doc-list { margin: 4px 0; padding-right: 18px; }
+        .doc-footer-strip { margin-top: 12px; border-top: 1px solid #CBD5E1; padding-top: 6px; font-size: 9pt; color: #64748B; }
+        h1, h3 { color: #005A4E; }
       </style></head><body>${bodyHtml}</body></html>`;
       const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
       const suffix = t === "form1" ? "النموذج_١" : t === "final" ? "التقرير_الختامي" : "وثيقة_المبادرة";
       triggerDownload(blob, `${suffix}_${(init.title || "مبادرة").slice(0, 30)}.doc`);
-      showToast("تم تصدير ملف Word (.doc) الرسمي متضمنًا شعار وزارة التعليم واسم المدرسة");
+      showToast("تم تصدير ملف Word (.doc) الرسمي بتنسيق احترافي كامل");
     }
 
     /*************************************************************************
@@ -4536,6 +4357,7 @@ module.exports = async function handler(req, res) {
       const previewHtml = generateReportHtml(init, state.reportType);
       const hasCustomLogo = Boolean(getCustomMoeLogo());
       const sigCount = countAttachedSignatures(init);
+      const remainingPlaceholders = countRemainingPlaceholders(init);
 
       return `
         <div class="space-y-5">
@@ -4551,19 +4373,26 @@ module.exports = async function handler(req, res) {
                 `).join("")}
               </div>
               <div class="flex flex-wrap gap-2">
-                <button onclick="openSignaturesManagerModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-moe-dark hover:bg-emerald-100 border border-emerald-300 transition shadow-xs">✍️ التوقيعات والختم الإلكتروني (${toArabicDigits(sigCount)})</button>
+                <button onclick="cleanActiveInitiativeText()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-300 transition">🧹 تنقيح النصوص وإزالة التكرار</button>
+                <button onclick="openSignaturesManagerModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-moe-dark hover:bg-emerald-100 border border-emerald-300 transition shadow-xs">✍️ التوقيعات والختم (${toArabicDigits(sigCount)})</button>
                 <button onclick="document.getElementById('logo-upload-input').click()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moe-light text-moe-dark hover:bg-emerald-100 border border-moe-primary/30 transition">🖼️ ${hasCustomLogo ? "تغيير الشعار" : "رفع شعار PNG"}</button>
                 ${hasCustomLogo ? `<button onclick="resetDefaultLogo()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">استعادة الشعار</button>` : ""}
                 <button onclick="printCurrentReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-dark text-white hover:bg-moe-primary shadow-sm">🖨️ حفظ PDF / طباعة</button>
                 <button onclick="exportWordReport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-moe-gold text-white hover:opacity-95 shadow-sm">📄 تصدير Word (.doc)</button>
               </div>
             </div>
+            ${remainingPlaceholders > 0 ? `
+              <div class="text-[11.5px] text-amber-900 bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <span>⚠️ يوجد <strong>${toArabicDigits(remainingPlaceholders)}</strong> خانة رقمية تنبيهية <code class="bg-white px-1 rounded">[أدخل ...]</code> داخل النص؛ يُفضّل استكمالها من <strong>منشئ الوثيقة</strong> قبل الاعتماد والطباعة النهائية.</span>
+                <button onclick="switchTab('builder')" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-800 text-white hover:bg-amber-900">تعديل الخانات الناقصة</button>
+              </div>
+            ` : ""}
             <div class="text-[11px] text-slate-500 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-              <span>💡 <strong>للاعتماد الرقمي دون طباعة:</strong> اضغط على «✍️ التوقيعات والختم الإلكتروني» لإضافة التوقيع بالماوس/اللمس أو رفع صورة، ثم اختر <strong>«حفظ كـ PDF»</strong> من نافذة الطباعة أو <strong>«تصدير Word»</strong>.</span>
+              <span>💡 <strong>لأفضل نتيجة في الطباعة و PDF:</strong> اضغط «🖨️ حفظ PDF / طباعة» وتأكّد من تفعيل خيار <strong>«رسومات الخلفية / Background graphics»</strong> وإلغاء خيار <strong>«الرؤوس والتذييلات / Headers and footers»</strong> في نافذة المتصفح.</span>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-300 shadow-md p-6 sm:p-10 official-doc max-w-4xl mx-auto">
+          <div class="bg-white rounded-2xl border border-slate-300 shadow-lg p-6 sm:p-10 official-doc max-w-[210mm] mx-auto">
             ${previewHtml}
           </div>
         </div>
